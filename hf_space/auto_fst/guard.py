@@ -45,13 +45,15 @@ RESERVED_NATIVE_ROOTS = {
     "кол", "аяк", "коз", "кулак", "журек", "сурак", "катты", "оте",
     "жаксы", "ул", "кыз", "аке", "аже", "ага", "ини", "апке", "кат", "уна",
     "галым", "мемлекет", "курылыс", "билим", "гылым", "когам", "алем", "онер",
-    "багдарлама", "адебиет", "тарих", "урпак", "жаналык", "укимет"
+    "багдарлама", "адебиет", "тарих", "урпак", "жаналык", "укимет",
+    # Proper nouns & unassimilated surface forms protected against false suffix peeling
+    "қазақстан", "казакстан", "қазақс", "казакс", "продук", "продукт", "продукты"
 }
 
 
 class RegressionGuard:
     def __init__(self):
-        self.baseline_overlay = DynamicFSTOverlay()
+        self.baseline_overlay = DynamicFSTOverlay(auto_load_discovered=False)
         self.golden_parses = [self.baseline_overlay.analyze_and_segment(s) for s in GOLDEN_SENTENCES]
 
     def validate_candidate(self, candidate_root: str) -> Tuple[bool, str]:
@@ -63,7 +65,7 @@ class RegressionGuard:
             return False, f"Reserved native root collision: '{c_clean}' is a protected grammatical word."
 
         # Sandbox testing with isolated overlay
-        sandbox_overlay = DynamicFSTOverlay()
+        sandbox_overlay = DynamicFSTOverlay(auto_load_discovered=False)
         sandbox_overlay.register_root(c_clean)
 
         for orig_sentence, expected_parse in zip(GOLDEN_SENTENCES, self.golden_parses):

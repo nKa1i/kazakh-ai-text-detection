@@ -3,8 +3,14 @@
 import os
 import json
 import re
+import tempfile
 from typing import Dict, List, Optional
 from fst_analyzer import AdvancedKazakhFSTAnalyzer, COMMON_LOANWORD_ROOTS
+
+_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if not os.path.isdir(os.path.join(_PROJECT_ROOT, "data")):
+    _PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DEFAULT_DISCOVERED_LEXICON_PATH = os.path.join(_PROJECT_ROOT, "data", "discovered_lexicon.json")
 
 try:
     from .normalizer import RussianLayoutNormalizer
@@ -64,13 +70,22 @@ UNINFLECTED_BASE_WORDS = {
 
 
 class DynamicFSTOverlay(AdvancedKazakhFSTAnalyzer):
-    def __init__(self, normalizer: Optional[RussianLayoutNormalizer] = None):
+    def __init__(
+        self,
+        normalizer: Optional[RussianLayoutNormalizer] = None,
+        lexicon_path: Optional[str] = None,
+        auto_load_discovered: bool = True,
+    ):
         super().__init__()
         self.normalizer = normalizer or RussianLayoutNormalizer()
         self.restorer = MorphophonologicalRestorer()
+        self.lexicon_path = lexicon_path or DEFAULT_DISCOVERED_LEXICON_PATH
         self.custom_lexicon: Dict[str, dict] = {}
-        # Initialize roots with longest-match-first sorting
-        self._refresh_roots()
+        if auto_load_discovered and self.lexicon_path and os.path.isfile(self.lexicon_path):
+            self.load_from_json(self.lexicon_path)
+        else:
+            # Initialize roots with longest-match-first sorting
+            self._refresh_roots()
 
         # Augment verbal persons and tenses with Russian layout equivalents
         self._augment_rules_for_russian_layout()
@@ -422,24 +437,55 @@ class DynamicFSTOverlay(AdvancedKazakhFSTAnalyzer):
 
         return " ".join(processed_tokens)
 
-    def save_to_json(self, path: str) -> None:
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    def save_to_json(self, path: Optional[str] = None) -> None:
+        target_path = path or self.lexicon_path
+        target_dir = os.path.dirname(os.path.abspath(target_path))
+        os.makedirs(target_dir, exist_ok=True)
         data = {
             "version": "1.0.0",
-            "roots": self.custom_lexicon
+            "roots": self.custom_lexicon,
         }
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+        tmp_fd, tmp_path = tempfile.mkstemp(dir=target_dir, prefix="lexicon_", suffix=".tmp")
+        try:
+            with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_path, target_path)
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
 
-    def load_from_json(self, path: str) -> int:
-        if not os.path.exists(path):
+    def load_from_json(self, path: Optional[str] = None) -> int:
+        target_path = path or self.lexicon_path
+        if not target_path or not os.path.isfile(target_path):
             return 0
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        try:
+            with open(target_path, "r", encoding="utf-8") as f:
+                content = f.read().strip()
+            if not content:
+                return 0
+            data = json.loads(content)
+        except Exception:
+            return 0
+        if not isinstance(data, dict):
+            return 0
         roots = data.get("roots", {})
+        if not isinstance(roots, dict):
+            return 0
         count = 0
         for r, meta in roots.items():
-            self.custom_lexicon[r.lower()] = meta
-            count += 1
+            if isinstance(r, str) and r.strip():
+                self.custom_lexicon[r.strip().lower()] = meta if isinstance(meta, dict) else {"origin": "auto_induced"}
+                count += 1
+        self._refresh_roots()
+        return count
+
+    def reload_discovered_lexicon(self, path: Optional[str] = None) -> int:
+        """Hot-reloads discovered roots from JSON into custom_lexicon and refreshes loanword_roots."""
+        target_path = path or self.lexicon_path
+        self.custom_lexicon.clear()
+        count = self.load_from_json(target_path)
         self._refresh_roots()
         return count
