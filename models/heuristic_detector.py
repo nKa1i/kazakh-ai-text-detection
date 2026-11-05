@@ -259,7 +259,6 @@ class OfflineHeuristicDetector:
         return round(max(0.22, min(0.74, gate)), 4)
 
     def _score_chunk(self, text: str) -> Tuple[float, float]:
-        self._sync_loanword_set()
         norm_text = self.fst.normalizer.normalize_text(text)
         seg_text = self.fst.analyze_and_segment(text)
         gate_value = self.compute_dynamic_gate(text, norm_text, seg_text)

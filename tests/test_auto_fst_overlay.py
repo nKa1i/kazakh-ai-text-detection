@@ -7,7 +7,7 @@ from src.auto_fst.overlay import DynamicFSTOverlay
 
 class TestDynamicFSTOverlay(unittest.TestCase):
     def setUp(self):
-        self.overlay = DynamicFSTOverlay()
+        self.overlay = DynamicFSTOverlay(auto_load_discovered=False)
 
     def test_longest_match_first_sorting(self):
         # Prevent "чат" from shadowing "чатбот"
@@ -38,7 +38,7 @@ class TestDynamicFSTOverlay(unittest.TestCase):
             self.overlay.register_root("донат", {"harmony": "hard"})
             self.overlay.save_to_json(temp_path)
 
-            new_overlay = DynamicFSTOverlay()
+            new_overlay = DynamicFSTOverlay(auto_load_discovered=False)
             count = new_overlay.load_from_json(temp_path)
             self.assertEqual(count, 1)
             self.assertIn("донат", new_overlay.loanword_roots)

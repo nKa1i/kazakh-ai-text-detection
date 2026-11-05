@@ -487,5 +487,4 @@ class DynamicFSTOverlay(AdvancedKazakhFSTAnalyzer):
         target_path = path or self.lexicon_path
         self.custom_lexicon.clear()
         count = self.load_from_json(target_path)
-        self._refresh_roots()
         return count

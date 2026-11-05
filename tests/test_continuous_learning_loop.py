@@ -20,8 +20,10 @@ from models.fst_sentinel import (
     AutoFSTSentinel,
     passes_morphophonological_promotion,
 )
-
-
+from models.heuristic_detector import OfflineHeuristicDetector
+from models.document_detector import ONNXDualStreamDetector
+from models.continuous_evaluator import ContinuousLearningEvaluator
+from scripts.run_continuous_learning import run_continuous_learning_pipeline
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMOJI_RE = re.compile(r"[\U00010000-\U0010ffff\u2600-\u26ff\u2700-\u27bf\ufe0f]")
 
@@ -242,9 +244,6 @@ class TestTask2SentinelBufferAndPromotion(unittest.TestCase):
         self.assertEqual(emojis_found, [], f"Decorative emojis detected: {emojis_found}")
 
 
-from models.heuristic_detector import OfflineHeuristicDetector
-from models.document_detector import ONNXDualStreamDetector
-
 
 class TestTask3DetectorDynamicGateAdaptation(unittest.TestCase):
     def setUp(self):
@@ -286,8 +285,6 @@ class TestTask3DetectorDynamicGateAdaptation(unittest.TestCase):
         self.assertIn("официант", onnx_det.fallback_detector.loanword_set)
         self.assertIn("мазақ", onnx_det.fallback_detector.loanword_set)
 
-
-from models.continuous_evaluator import ContinuousLearningEvaluator
 
 
 class TestTask4ContinuousEvaluatorAndQuarantine(unittest.TestCase):
@@ -425,8 +422,6 @@ class TestTask4ContinuousEvaluatorAndQuarantine(unittest.TestCase):
         emojis_found = EMOJI_RE.findall(content)
         self.assertEqual(emojis_found, [], f"Decorative emojis detected: {emojis_found}")
 
-
-from scripts.run_continuous_learning import run_continuous_learning_pipeline
 
 
 class TestTask5ContinuousLearningCLIRunner(unittest.TestCase):

@@ -33,7 +33,7 @@ if _PROJECT_ROOT not in sys.path:
 from fst_analyzer import COMMON_LOANWORD_ROOTS
 from src.auto_fst.guard import RESERVED_NATIVE_ROOTS
 from src.auto_fst.overlay import DynamicFSTOverlay, TWO_LETTER_NATIVE_ROOTS, UNINFLECTED_BASE_WORDS
-from models.domain_calibrator import DOMAIN_DISPLAY_LABELS, SUPPORTED_DOMAINS, DomainCalibrator
+from models.domain_calibrator import DOMAIN_DISPLAY_LABELS, SUPPORTED_DOMAINS, DomainCalibrator, DomainMetrics
 from models.heuristic_detector import OfflineHeuristicDetector
 
 
@@ -327,6 +327,7 @@ class ContinuousLearningEvaluator:
         candidate_roots: Dict[str, dict],
         benchmark_records: Sequence[Dict[str, Any]],
         custom_scorer: Optional[Callable[[DynamicFSTOverlay, Sequence[Dict[str, Any]]], Tuple[List[int], List[float]]]] = None,
+        base_metrics: Optional[DomainMetrics] = None,
     ) -> Tuple[Dict[str, dict], List[Dict[str, Any]]]:
         """
         Verifies candidate_roots against benchmark_records. If aggregate ROC-AUC drops or
@@ -335,9 +336,12 @@ class ContinuousLearningEvaluator:
         """
         scorer = custom_scorer or self._score_benchmark_records
 
-        base_overlay = DynamicFSTOverlay(auto_load_discovered=False)
-        y_true_b, y_scores_b = scorer(base_overlay, benchmark_records)
-        base_m = self.calibrator.evaluate_domain_predictions("aggregate", y_true_b, y_scores_b)
+        if base_metrics is not None:
+            base_m = base_metrics
+        else:
+            base_overlay = DynamicFSTOverlay(auto_load_discovered=False)
+            y_true_b, y_scores_b = scorer(base_overlay, benchmark_records)
+            base_m = self.calibrator.evaluate_domain_predictions("aggregate", y_true_b, y_scores_b)
 
         full_overlay = DynamicFSTOverlay(auto_load_discovered=False)
         for r, meta in candidate_roots.items():
@@ -412,6 +416,7 @@ class ContinuousLearningEvaluator:
         accepted_roots, quarantined = self.quarantine_regressing_stems(
             overlay_after.custom_lexicon,
             eval_records,
+            base_metrics=base_m,
         )
 
         if quarantined:
