@@ -287,5 +287,145 @@ class TestTask3DetectorDynamicGateAdaptation(unittest.TestCase):
         self.assertIn("мазақ", onnx_det.fallback_detector.loanword_set)
 
 
+from models.continuous_evaluator import ContinuousLearningEvaluator
+
+
+class TestTask4ContinuousEvaluatorAndQuarantine(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.staged_dir = os.path.join(self.tmpdir.name, "threads_staged")
+        os.makedirs(self.staged_dir, exist_ok=True)
+        self.lexicon_path = os.path.join(self.tmpdir.name, "discovered_lexicon.json")
+        self.buffer_path = os.path.join(self.tmpdir.name, "sentinel_buffer.json")
+        self.eval_json_path = os.path.join(self.tmpdir.name, "continuous_learning_eval.json")
+        self.report_md_path = os.path.join(self.tmpdir.name, "report.md")
+
+        # Create staged verified batch
+        batch_file = os.path.join(self.staged_dir, "batch_test.json")
+        with open(batch_file, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "batch_id": "batch_test",
+                    "verified": True,
+                    "items": [
+                        {
+                            "comment_id": "c1",
+                            "post_id": "p1",
+                            "text_anonymized": "Официанттан бос орын сұрап, бізді мазақтап күлді.",
+                            "verified": True,
+                            "discarded": False,
+                        },
+                        {
+                            "comment_id": "c2",
+                            "post_id": "p2",
+                            "text_anonymized": "Біз қазақша сөйлеген кезде билеттері арзан болды.",
+                            "verified": True,
+                            "discarded": False,
+                        },
+                    ],
+                },
+                f,
+                ensure_ascii=False,
+            )
+
+        # Create promoted lexicon
+        overlay = DynamicFSTOverlay(lexicon_path=self.lexicon_path, auto_load_discovered=False)
+        overlay.register_root("официант", {"harmony": "hard", "coda": "voiceless", "origin": "threads_sentinel"})
+        overlay.register_root("мазақ", {"harmony": "hard", "coda": "voiceless", "origin": "threads_sentinel"})
+        overlay.register_root("билет", {"harmony": "soft", "coda": "voiceless", "origin": "threads_sentinel"})
+        overlay.register_root("сөйле", {"harmony": "soft", "coda": "voiced", "origin": "threads_sentinel"})
+        overlay.save_to_json(self.lexicon_path)
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def test_before_vs_after_social_and_shadow_evaluation(self):
+        evaluator = ContinuousLearningEvaluator(
+            staged_dir=self.staged_dir,
+            benchmark_path=os.path.join(PROJECT_ROOT, "data", "cross_domain_benchmark.json"),
+            lexicon_path=self.lexicon_path,
+            buffer_path=self.buffer_path,
+            eval_output_path=self.eval_json_path,
+            report_output_path=self.report_md_path,
+        )
+        result = evaluator.run_evaluation(dry_run_benchmark=True)
+
+        social = result["social_adaptation"]
+        self.assertEqual(social["comments_evaluated"], 2)
+        self.assertLess(social["oov_stems_after"], social["oov_stems_before"])
+        self.assertGreater(social["oov_reduction_count"], 0)
+        self.assertGreater(social["newly_recognized_occurrences"], 0)
+        self.assertEqual(social["fpr_before"], 0.0)
+        self.assertEqual(social["fpr_after"], 0.0)
+        self.assertLess(social["delta_gate"], 0.0)
+
+        bench = result["shadow_benchmark"]
+        self.assertEqual(bench["roc_auc_after"], 1.0)
+        self.assertEqual(bench["fpr_at_95_tpr_after"], 0.0)
+        self.assertTrue(bench["zero_regression_verified"])
+
+        self.assertTrue(os.path.isfile(self.eval_json_path))
+        self.assertTrue(os.path.isfile(self.report_md_path))
+        with open(self.report_md_path, "r", encoding="utf-8") as f:
+            report_text = f.read()
+        self.assertIn("\\begin{table}", report_text)
+        self.assertIsNone(EMOJI_RE.search(report_text))
+
+    def test_quarantine_isolates_stem_that_induces_benchmark_regression(self):
+        evaluator = ContinuousLearningEvaluator(
+            staged_dir=self.staged_dir,
+            benchmark_path=os.path.join(PROJECT_ROOT, "data", "cross_domain_benchmark.json"),
+            lexicon_path=self.lexicon_path,
+            buffer_path=self.buffer_path,
+            eval_output_path=self.eval_json_path,
+            report_output_path=self.report_md_path,
+        )
+        synthetic_benchmark = [
+            {
+                "id": "doc_h1",
+                "domain": "news",
+                "text": "Ақтөбеде өткен аймақтық жәрмеңкеде жергілікті өндірушілер өз өнімдерін ұсынды.",
+                "label": 0,
+                "generator": "human",
+            },
+            {
+                "id": "doc_ai1",
+                "domain": "news",
+                "text": "Сонымен қатар, қорытындылай келе маңызды рөл атқарады және болып табылады.",
+                "label": 1,
+                "generator": "GPT-4o",
+            },
+        ]
+
+        # Inject a custom scorer hook where stem "токсик_стем" forces a false positive on human doc
+        def mock_score_fn(overlay_obj, records):
+            if "токсик_стем" in overlay_obj.custom_lexicon:
+                return [0, 1], [0.9995, 0.9995]
+            return [0, 1], [0.05, 0.9995]
+
+        candidates = {
+            "официант": {"harmony": "hard", "coda": "voiceless"},
+            "токсик_стем": {"harmony": "hard", "coda": "voiced"},
+        }
+        accepted, quarantined = evaluator.quarantine_regressing_stems(
+            candidates,
+            synthetic_benchmark,
+            custom_scorer=mock_score_fn,
+        )
+        self.assertIn("официант", accepted)
+        self.assertNotIn("токсик_стем", accepted)
+        self.assertEqual(len(quarantined), 1)
+        self.assertEqual(quarantined[0]["stem"], "токсик_стем")
+
+    def test_zero_emojis_in_continuous_evaluator(self):
+        eval_path = os.path.join(PROJECT_ROOT, "models", "continuous_evaluator.py")
+        self.assertTrue(os.path.isfile(eval_path), f"File {eval_path} must exist")
+        with open(eval_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        emojis_found = EMOJI_RE.findall(content)
+        self.assertEqual(emojis_found, [], f"Decorative emojis detected: {emojis_found}")
+
+
+
 if __name__ == "__main__":
     unittest.main()
