@@ -165,12 +165,32 @@ class OfflineHeuristicDetector:
         self.aggregator = DocumentAggregator(calibrated_threshold=self.calibrated_threshold)
         self.fst = fst_overlay if fst_overlay is not None else DynamicFSTOverlay()
         self.profiler = profiler if profiler is not None else MultiModelGeneratorProfiler(fst_overlay=self.fst)
-        self.loanword_set = {r.lower() for r in getattr(self.fst, "loanword_roots", [])}
+        self.loanword_set: set[str] = set()
+        self._sync_loanword_set()
         self.ai_regex = [re.compile(p, re.IGNORECASE | re.UNICODE) for p in self.AI_MARKERS]
         self.calque_regex = [
             re.compile(p, re.IGNORECASE | re.UNICODE) for p in self.CALQUE_AND_INVARIANT_AI_PATTERNS
         ]
         self.human_regex = [re.compile(p, re.IGNORECASE | re.UNICODE) for p in self.HUMAN_MARKERS]
+
+    def _sync_loanword_set(self) -> None:
+        """Synchronizes loanword_set with current DynamicFSTOverlay loanword_roots and custom_lexicon."""
+        roots = {r.lower() for r in getattr(self.fst, "loanword_roots", [])}
+        custom = {r.lower() for r in getattr(self.fst, "custom_lexicon", {}).keys()}
+        self.loanword_set = roots | custom
+
+    def reload_lexicon(self, lexicon_path: Optional[str] = None) -> int:
+        """Hot-reloads discovered FST lexicon roots and updates dynamic gate root set without restart."""
+        count = 0
+        if hasattr(self.fst, "reload_discovered_lexicon"):
+            count = self.fst.reload_discovered_lexicon(lexicon_path)
+        elif hasattr(self.fst, "load_from_json") and lexicon_path:
+            count = self.fst.load_from_json(lexicon_path)
+        self._sync_loanword_set()
+        if self.profiler is not None and hasattr(self.profiler, "fst") and self.profiler.fst is not self.fst:
+            if hasattr(self.profiler.fst, "reload_discovered_lexicon"):
+                self.profiler.fst.reload_discovered_lexicon(lexicon_path)
+        return count
 
     def compute_dynamic_gate(
         self,
@@ -191,6 +211,8 @@ class OfflineHeuristicDetector:
         raw_words = _WORD_TOKEN_RE.findall(raw_text)
         if not raw_words:
             return 0.50
+
+        self._sync_loanword_set()
 
         norm_text = (
             normalized_text
@@ -237,6 +259,7 @@ class OfflineHeuristicDetector:
         return round(max(0.22, min(0.74, gate)), 4)
 
     def _score_chunk(self, text: str) -> Tuple[float, float]:
+        self._sync_loanword_set()
         norm_text = self.fst.normalizer.normalize_text(text)
         seg_text = self.fst.analyze_and_segment(text)
         gate_value = self.compute_dynamic_gate(text, norm_text, seg_text)

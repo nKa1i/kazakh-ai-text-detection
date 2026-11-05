@@ -613,6 +613,23 @@ class ONNXDualStreamDetector:
             ).to_dict()
         return result
 
+    def reload_lexicon(self, lexicon_path: Optional[str] = None) -> int:
+        """
+        Hot-reloads discovered FST roots across fallback_detector, morpheme_tokenizer, and profiler.
+        """
+        count = 0
+        if self.fallback_detector is not None and hasattr(self.fallback_detector, "reload_lexicon"):
+            count = self.fallback_detector.reload_lexicon(lexicon_path)
+        if self.morpheme_tokenizer is not None and hasattr(self.morpheme_tokenizer, "fst"):
+            fst_obj = self.morpheme_tokenizer.fst
+            if hasattr(fst_obj, "reload_discovered_lexicon"):
+                c_tok = fst_obj.reload_discovered_lexicon(lexicon_path)
+                count = max(count, c_tok)
+        if self.profiler is not None and hasattr(self.profiler, "fst"):
+            if hasattr(self.profiler.fst, "reload_discovered_lexicon"):
+                self.profiler.fst.reload_discovered_lexicon(lexicon_path)
+        return count
+
     def predict(self, text: str) -> Dict[str, Any]:
         """Provides backward-compatible single-call dictionary response."""
         res = self.predict_document(text)

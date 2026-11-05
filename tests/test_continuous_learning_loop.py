@@ -242,5 +242,50 @@ class TestTask2SentinelBufferAndPromotion(unittest.TestCase):
         self.assertEqual(emojis_found, [], f"Decorative emojis detected: {emojis_found}")
 
 
+from models.heuristic_detector import OfflineHeuristicDetector
+from models.document_detector import ONNXDualStreamDetector
+
+
+class TestTask3DetectorDynamicGateAdaptation(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.lexicon_path = os.path.join(self.tmpdir.name, "discovered_lexicon.json")
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def test_heuristic_detector_adapts_dynamic_gate_without_restart(self):
+        overlay = DynamicFSTOverlay(lexicon_path=self.lexicon_path, auto_load_discovered=False)
+        detector = OfflineHeuristicDetector(fst_overlay=overlay)
+
+        comment = "Официанттан бос орын сұрап, бізді мазақтап күлді."
+        gate_before = detector.compute_dynamic_gate(comment)
+
+        # Register roots on overlay directly -> detector must dynamically sync loanword_set
+        overlay.register_root("официант", {"harmony": "hard", "coda": "voiceless"})
+        overlay.register_root("мазақ", {"harmony": "hard", "coda": "voiceless"})
+        gate_after = detector.compute_dynamic_gate(comment)
+
+        self.assertLess(
+            gate_after,
+            gate_before,
+            "Dynamic gate g must decrease (increasing morphological weight 1 - g) when novel roots are recognized",
+        )
+        self.assertIn("официант", detector.loanword_set)
+        self.assertIn("мазақ", detector.loanword_set)
+
+    def test_onnx_dual_stream_detector_reload_lexicon(self):
+        writer = DynamicFSTOverlay(lexicon_path=self.lexicon_path, auto_load_discovered=False)
+        writer.register_root("официант", {"harmony": "hard", "coda": "voiceless"})
+        writer.register_root("мазақ", {"harmony": "hard", "coda": "voiceless"})
+        writer.save_to_json(self.lexicon_path)
+
+        onnx_det = ONNXDualStreamDetector(model_path="non_existent.onnx")
+        loaded_count = onnx_det.reload_lexicon(self.lexicon_path)
+        self.assertEqual(loaded_count, 2)
+        self.assertIn("официант", onnx_det.fallback_detector.loanword_set)
+        self.assertIn("мазақ", onnx_det.fallback_detector.loanword_set)
+
+
 if __name__ == "__main__":
     unittest.main()
