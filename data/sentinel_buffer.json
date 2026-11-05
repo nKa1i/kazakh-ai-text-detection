@@ -1,0 +1,892 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-11-05T14:31:35.842163+00:00",
+  "pending_count": 80,
+  "candidates": {
+    "tiktok": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "та"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "айта": {
+      "posts": [
+        "4018631418820206257_29045704236"
+      ],
+      "affixes": [
+        "тың"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "ала": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ды"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "алма": {
+      "posts": [
+        "4004624443556541783_66997363462"
+      ],
+      "affixes": [
+        "ты"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "алмай": {
+      "posts": [
+        "4009470100461427760_23484989870"
+      ],
+      "affixes": [
+        "тың"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "аударма": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "сың"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "ауызек": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "і"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "барлық": {
+      "posts": [
+        "4010872691472793223_73644956683"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "бастай": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "тың"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "болу": {
+      "posts": [
+        "post_unknown"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "болғы": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "сы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "білме": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "йді"
+      ],
+      "count": 2,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "бірі": {
+      "posts": [
+        "4018631418820206257_29045704236"
+      ],
+      "affixes": [
+        "мен"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "бөлме": {
+      "posts": [
+        "4009470100461427760_23484989870"
+      ],
+      "affixes": [
+        "ге"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "вип": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "қа"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "гис": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "қа"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "даяш": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 2,
+      "harmony": "hard",
+      "coda": "voiceless"
+    },
+    "директіңіз": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ге"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "екен": {
+      "posts": [
+        "DfNZ4ofFbg4"
+      ],
+      "affixes": [
+        "сіз"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "ешк": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "ім"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "жаза": {
+      "posts": [
+        "4018631418820206257_29045704236"
+      ],
+      "affixes": [
+        "тың"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "жасамаңдарш": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiceless"
+    },
+    "жат": {
+      "posts": [
+        "4010872691472793223_73644956683"
+      ],
+      "affixes": [
+        "қан"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiceless"
+    },
+    "жағым": {
+      "posts": [
+        "4015587581730241584_39904818213",
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "сыз"
+      ],
+      "count": 2,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "жақыныңыз": {
+      "posts": [
+        "4018074716971543135_77878934312"
+      ],
+      "affixes": [
+        "ға"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "желі": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "сі"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "жол": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "жыл": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "жүр": {
+      "posts": [
+        "DfNvDxnCAwv"
+      ],
+      "affixes": [
+        "ген"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "забронирован": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "кафетерийіндег": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "і"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "келген": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "і"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "келе": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "сі"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "кешір": {
+      "posts": [
+        "4013820484109815700_80071362190",
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ім"
+      ],
+      "count": 2,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "команда": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "сы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "крин": {
+      "posts": [
+        "DfNZ4ofFbg4"
+      ],
+      "affixes": [
+        "ге"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "курмангаз": {
+      "posts": [
+        "4004624443556541783_66997363462"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "күш": {
+      "posts": [
+        "DfNZ4ofFbg4"
+      ],
+      "affixes": [
+        "ті"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "көрмей": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "сің"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "көрсетп": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "еді"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "көрін": {
+      "posts": [
+        "4001748095133907008_76125129169"
+      ],
+      "affixes": [
+        "еді"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "көтеру": {
+      "posts": [
+        "4018631418820206257_29045704236"
+      ],
+      "affixes": [
+        "ге"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "көш": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "еді"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "маңыз": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ды"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "мекеме": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "ге"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "мугал": {
+      "posts": [
+        "post_unknown"
+      ],
+      "affixes": [
+        "ым"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "мән": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "сіз"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "назар": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ға"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "неде": {
+      "posts": [
+        "DfNZ4ofFbg4"
+      ],
+      "affixes": [
+        "ген"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "ойд": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "ойлама": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "йды"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "ойлаш": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiceless"
+    },
+    "орекеңдер": {
+      "posts": [
+        "4018631418820206257_29045704236"
+      ],
+      "affixes": [
+        "мен"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "отзывым": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ды"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "пікіріңіз": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ді"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "санай": {
+      "posts": [
+        "4009470100461427760_23484989870"
+      ],
+      "affixes": [
+        "тың"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "сауат": {
+      "posts": [
+        "4009470100461427760_23484989870"
+      ],
+      "affixes": [
+        "сыз"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiceless"
+    },
+    "сыпай": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "сұра": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "ған"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "сәлемет": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "сіз"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "сөздер": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "і"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "сөйлегі": {
+      "posts": [
+        "4001748095133907008_76125129169"
+      ],
+      "affixes": [
+        "сі"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "тас": {
+      "posts": [
+        "4009470100461427760_23484989870",
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "та"
+      ],
+      "count": 2,
+      "harmony": "hard",
+      "coda": "voiceless"
+    },
+    "түсін": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "еді"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "шама": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "мен"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "шыны": {
+      "posts": [
+        "DfNZ4ofFbg4"
+      ],
+      "affixes": [
+        "мен"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "шығармай": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "сыз"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "эфир": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "ді"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "ізг": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "і"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "қал": {
+      "posts": [
+        "4013820484109815700_80071362190",
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "ды"
+      ],
+      "count": 2,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "қаным": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "ды"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "қаріп": {
+      "posts": [
+        "4003454774988669033_29069901315"
+      ],
+      "affixes": [
+        "і"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiceless"
+    },
+    "қасындағ": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ы"
+      ],
+      "count": 2,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "қолдану": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "ға"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "қонақтар": {
+      "posts": [
+        "4015587581730241584_39904818213"
+      ],
+      "affixes": [
+        "мен"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiced"
+    },
+    "қызметкер": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "лер"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "ұят": {
+      "posts": [
+        "4009470100461427760_23484989870"
+      ],
+      "affixes": [
+        "ты"
+      ],
+      "count": 1,
+      "harmony": "hard",
+      "coda": "voiceless"
+    },
+    "әдей": {
+      "posts": [
+        "4009470100461427760_23484989870",
+        "4018631418820206257_29045704236"
+      ],
+      "affixes": [
+        "і"
+      ],
+      "count": 2,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "әреке": {
+      "posts": [
+        "4013820484109815700_80071362190"
+      ],
+      "affixes": [
+        "ті"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    },
+    "өкінішті": {
+      "posts": [
+        "DfM9UGoCBpA"
+      ],
+      "affixes": [
+        "сі"
+      ],
+      "count": 1,
+      "harmony": "soft",
+      "coda": "voiced"
+    }
+  }
+}

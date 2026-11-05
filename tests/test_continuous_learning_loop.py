@@ -426,6 +426,60 @@ class TestTask4ContinuousEvaluatorAndQuarantine(unittest.TestCase):
         self.assertEqual(emojis_found, [], f"Decorative emojis detected: {emojis_found}")
 
 
+from scripts.run_continuous_learning import run_continuous_learning_pipeline
+
+
+class TestTask5ContinuousLearningCLIRunner(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.lexicon_path = os.path.join(self.tmpdir.name, "discovered_lexicon.json")
+        self.buffer_path = os.path.join(self.tmpdir.name, "sentinel_buffer.json")
+        self.audit_path = os.path.join(self.tmpdir.name, "sentinel_audit.json")
+        self.eval_path = os.path.join(self.tmpdir.name, "continuous_learning_eval.json")
+        self.report_path = os.path.join(self.tmpdir.name, "report.md")
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def test_end_to_end_pipeline_on_real_staged_batches(self):
+        real_staged_dir = os.path.join(PROJECT_ROOT, "data", "threads_staged")
+        real_benchmark_path = os.path.join(PROJECT_ROOT, "data", "cross_domain_benchmark.json")
+
+        summary = run_continuous_learning_pipeline(
+            staged_dir=real_staged_dir,
+            benchmark_path=real_benchmark_path,
+            lexicon_path=self.lexicon_path,
+            buffer_path=self.buffer_path,
+            audit_path=self.audit_path,
+            eval_output_path=self.eval_path,
+            report_output_path=self.report_path,
+            dry_run_benchmark=True,
+        )
+
+        self.assertEqual(summary["sentinel_stats"]["batches_processed"], 2)
+        self.assertEqual(summary["sentinel_stats"]["comments_scored"], 29)
+        self.assertGreaterEqual(len(summary["sentinel_stats"]["promoted_stems"]), 8)
+        self.assertGreaterEqual(summary["sentinel_stats"]["pending_buffer_size"], 70)
+
+        self.assertTrue(os.path.isfile(self.lexicon_path))
+        self.assertTrue(os.path.isfile(self.buffer_path))
+        self.assertTrue(os.path.isfile(self.eval_path))
+        self.assertTrue(os.path.isfile(self.report_path))
+
+        eval_res = summary["evaluation"]
+        self.assertTrue(eval_res["shadow_benchmark"]["zero_regression_verified"])
+        self.assertEqual(eval_res["shadow_benchmark"]["roc_auc_after"], 1.0)
+        self.assertEqual(eval_res["shadow_benchmark"]["fpr_at_95_tpr_after"], 0.0)
+        self.assertLess(eval_res["social_adaptation"]["delta_gate"], 0.0)
+
+    def test_zero_emojis_in_cli_runner(self):
+        cli_path = os.path.join(PROJECT_ROOT, "scripts", "run_continuous_learning.py")
+        self.assertTrue(os.path.isfile(cli_path), f"File {cli_path} must exist")
+        with open(cli_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        emojis_found = EMOJI_RE.findall(content)
+        self.assertEqual(emojis_found, [], f"Decorative emojis detected: {emojis_found}")
+
 
 if __name__ == "__main__":
     unittest.main()
