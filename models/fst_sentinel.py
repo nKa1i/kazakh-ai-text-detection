@@ -2,16 +2,18 @@
 """
 models/fst_sentinel.py: Auto-FST Sentinel and continuous morphological lexicon induction engine.
 Scans verified human social comments, extracts novel roots via affix peeling and morphophonological checks,
-and promotes validated roots to DynamicFSTOverlay while rejecting AI spam.
+persists cross-run candidate buffers, and promotes validated roots to DynamicFSTOverlay while rejecting AI spam.
 """
 
 from __future__ import annotations
 
 import datetime
+import glob
 import json
 import os
 import re
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -28,7 +30,9 @@ from models.document_detector import ONNXDualStreamDetector
 
 
 VOICELESS_CODAS = set("пфкқтсшщхцч")
+DEVOICED_LOAN_CODAS = set("бвгд")
 VOICED_ONSET_CONFLICTS = set("дгғблм")
+STRICT_VOICELESS_ASSIMILATION_ONSETS = set("тқкп")
 
 
 def passes_coda_assimilation(stem: str, suffix: str) -> bool:
@@ -51,8 +55,8 @@ def passes_coda_assimilation(stem: str, suffix: str) -> bool:
         return True
     first_char = suffix_clean[0].lower()
 
-    # If stem ends in voiceless consonant:
-    if last_char in VOICELESS_CODAS:
+    # If stem ends in voiceless consonant or devoiced loanword stop (б, в, г, д):
+    if last_char in VOICELESS_CODAS or last_char in DEVOICED_LOAN_CODAS:
         # Suffix cannot begin with voiced consonant when voiceless variant exists
         if first_char in VOICED_ONSET_CONFLICTS:
             return False
@@ -63,6 +67,53 @@ def passes_coda_assimilation(stem: str, suffix: str) -> bool:
             return False
 
     return True
+
+
+def passes_morphophonological_promotion(
+    stem: str,
+    entry: Dict[str, Any],
+    min_distinct_posts: int = 3,
+    min_distinct_affixes: int = 2,
+    allow_end_of_batch_paradigm: bool = False,
+) -> Tuple[bool, str]:
+    """
+    Evaluates whether a buffered candidate stem satisfies promotion criteria:
+      1. Cross-post paradigm threshold: distinct_posts >= min_distinct_posts and distinct_affixes >= min_distinct_affixes.
+      2. Strict voiceless coda assimilation: stem length >= 4, voiceless consonant coda, and at least one suffix
+         starting with a voiceless stop onset ('т', 'қ', 'к', 'п') satisfying bilateral assimilation.
+      3. End-of-batch multi-post paradigm: distinct_posts >= 2, distinct_affixes >= 2, stem length >= 4,
+         and all observed suffixes satisfy coda assimilation.
+    """
+    posts: Set[str] = set(entry.get("posts", set()))
+    affixes: Set[str] = set(entry.get("affixes", set()))
+    coda: str = str(entry.get("coda", "voiced"))
+
+    if len(posts) >= min_distinct_posts and len(affixes) >= min_distinct_affixes:
+        return True, "cross_post_recurrence"
+
+    if (
+        coda == "voiceless"
+        and len(stem) >= 4
+        and affixes
+        and all(passes_coda_assimilation(stem, sfx) for sfx in affixes)
+        and any(
+            sfx.lstrip("-")[0].lower() in STRICT_VOICELESS_ASSIMILATION_ONSETS
+            for sfx in affixes
+            if sfx.lstrip("-")
+        )
+    ):
+        return True, "voiceless_coda_assimilation"
+
+    if (
+        allow_end_of_batch_paradigm
+        and len(posts) >= 2
+        and len(affixes) >= 2
+        and len(stem) >= 4
+        and all(passes_coda_assimilation(stem, sfx) for sfx in affixes)
+    ):
+        return True, "multi_post_paradigm"
+
+    return False, ""
 
 
 @dataclass
@@ -95,7 +146,7 @@ class AutoFSTSentinel:
     Continuous active-learning sentinel:
     1. Filters verified social comments via ONNXDualStreamDetector (rejecting AI spam).
     2. Identifies unknown words and peels legitimate Kazakh suffixes.
-    3. Maintains cross-post memory buffer for candidate root recurrence.
+    3. Maintains persistent cross-post memory buffer (data/sentinel_buffer.json) for candidate root recurrence.
     4. Validates and promotes candidates to DynamicFSTOverlay with RegressionGuard.
     """
 
@@ -110,19 +161,35 @@ class AutoFSTSentinel:
         min_distinct_affixes: int = 2,
         lexicon_path: str = "data/discovered_lexicon.json",
         audit_path: str = "data/sentinel_audit.json",
+        buffer_path: Optional[str] = None,
+        enable_morphophonological_promotion: bool = True,
         dry_run: bool = False,
     ) -> None:
-        self.detector = detector or ONNXDualStreamDetector()
-        self.overlay = overlay or DynamicFSTOverlay()
-        self.inducer = inducer or AutoFSTInducer()
-        self.restorer = restorer or MorphophonologicalRestorer()
-        self.guard = guard or RegressionGuard()
-
         self.min_distinct_posts = int(min_distinct_posts)
         self.min_distinct_affixes = int(min_distinct_affixes)
         self.lexicon_path = lexicon_path
         self.audit_path = audit_path
+        self.enable_morphophonological_promotion = bool(enable_morphophonological_promotion)
         self.dry_run = bool(dry_run)
+
+        if buffer_path is not None:
+            self.buffer_path = buffer_path
+        elif lexicon_path == "data/discovered_lexicon.json":
+            self.buffer_path = "data/sentinel_buffer.json"
+        else:
+            self.buffer_path = os.path.join(
+                os.path.dirname(os.path.abspath(lexicon_path)),
+                "sentinel_buffer.json",
+            )
+
+        self.detector = detector or ONNXDualStreamDetector()
+        self.overlay = overlay or DynamicFSTOverlay(
+            lexicon_path=self.lexicon_path,
+            auto_load_discovered=os.path.isfile(self.lexicon_path),
+        )
+        self.inducer = inducer or AutoFSTInducer()
+        self.restorer = restorer or MorphophonologicalRestorer()
+        self.guard = guard or RegressionGuard()
 
         # Candidate buffer: Map[canon_stem -> dict]
         self.buffer: Dict[str, Dict[str, Any]] = {}
@@ -134,21 +201,159 @@ class AutoFSTSentinel:
             except Exception:
                 pass
 
+        # Load persistent candidate buffer if present
+        self.load_buffer()
+
+    def load_buffer(self, path: Optional[str] = None) -> int:
+        """
+        Loads persisted candidate buffer from JSON, converting sorted lists back into Python sets.
+        Gracefully handles missing, empty, or corrupted JSON files.
+        """
+        target_path = path or self.buffer_path
+        if not target_path or not os.path.isfile(target_path):
+            return 0
+        try:
+            with open(target_path, "r", encoding="utf-8") as f:
+                raw_text = f.read().strip()
+            if not raw_text:
+                self.buffer = {}
+                return 0
+            payload = json.loads(raw_text)
+        except Exception:
+            self.buffer = {}
+            return 0
+
+        if not isinstance(payload, dict):
+            self.buffer = {}
+            return 0
+
+        candidates = payload.get("candidates", payload if "candidates" not in payload else {})
+        if not isinstance(candidates, dict):
+            self.buffer = {}
+            return 0
+
+        loaded = 0
+        for stem, meta in candidates.items():
+            if not isinstance(stem, str) or not isinstance(meta, dict):
+                continue
+            canon_stem = stem.strip().lower()
+            if not canon_stem or canon_stem in RESERVED_NATIVE_ROOTS:
+                continue
+            if canon_stem in self.overlay.custom_lexicon:
+                continue
+
+            raw_posts = meta.get("posts", [])
+            raw_affixes = meta.get("affixes", [])
+            posts_set = {str(p) for p in raw_posts if str(p).strip()} if isinstance(raw_posts, (list, set, tuple)) else set()
+            affixes_set = {str(a) for a in raw_affixes if str(a).strip()} if isinstance(raw_affixes, (list, set, tuple)) else set()
+
+            self.buffer[canon_stem] = {
+                "posts": posts_set,
+                "affixes": affixes_set,
+                "count": int(meta.get("count", max(1, len(posts_set)))),
+                "harmony": str(meta.get("harmony", "hard")),
+                "coda": str(meta.get("coda", "voiced")),
+            }
+            loaded += 1
+
+        return loaded
+
+    def save_buffer(self, path: Optional[str] = None) -> None:
+        """
+        Atomically saves current candidate buffer to JSON, converting sets to sorted lists.
+        """
+        if self.dry_run:
+            return
+        target_path = path or self.buffer_path
+        target_dir = os.path.dirname(os.path.abspath(target_path))
+        os.makedirs(target_dir, exist_ok=True)
+
+        serialized_candidates: Dict[str, Dict[str, Any]] = {}
+        for stem in sorted(self.buffer.keys()):
+            entry = self.buffer[stem]
+            serialized_candidates[stem] = {
+                "posts": sorted(list(entry.get("posts", set()))),
+                "affixes": sorted(list(entry.get("affixes", set()))),
+                "count": int(entry.get("count", 0)),
+                "harmony": str(entry.get("harmony", "hard")),
+                "coda": str(entry.get("coda", "voiced")),
+            }
+
+        payload = {
+            "version": "1.0.0",
+            "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "pending_count": len(serialized_candidates),
+            "candidates": serialized_candidates,
+        }
+
+        tmp_fd, tmp_path = tempfile.mkstemp(dir=target_dir, prefix="sentinel_buf_", suffix=".tmp")
+        try:
+            with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_path, target_path)
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+
+    def _try_promote_candidate(
+        self,
+        canon_stem: str,
+        entry: Dict[str, Any],
+        stats: SentinelRunStats,
+        allow_end_of_batch_paradigm: bool = False,
+    ) -> bool:
+        if self.enable_morphophonological_promotion:
+            should_promote, promotion_rule = passes_morphophonological_promotion(
+                canon_stem,
+                entry,
+                min_distinct_posts=self.min_distinct_posts,
+                min_distinct_affixes=self.min_distinct_affixes,
+                allow_end_of_batch_paradigm=allow_end_of_batch_paradigm,
+            )
+        else:
+            should_promote = (
+                len(entry["posts"]) >= self.min_distinct_posts
+                and len(entry["affixes"]) >= self.min_distinct_affixes
+            )
+            promotion_rule = "cross_post_recurrence" if should_promote else ""
+
+        if not should_promote:
+            return False
+
+        ok, reason = self.guard.validate_candidate(canon_stem)
+        if ok:
+            metadata = {
+                "harmony": entry["harmony"],
+                "coda": entry["coda"],
+                "origin": "threads_sentinel",
+                "promotion_rule": promotion_rule,
+                "occurrences": entry["count"],
+                "distinct_posts": len(entry["posts"]),
+                "suffix_count": len(entry["affixes"]),
+                "observed_affixes": sorted(list(entry["affixes"])),
+                "induced_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            }
+            self.overlay.register_root(canon_stem, metadata)
+            if canon_stem not in stats.promoted_stems:
+                stats.promoted_stems.append(canon_stem)
+            self.buffer.pop(canon_stem, None)
+            return True
+        else:
+            if (canon_stem, reason) not in stats.guard_rejections:
+                stats.guard_rejections.append((canon_stem, reason))
+            return False
+
     def process_batch(self, batch_data: Dict[str, Any]) -> SentinelRunStats:
         """
         Processes a staged Threads batch adhering to the Sentinel specification.
-
-        Args:
-            batch_data: Loaded JSON dictionary of a staged batch.
-
-        Returns:
-            SentinelRunStats containing processing counts and promoted stems.
         """
         stats = SentinelRunStats(batches_processed=1)
         items = batch_data.get("items", [])
 
         for item in items:
-            # Only process verified and non-discarded comments
             if not item.get("verified") or item.get("discarded"):
                 continue
 
@@ -171,13 +376,12 @@ class AutoFSTSentinel:
             post_id = str(item.get("post_id") or item.get("comment_id") or "p_default")
 
             # 2. Tokenize and inspect candidate words
-            words = re.findall(r'[а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺa-zA-Z0-9\-]+', text)
+            words = re.findall(r"[а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺa-zA-Z0-9\-]+", text)
             for token in words:
                 token_clean = token.strip().lower()
                 if len(token_clean) < 4:
                     continue
 
-                # Skip if already known in standard FST or custom lexicon
                 if token_clean in self.overlay.custom_lexicon:
                     continue
                 if hasattr(self.overlay, "loanword_roots") and token_clean in self.overlay.loanword_roots:
@@ -220,33 +424,73 @@ class AutoFSTSentinel:
                 entry["harmony"] = cand.harmony
                 entry["coda"] = cand.coda
 
-                # 7. Check Promotion Threshold
-                if (
-                    len(entry["posts"]) >= self.min_distinct_posts
-                    and len(entry["affixes"]) >= self.min_distinct_affixes
-                ):
-                    ok, reason = self.guard.validate_candidate(canon_stem)
-                    if ok:
-                        metadata = {
-                            "harmony": entry["harmony"],
-                            "coda": entry["coda"],
-                            "origin": "threads_sentinel",
-                            "occurrences": entry["count"],
-                            "distinct_posts": len(entry["posts"]),
-                            "suffix_count": len(entry["affixes"]),
-                            "observed_affixes": sorted(list(entry["affixes"])),
-                            "induced_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                        }
-                        self.overlay.register_root(canon_stem, metadata)
-                        stats.promoted_stems.append(canon_stem)
-                        del self.buffer[canon_stem]
-                    else:
-                        stats.guard_rejections.append((canon_stem, reason))
+                # 7. Check immediate promotion threshold (Cross-Post >= min_distinct_posts or Strict Voiceless Coda)
+                self._try_promote_candidate(
+                    canon_stem,
+                    entry,
+                    stats,
+                    allow_end_of_batch_paradigm=False,
+                )
+
+        # 8. End-of-batch multi-post paradigm evaluation (for stems recurring across >= 2 posts & >= 2 affixes)
+        if self.enable_morphophonological_promotion:
+            for canon_stem in list(self.buffer.keys()):
+                entry = self.buffer.get(canon_stem)
+                if entry is not None:
+                    self._try_promote_candidate(
+                        canon_stem,
+                        entry,
+                        stats,
+                        allow_end_of_batch_paradigm=True,
+                    )
 
         stats.pending_buffer_size = len(self.buffer)
+        self.save_buffer()
         self.save_discovered_lexicon()
         self.save_audit(stats)
         return stats
+
+    def replay_staged_batches(
+        self,
+        staged_dir: str = "data/threads_staged",
+        force_replay: bool = True,
+    ) -> SentinelRunStats:
+        """
+        Replays verified staged batches in staged_dir through the sentinel pipeline,
+        persisting the accumulated candidate buffer and promoted lexicon roots.
+        """
+        aggregate_stats = SentinelRunStats(batches_processed=0)
+        if not os.path.isdir(staged_dir):
+            aggregate_stats.pending_buffer_size = len(self.buffer)
+            return aggregate_stats
+
+        batch_files = sorted(glob.glob(os.path.join(staged_dir, "batch_*.json")))
+        for filepath in batch_files:
+            try:
+                with open(filepath, "r", encoding="utf-8") as f:
+                    batch_data = json.load(f)
+            except Exception:
+                continue
+
+            if not batch_data.get("verified", False):
+                continue
+            if not force_replay and batch_data.get("sentinel_processed", False):
+                continue
+
+            st = self.process_batch(batch_data)
+            aggregate_stats.batches_processed += st.batches_processed
+            aggregate_stats.comments_scored += st.comments_scored
+            aggregate_stats.ai_spam_rejected += st.ai_spam_rejected
+            aggregate_stats.human_accepted += st.human_accepted
+            for stem in st.promoted_stems:
+                if stem not in aggregate_stats.promoted_stems:
+                    aggregate_stats.promoted_stems.append(stem)
+            for rej in st.guard_rejections:
+                if rej not in aggregate_stats.guard_rejections:
+                    aggregate_stats.guard_rejections.append(rej)
+
+        aggregate_stats.pending_buffer_size = len(self.buffer)
+        return aggregate_stats
 
     def save_discovered_lexicon(self) -> None:
         """Saves current custom roots to discovered lexicon JSON."""
@@ -255,10 +499,11 @@ class AutoFSTSentinel:
         self.overlay.save_to_json(self.lexicon_path)
 
     def save_audit(self, stats: SentinelRunStats) -> None:
-        """Saves run statistics to sentinel audit JSON log with historical log."""
+        """Atomically saves run statistics to sentinel audit JSON log with historical log."""
         if self.dry_run:
             return
-        os.makedirs(os.path.dirname(os.path.abspath(self.audit_path)), exist_ok=True)
+        target_dir = os.path.dirname(os.path.abspath(self.audit_path))
+        os.makedirs(target_dir, exist_ok=True)
         history: List[Dict[str, Any]] = []
         if os.path.isfile(self.audit_path):
             try:
@@ -281,5 +526,14 @@ class AutoFSTSentinel:
         audit_payload = dict(current_run)
         audit_payload["history"] = history
 
-        with open(self.audit_path, "w", encoding="utf-8") as f:
-            json.dump(audit_payload, f, indent=2, ensure_ascii=False)
+        tmp_fd, tmp_path = tempfile.mkstemp(dir=target_dir, prefix="audit_", suffix=".tmp")
+        try:
+            with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+                json.dump(audit_payload, f, indent=2, ensure_ascii=False)
+            os.replace(tmp_path, self.audit_path)
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass

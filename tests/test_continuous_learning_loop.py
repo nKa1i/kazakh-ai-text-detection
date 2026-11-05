@@ -16,6 +16,10 @@ import unittest
 
 from src.auto_fst.overlay import DynamicFSTOverlay
 from src.auto_fst.guard import RegressionGuard
+from models.fst_sentinel import (
+    AutoFSTSentinel,
+    passes_morphophonological_promotion,
+)
 
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -75,6 +79,167 @@ class TestTask1OverlayAutoLoadAndHotReload(unittest.TestCase):
         ok, reason = guard.validate_candidate("қазақс")
         self.assertFalse(ok)
         self.assertIn("Reserved native root", reason)
+
+
+class TestTask2SentinelBufferAndPromotion(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.lexicon_path = os.path.join(self.tmpdir.name, "discovered_lexicon.json")
+        self.buffer_path = os.path.join(self.tmpdir.name, "sentinel_buffer.json")
+        self.audit_path = os.path.join(self.tmpdir.name, "sentinel_audit.json")
+        self.staged_dir = os.path.join(self.tmpdir.name, "threads_staged")
+        os.makedirs(self.staged_dir, exist_ok=True)
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def test_persistent_buffer_roundtrip_and_set_serialization(self):
+        sentinel1 = AutoFSTSentinel(
+            lexicon_path=self.lexicon_path,
+            buffer_path=self.buffer_path,
+            audit_path=self.audit_path,
+            min_distinct_posts=3,
+            min_distinct_affixes=2,
+        )
+        batch1 = {
+            "schema_version": "1.0",
+            "batch_id": "b1",
+            "verified": True,
+            "items": [
+                {
+                    "comment_id": "c1",
+                    "post_id": "post_1",
+                    "text_anonymized": "Кеше трендтен жаңа видео көрдім.",
+                    "verified": True,
+                    "discarded": False,
+                }
+            ],
+        }
+        sentinel1.process_batch(batch1)
+        self.assertTrue(os.path.isfile(self.buffer_path))
+
+        with open(self.buffer_path, "r", encoding="utf-8") as f:
+            raw_buf = json.load(f)
+        self.assertIn("candidates", raw_buf)
+        self.assertIn("тренд", raw_buf["candidates"])
+        # Verify JSON lists are sorted strings, not Python set reprs
+        self.assertIsInstance(raw_buf["candidates"]["тренд"]["posts"], list)
+        self.assertIsInstance(raw_buf["candidates"]["тренд"]["affixes"], list)
+
+        # Second sentinel instance loads persisted buffer and continues accumulation
+        sentinel2 = AutoFSTSentinel(
+            lexicon_path=self.lexicon_path,
+            buffer_path=self.buffer_path,
+            audit_path=self.audit_path,
+            min_distinct_posts=3,
+            min_distinct_affixes=2,
+        )
+        self.assertIn("тренд", sentinel2.buffer)
+        self.assertIsInstance(sentinel2.buffer["тренд"]["posts"], set)
+        self.assertIsInstance(sentinel2.buffer["тренд"]["affixes"], set)
+        self.assertIn("post_1", sentinel2.buffer["тренд"]["posts"])
+
+    def test_corrupted_or_empty_buffer_file_handled_gracefully(self):
+        with open(self.buffer_path, "w", encoding="utf-8") as f:
+            f.write("{invalid json")
+
+        sentinel = AutoFSTSentinel(
+            lexicon_path=self.lexicon_path,
+            buffer_path=self.buffer_path,
+            audit_path=self.audit_path,
+        )
+        self.assertEqual(sentinel.buffer, {})
+
+        # Empty file check
+        with open(self.buffer_path, "w", encoding="utf-8") as f:
+            f.write("")
+        self.assertEqual(sentinel.load_buffer(), 0)
+        self.assertEqual(sentinel.buffer, {})
+
+    def test_morphophonological_promotion_and_batch_replay(self):
+        ok_voiceless, rule_name = passes_morphophonological_promotion(
+            "официант",
+            {
+                "posts": {"p1"},
+                "affixes": {"тан"},
+                "count": 1,
+                "harmony": "hard",
+                "coda": "voiceless",
+            },
+            min_distinct_posts=3,
+            min_distinct_affixes=2,
+        )
+        self.assertTrue(ok_voiceless)
+        self.assertEqual(rule_name, "voiceless_coda_assimilation")
+
+        # Write two verified batch files into staged_dir (one marked sentinel_processed=True)
+        b1_path = os.path.join(self.staged_dir, "batch_01.json")
+        b2_path = os.path.join(self.staged_dir, "batch_02.json")
+        with open(b1_path, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "batch_id": "batch_01",
+                    "verified": True,
+                    "sentinel_processed": True,
+                    "items": [
+                        {
+                            "comment_id": "c1",
+                            "post_id": "p1",
+                            "text_anonymized": "Официанттан бос орын сұрап, бізді мазақтап күлді.",
+                            "verified": True,
+                            "discarded": False,
+                        }
+                    ],
+                },
+                f,
+                ensure_ascii=False,
+            )
+        with open(b2_path, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "batch_id": "batch_02",
+                    "verified": True,
+                    "sentinel_processed": False,
+                    "items": [
+                        {
+                            "comment_id": "c2",
+                            "post_id": "p2",
+                            "text_anonymized": "Кеше қазақша сөйлеген қонақтарға жақсы қызмет көрсетті.",
+                            "verified": True,
+                            "discarded": False,
+                        },
+                        {
+                            "comment_id": "c3",
+                            "post_id": "p3",
+                            "text_anonymized": "Ол қазақша күшті сөйлейді екен.",
+                            "verified": True,
+                            "discarded": False,
+                        },
+                    ],
+                },
+                f,
+                ensure_ascii=False,
+            )
+
+        sentinel = AutoFSTSentinel(
+            lexicon_path=self.lexicon_path,
+            buffer_path=self.buffer_path,
+            audit_path=self.audit_path,
+        )
+        stats = sentinel.replay_staged_batches(staged_dir=self.staged_dir, force_replay=True)
+        self.assertEqual(stats.batches_processed, 2)
+        self.assertEqual(stats.comments_scored, 3)
+        self.assertIn("официант", stats.promoted_stems)
+        self.assertIn("сөйле", stats.promoted_stems)
+        self.assertIn("официант", sentinel.overlay.custom_lexicon)
+        self.assertIn("сөйле", sentinel.overlay.custom_lexicon)
+
+    def test_zero_emojis_in_fst_sentinel(self):
+        sentinel_path = os.path.join(PROJECT_ROOT, "models", "fst_sentinel.py")
+        with open(sentinel_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        emojis_found = EMOJI_RE.findall(content)
+        self.assertEqual(emojis_found, [], f"Decorative emojis detected: {emojis_found}")
 
 
 if __name__ == "__main__":
