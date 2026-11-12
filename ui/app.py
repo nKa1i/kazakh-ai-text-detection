@@ -22,6 +22,8 @@ import re
 import html
 import argparse
 from typing import List, Dict, Any, Optional, Tuple, Union
+from pathlib import Path
+import json
 
 # Ensure project root is in sys.path for direct CLI script execution
 _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +48,7 @@ from ui.highlighting import (
     render_autofst_comparison_card,
     render_autofst_inductions_table,
     render_morpheme_visual_diff,
+    render_continuous_learning_card,
     HEATMAP_CSS
 )
 from ui.file_loader import load_document_file
@@ -1333,6 +1336,64 @@ $$\\text{Penalty}(v) = \\begin{cases} 0.0, & v = \\text{SUPPORTED} \\\\ 0.25, & 
 """
 
 
+def load_continuous_learning_telemetry(lang: str = "en") -> str:
+    """
+    Loads data/discovered_lexicon.json and data/continuous_learning_eval.json,
+    and returns rendered HTML card for continuous learning telemetry.
+    """
+    root = Path(_PROJECT_ROOT)
+    lex_candidates = [
+        root / "data" / "discovered_lexicon.json",
+        Path(__file__).resolve().parent.parent / "data" / "discovered_lexicon.json",
+        Path.cwd() / "data" / "discovered_lexicon.json",
+        Path(__file__).resolve().parent / "data" / "discovered_lexicon.json",
+    ]
+    eval_candidates = [
+        root / "data" / "continuous_learning_eval.json",
+        Path(__file__).resolve().parent.parent / "data" / "continuous_learning_eval.json",
+        Path.cwd() / "data" / "continuous_learning_eval.json",
+        Path(__file__).resolve().parent / "data" / "continuous_learning_eval.json",
+    ]
+
+    lex_data: Dict[str, Any] = {}
+    for p in lex_candidates:
+        if p.is_file():
+            try:
+                lex_data = json.loads(p.read_text(encoding="utf-8"))
+                break
+            except Exception:
+                pass
+
+    eval_data: Dict[str, Any] = {}
+    for p in eval_candidates:
+        if p.is_file():
+            try:
+                eval_data = json.loads(p.read_text(encoding="utf-8"))
+                break
+            except Exception:
+                pass
+
+    lang_code = _get_lang_key(lang) if ("English" in lang or "Қазақша" in lang) else lang
+    return render_continuous_learning_card(
+        eval_data=eval_data,
+        lexicon_data=lex_data,
+        lang=lang_code
+    )
+
+
+def reload_ui_discovered_lexicon(lang: str = "en") -> str:
+    """
+    Hot-reloads discovered lexicon into in-memory FST analyzers and returns updated telemetry card.
+    """
+    try:
+        analyzer = get_default_fst_analyzer()
+        if hasattr(analyzer, "reload_discovered_lexicon"):
+            analyzer.reload_discovered_lexicon()
+    except Exception:
+        pass
+    return load_continuous_learning_telemetry(lang=lang)
+
+
 def handle_preset_change(preset_name: str, lang_choice: str = "en") -> Tuple[str, str]:
     """Loads text and formatted metadata when a preset sample is selected."""
     if not preset_name:
@@ -2347,6 +2408,18 @@ def create_app(detector: Any = None, verifier: Any = None, load_model: bool = Fa
                         linguistic_header = gr.Markdown(d["linguistic_header"])
                         linguistic_bullets_display = gr.Markdown("")
 
+                        # Continuous Learning & Dynamic FST Telemetry Card (Track 1)
+                        continuous_learning_card_display = gr.HTML(
+                            load_continuous_learning_telemetry(lang="en")
+                        )
+                        with gr.Row():
+                            reload_lexicon_btn = gr.Button(
+                                "Reload Discovered Lexicon",
+                                size="sm",
+                                variant="secondary",
+                                elem_classes=["btn-secondary-outline"]
+                            )
+
                     # Sub-Tab 2: Auto-FST & Slang Lab
                     with gr.Tab(d["subtab_autofst_title"], id="tab_autofst") as tab_autofst:
                         autofst_hero_header = gr.Markdown(d["autofst_hero_header"])
@@ -2590,6 +2663,26 @@ def create_app(detector: Any = None, verifier: Any = None, load_model: bool = Fa
             fn=_run_fst_parse,
             inputs=[fst_input, lang_radio],
             outputs=[fst_gate_display, fst_table_display]
+        )
+
+        # Continuous Learning Telemetry Reload
+        def _on_reload_lexicon(current_lang):
+            if hasattr(app_detector, "reload_discovered_lexicon"):
+                try:
+                    app_detector.reload_discovered_lexicon()
+                except Exception:
+                    pass
+            elif hasattr(app_detector, "reload_lexicon"):
+                try:
+                    app_detector.reload_lexicon()
+                except Exception:
+                    pass
+            return reload_ui_discovered_lexicon(lang=_get_lang_key(current_lang))
+
+        reload_lexicon_btn.click(
+            fn=_on_reload_lexicon,
+            inputs=[lang_radio],
+            outputs=[continuous_learning_card_display]
         )
 
         # Tab 4: Factual Verification & Trust Matrix Handlers

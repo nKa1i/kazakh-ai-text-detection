@@ -1,0 +1,255 @@
+{
+  "evaluated_at": "2026-11-05T14:32:04.551183+00:00",
+  "calibrated_threshold": 0.998,
+  "lexicon_summary": {
+    "promoted_roots_count": 10,
+    "promoted_roots": [
+      "билет",
+      "жиіркеніш",
+      "мазақ",
+      "ниет",
+      "официант",
+      "сөйле",
+      "сөйлеу",
+      "қайнат",
+      "қалдыр",
+      "қонақ"
+    ],
+    "pending_buffer_count": 80,
+    "roots_detail": {
+      "қайнат": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 1,
+        "distinct_posts": 1,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "ты"
+        ],
+        "induced_at": "2026-11-05T14:31:35.646924+00:00"
+      },
+      "жиіркеніш": {
+        "harmony": "soft",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 1,
+        "distinct_posts": 1,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "ті"
+        ],
+        "induced_at": "2026-11-05T14:31:35.654140+00:00"
+      },
+      "билет": {
+        "harmony": "soft",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 1,
+        "distinct_posts": 1,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "тер"
+        ],
+        "induced_at": "2026-11-05T14:31:35.696925+00:00"
+      },
+      "официант": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 1,
+        "distinct_posts": 1,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "тан"
+        ],
+        "induced_at": "2026-11-05T14:31:35.725034+00:00"
+      },
+      "мазақ": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 1,
+        "distinct_posts": 1,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "та"
+        ],
+        "induced_at": "2026-11-05T14:31:35.760093+00:00"
+      },
+      "қонақ": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 1,
+        "distinct_posts": 1,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "қа"
+        ],
+        "induced_at": "2026-11-05T14:31:35.804649+00:00"
+      },
+      "ниет": {
+        "harmony": "soft",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 1,
+        "distinct_posts": 1,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "пен"
+        ],
+        "induced_at": "2026-11-05T14:31:35.813635+00:00"
+      },
+      "сөйлеу": {
+        "harmony": "soft",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "ге",
+          "ді"
+        ],
+        "induced_at": "2026-11-05T14:31:35.838163+00:00"
+      },
+      "сөйле": {
+        "harmony": "soft",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "ген",
+          "йді"
+        ],
+        "induced_at": "2026-11-05T14:31:35.840163+00:00"
+      },
+      "қалдыр": {
+        "harmony": "hard",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "ды",
+          "ған"
+        ],
+        "induced_at": "2026-11-05T14:31:35.842163+00:00"
+      }
+    }
+  },
+  "social_adaptation": {
+    "batches_evaluated": 2,
+    "comments_evaluated": 29,
+    "total_root_tokens": 493,
+    "oov_stems_before": 360,
+    "oov_stems_after": 332,
+    "oov_reduction_count": 28,
+    "oov_reduction_rate": 0.0778,
+    "newly_segmented_tokens": 16,
+    "newly_recognized_occurrences": 28,
+    "fpr_before": 0.0,
+    "fpr_after": 0.0,
+    "mean_ai_prob_before": 0.1483,
+    "mean_ai_prob_after": 0.1276,
+    "mean_gate_before": 0.618,
+    "mean_gate_after": 0.5991,
+    "delta_gate": -0.0189,
+    "mean_morph_weight_before": 0.382,
+    "mean_morph_weight_after": 0.4009
+  },
+  "shadow_benchmark": {
+    "documents_evaluated": 500,
+    "roc_auc_before": 1.0,
+    "roc_auc_after": 1.0,
+    "fpr_at_95_tpr_before": 0.0,
+    "fpr_at_95_tpr_after": 0.0,
+    "f1_before": 1.0,
+    "f1_after": 1.0,
+    "accuracy_before": 1.0,
+    "accuracy_after": 1.0,
+    "zero_regression_verified": true,
+    "quarantined_stems": [],
+    "per_domain_after": {
+      "news": {
+        "domain": "news",
+        "roc_auc": 1.0,
+        "fpr_at_95_tpr": 0.0,
+        "f1_score": 1.0,
+        "accuracy": 1.0,
+        "fpr_at_calibrated_tau": 0.0,
+        "tpr_at_calibrated_tau": 1.0,
+        "recommended_threshold": 0.998,
+        "is_threshold_safe": true,
+        "genre_label": "News / Journalism",
+        "num_records": 100
+      },
+      "academic": {
+        "domain": "academic",
+        "roc_auc": 1.0,
+        "fpr_at_95_tpr": 0.0,
+        "f1_score": 1.0,
+        "accuracy": 1.0,
+        "fpr_at_calibrated_tau": 0.0,
+        "tpr_at_calibrated_tau": 1.0,
+        "recommended_threshold": 0.998,
+        "is_threshold_safe": true,
+        "genre_label": "Academic / Technical",
+        "num_records": 100
+      },
+      "official_legal": {
+        "domain": "official_legal",
+        "roc_auc": 1.0,
+        "fpr_at_95_tpr": 0.0,
+        "f1_score": 1.0,
+        "accuracy": 1.0,
+        "fpr_at_calibrated_tau": 0.0,
+        "tpr_at_calibrated_tau": 1.0,
+        "recommended_threshold": 0.998,
+        "is_threshold_safe": true,
+        "genre_label": "Government / Legal",
+        "num_records": 100
+      },
+      "fiction_literature": {
+        "domain": "fiction_literature",
+        "roc_auc": 1.0,
+        "fpr_at_95_tpr": 0.0,
+        "f1_score": 1.0,
+        "accuracy": 1.0,
+        "fpr_at_calibrated_tau": 0.0,
+        "tpr_at_calibrated_tau": 1.0,
+        "recommended_threshold": 0.998,
+        "is_threshold_safe": true,
+        "genre_label": "Literary / Fiction",
+        "num_records": 100
+      },
+      "social_casual": {
+        "domain": "social_casual",
+        "roc_auc": 1.0,
+        "fpr_at_95_tpr": 0.0,
+        "f1_score": 1.0,
+        "accuracy": 1.0,
+        "fpr_at_calibrated_tau": 0.0,
+        "tpr_at_calibrated_tau": 1.0,
+        "recommended_threshold": 0.998,
+        "is_threshold_safe": true,
+        "genre_label": "Casual / Social Media",
+        "num_records": 100
+      }
+    }
+  }
+}
