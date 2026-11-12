@@ -293,6 +293,16 @@ class TestDissertationCompilation(unittest.TestCase):
                 f"Expected main.aux to link component: {expected}",
             )
 
+    def test_phase4_and_continuous_learning_sections_present(self):
+        """Assert Chapter 3 and Chapter 4 contain the ThreadsSentinel and Phase 4 5-Genre benchmark sections and tables."""
+        ch3 = (CHAPTERS_DIR / "03_linguistic_foundation.tex").read_text(encoding="utf-8")
+        ch4 = (CHAPTERS_DIR / "04_morpho_contrastive_detection.tex").read_text(encoding="utf-8")
+
+        self.assertIn(r"\label{sec:threads_sentinel_induction}", ch3)
+        self.assertIn(r"\label{tab:continuous_learning_before_after}", ch3)
+        self.assertIn(r"\label{subsec:phase4_five_genre_benchmark}", ch4)
+        self.assertIn(r"\label{tab:phase4_cross_domain_robustness}", ch4)
+
 
 if __name__ == "__main__":
     unittest.main()

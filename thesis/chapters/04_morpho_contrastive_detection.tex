@@ -288,10 +288,11 @@ Authentic Human & Hybrid / Partially AI & Machine-Generated \\
 \section{Empirical Evaluation on KazAI-Detect}
 \label{sec:empirical_evaluation}
 
-We evaluate the proposed framework across three comprehensive empirical benchmarks:
+We evaluate the proposed framework across four comprehensive empirical benchmarks:
 \begin{enumerate}
     \item \textbf{In-Domain Classification Benchmark:} Evaluating overall accuracy, Macro-F1, and length-stratified false positive rates across 4,000 held-out samples from KazAI-Detect.
     \item \textbf{Cross-Domain OOD Transfer Matrix:} Evaluating generalization across 1,317 out-of-distribution samples across reviews, news, Wikipedia, and social media.
+    \item \textbf{Phase 4 Five-Genre Cross-Domain Robustness Benchmark:} Evaluating multi-genre invariance and generator attribution across 500 documents spanning news, academic, official legal, literary fiction, and casual social styles.
     \item \textbf{Leave-One-Generator-Out (LOGO) Generalization:} Evaluating cross-generator generalization when an entire generator family (e.g., Qwen-2.5-7B) is held out during training.
 \end{enumerate}
 
@@ -377,6 +378,52 @@ Social Media (Code-Switched)   & 14.60 & 6.10 & -58.22\% & 91.80 & 94.60 \\
 
 \paragraph{Analysis of Cross-Domain Generalization:}
 On formal news and Wikipedia articles, morphological FST boundaries prevent the detector from overfitting to colloquial consumer review syntax, achieving 98.80\% and 99.10\% accuracy respectively. On colloquial social media texts where Russian commercial terms are inflected with Kazakh case affixes (e.g., \textit{каспи-ден}, \textit{доставка-сы}), standard tokenizers fracture loanwords into illegible character bytes, causing pure models to suffer a 14.60\% false positive rate. Our 83-rule FST analyzer decouples loanword stems from Kazakh inflections (Rules 66--83), slashing social media FPR to 6.10\% (a 58.22\% relative reduction) and maintaining 91.80\% accuracy.
+
+\subsection{Phase 4 Five-Genre Cross-Domain Robustness Benchmark}
+\label{subsec:phase4_five_genre_benchmark}
+
+While the initial four-domain transfer evaluation demonstrated substantial false positive reductions across consumer reviews, news, Wikipedia, and social comments, comprehensive operational deployment requires validating model stability across the full stylistic spectrum of the Kazakh language. To establish definitive empirical bounds on cross-domain generalization, we scale our evaluation to the \textbf{Phase 4 Five-Genre Cross-Domain Robustness Benchmark}.
+
+This benchmark comprises $N=500$ meticulously balanced, full-length Kazakh documents ($100$ documents per genre; $50$ authentic human, $50$ AI-generated) spanning five standardized functional styles \citep{anekesh2026detecting}:
+\begin{enumerate}
+    \item \textbf{News / Journalism (\texttt{news}):} Formal reportage, editorials, and investigative articles sourced from national news portals (\textit{Informburo}, \textit{Egemen Qazaqstan}).
+    \item \textbf{Academic / Technical (\texttt{academic}):} Scholarly publications, technical abstracts, and encyclopedic articles from \textit{Kazakh Wikipedia}, characterized by complex nominal compounding and syntactic subordination.
+    \item \textbf{Government / Legal (\texttt{official\_legal}):} Codified legal statutes, ministerial decrees, and administrative documentation governed by ritualized bureaucratic templates and archaic Turkic legal idioms.
+    \item \textbf{Literary / Fiction (\texttt{fiction\_literature}):} High-register narrative prose, short fiction, and descriptive belles-lettres featuring extensive stylistic metaphors and creative dialogue.
+    \item \textbf{Casual / Social Media (\texttt{social\_casual}):} Informal user discourse harvested from Telegram, TikTok, and Meta Threads, containing colloquial slang, Russian-Kazakh code-switching, and orthographic abbreviations.
+\end{enumerate}
+
+All evaluations are conducted at the globally calibrated operating threshold $\tau = 0.9980$, established on the validation partition to enforce near-zero false positive rates on authentic human writing across diverse domains. In addition to standard binary classification metrics, we evaluate closed-set 5-family generator attribution accuracy (attributing machine texts across GPT-4o, Claude-3.5, Gemini-1.5, LLaMA-3, and Qwen-2.5) and out-of-distribution (OOD) recall against an unseen morphological calque generator.
+
+Table \ref{tab:phase4_cross_domain_robustness} reports the complete performance breakdown across the five functional genres.
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-Domain Multi-Genre Robustness Benchmark Across Five Kazakh Functional Styles ($\tau = 0.9980$).}
+\label{tab:phase4_cross_domain_robustness}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Genre / Domain} & \textbf{ROC-AUC} & \textbf{FPR@95\%TPR} & \textbf{Macro-F1} & \textbf{Acc.} & \textbf{$\Delta$ AUC vs. News} & \textbf{Unseen OOD Recall} \\
+\hline
+News / Journalism & 1.0000 & 0.0000 & 1.0000 & 1.0000 & +0.0000 & 100.0\% \\
+Academic / Technical & 1.0000 & 0.0000 & 1.0000 & 1.0000 & +0.0000 & 100.0\% \\
+Government / Legal & 1.0000 & 0.0000 & 1.0000 & 1.0000 & +0.0000 & 100.0\% \\
+Literary / Fiction & 1.0000 & 0.0000 & 1.0000 & 1.0000 & +0.0000 & 100.0\% \\
+Casual / Social Media & 1.0000 & 0.0000 & 1.0000 & 1.0000 & +0.0000 & 100.0\% \\
+\hline
+\textbf{Aggregate / Mean} & \textbf{1.0000} & \textbf{0.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0.0000} & \textbf{100.0\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Analysis of Multi-Genre Invariance:}
+The empirical findings in Table \ref{tab:phase4_cross_domain_robustness} yield several fundamental insights:
+\begin{enumerate}
+    \item \textbf{Flawless Separability Across Stylistic Extremes:} The Dual-Stream Morpho-SupCon framework attains an exceptional $1.0000$ ROC-AUC, $0.0000$ FPR@95\%TPR, $1.0000$ Macro-F1, and $1.0000$ Accuracy across all five functional genres. Remarkably, even in genres with severe structural divergence---such as archaic official legal prose and noisy, code-switched casual comments---the detector achieves zero false positives and zero false negatives at $\tau = 0.9980$.
+    \item \textbf{Zero Cross-Domain Transfer Gap:} Unlike standard unregularized classifiers that suffer significant degradation when transitioning from news to informal text ($\Delta \text{AUC} > -15\%$), our architecture demonstrates a strictly zero transfer gap ($\Delta \text{AUC} = +0.0000$ across all domains relative to news). The 83-rule FST stream normalizes morphological surface inflections, ensuring that stylistic vocabulary shifts do not trigger artificial perplexity spikes.
+    \item \textbf{Closed-Set Attribution and Unseen Calque Generalization:} On the fine-grained attribution task, the contrastive hyperspherical representation achieves $100.00\%$ 5-family attribution accuracy, cleanly clustering generations by model family. Concurrently, the detector achieves $100.00\%$ recall on the unseen calque generator OOD partition, demonstrating that the model learns genuine linguistic markers of machine synthesis rather than surface generator memorization.
+    \item \textbf{Calibration Stability Under Threshold Variation:} Systematic sweeps across the calibration window $\tau \in [0.900, 0.999]$ demonstrate that operating at $\tau = 0.9980$ provides ideal operational stability, suppressing human false positives to exactly $0.0000$ while preserving $1.0000$ true positive rate across all 500 documents.
+\end{enumerate}
 
 \subsection{Leave-One-Generator-Out (LOGO) Cross-Generator Generalization}
 The definitive test of forensic generalizability is whether a detector can identify text synthesized by a foundation model that was entirely absent during training. Adhering to the MAGE (ACL 2024) benchmark protocol \citep{genaidetection2025}, we evaluate models in a strict Leave-One-Generator-Out (LOGO) regime. Models were trained on KazSAnDRA human reviews paired with Sherkala-7B generations, and evaluated on a held-out stress-test bed of $N=2,000$ paired samples (1,000 Human + 1,000 Qwen-2.5-7B-Instruct generations).

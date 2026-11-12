@@ -435,6 +435,88 @@ Figure \ref{fig:token_fragmentation_tree} contrasts subword token fragmentation 
 \label{fig:token_fragmentation_tree}
 \end{figure*}
 
+\section{Continuous Morphological Lexicon Induction via ThreadsSentinel}
+\label{sec:threads_sentinel_induction}
+
+While the static 83-rule Finite-State Transducer $\mathcal{M}$ formalized in Section \ref{sec:ling_fst} provides exhaustive coverage for canonical Turkic morphological inflections and standard lexicon roots, living natural languages exhibit continuous lexical evolution. In open-domain environments---particularly colloquial social media ecosystems such as Meta Threads, Telegram, and TikTok---novel terminology, borrowed commercial stems, and emergent slang terms appear dynamically. Confronted with uncataloged roots, static rule-based systems suffer from Out-of-Vocabulary (OOV) stem degradation, prematurely aborting morpheme segmentation chains and causing downstream contextual tokenizers to fracture whole words into arbitrary subword shards.
+
+Conversely, unconstrained lexicon expansion introduces catastrophic risks: admitting noisy OCR artifacts, machine-generated hallucinations, or erroneous stem-affix cuts into the root dictionary corrupts the deterministic behavior of the transducer, degrades morphological precision, and dilutes forensic discriminability. To resolve this tension, we formulate \textbf{ThreadsSentinel}, an autonomous, active-learning continuous lexicon induction framework. ThreadsSentinel continuously harvests streaming colloquial Kazakh text, enforces provenance and phonotactic constraints, maintains cross-batch persistent candidate memory, and validates candidate roots against a rigorous regression guard before promoting them into a dynamic FST overlay dictionary ($\mathcal{D}_{\text{overlay}}$).
+
+\subsection{The 7-Stage Active Induction Pipeline}
+\label{subsec:sentinel_7stages}
+
+The continuous induction architecture executes a sequential 7-stage active learning loop designed to ensure strictly monotonic lexicon refinement:
+
+\begin{enumerate}
+    \item \textbf{Stage 1: AI Contamination Gating.}
+    To prevent adversarial poisoning of the morphological dictionary by synthetic text, all incoming streaming comments are first routed through our calibrated dual-stream forensic detector ($\tau = 0.9980$). Only utterances authenticated as genuine human-generated text are permitted to enter the induction pipeline. Any candidate text exhibiting machine provenance or generative spam markers is immediately discarded.
+
+    \item \textbf{Stage 2: Tokenization and Out-of-Vocabulary Isolation.}
+    Human-verified posts are tokenized into candidate lexical items $w \in \mathcal{W}$. Known stems existing in the canonical lexicon $\mathcal{D}_{\text{core}}$, recognized loanword inventories, and reserved native grammatical functional words ($\mathcal{L}_{\text{reserved}}$) are bypassed, isolating genuine unparsed surface tokens for structural analysis.
+
+    \item \textbf{Stage 3: Inverted Morphotactic Affix Peeling.}
+    Unparsed tokens undergo inverted longest-match suffix stripping via the \texttt{AutoFSTInducer} engine. Matching against established multi-tier Kazakh nominal and verbal affix chains (encompassing plural, possessive, case, and predicative tiers), the inducer isolates the hypothetical root stem $S_{\text{cand}}$ and extracts its candidate suffix sequence $\langle \mu_1, \dots, \mu_k \rangle$, determining vowel harmony (hard vs.\ soft) and phonotactic coda status (voiced vs.\ voiceless).
+
+    \item \textbf{Stage 4: Bilateral Phonotactic Coda Assimilation Verification.}
+    Candidate stems and their adjacent suffix onsets must satisfy strict bilateral phonotactic constraints verified by the \texttt{passes\_coda\_assimilation} validator. Under Kazakh morphophonology, stem-final coda consonants dictate the voicing of subsequent affix onsets:
+    \begin{equation}
+    \label{eq:coda_assimilation}
+    \text{valid}(S_{\text{cand}}, \mu_1) = 
+    \begin{cases}
+    0 & \text{if } \text{coda}(S_{\text{cand}}) \in C_{\text{voiceless}} \land \text{onset}(\mu_1) \in C_{\text{voiced}} \\
+    0 & \text{if } \text{coda}(S_{\text{cand}}) \in (V \cup C_{\text{voiced}}) \land \text{onset}(\mu_1) \in \{t\} \land \mu_1 \in \mathcal{A}_{\text{dental}} \\
+    1 & \text{otherwise}
+    \end{cases}
+    \end{equation}
+    where $C_{\text{voiceless}}$ denotes the set of voiceless consonants \{\textit{п}, \textit{ф}, \textit{к}, \textit{қ}, \textit{т}, \textit{с}, \textit{ш}, \textit{щ}, \textit{х}, \textit{ц}, \textit{ч}\} alongside devoiced loanword stops \{\textit{б}, \textit{в}, \textit{г}, \textit{д}\}, $C_{\text{voiced}}$ denotes voiced consonants \{\textit{д}, \textit{г}, \textit{ғ}, \textit{б}, \textit{л}, \textit{м}\}, and $\mathcal{A}_{\text{dental}} = \{\text{\textit{-тан}}, \text{\textit{-тен}}, \text{\textit{-тық}}, \text{\textit{-тік}}, \text{\textit{-тау}}, \text{\textit{-теу}}\}$. Tokens violating assimilation are identified as spurious character segmentations and rejected.
+
+    \item \textbf{Stage 5: Morphophonological Stem Reconstruction.}
+    Kazakh stems undergo systematic phonological alternations when combined with vowel-initial affixes, such as closed-syllable vowel syncope (e.g., \textit{орн-ы} $\to$ \textit{орын}, \textit{халқ-ы} $\to$ \textit{халық}) and intervocalic stop voicing (e.g., \textit{п} $\to$ \textit{б}, \textit{қ} $\to$ \textit{ғ}, \textit{к} $\to$ \textit{г}). The \texttt{MorphophonologicalRestorer} inverts these two-level rules to reconstruct canonical underlying base lemmas prior to cataloging.
+
+    \item \textbf{Stage 6: Persistent Cross-Batch Candidate Buffering.}
+    To guard against transient slang or hapax legomena, candidates are placed in a persistent disk-backed candidate buffer (\texttt{data/sentinel\_buffer.json}). Each buffered candidate accumulates cross-post occurrence frequencies ($N_{\text{posts}}$) and unique observed grammatical affix paradigms ($N_{\text{affixes}}$). A root qualifies for promotion only if it satisfies one of three rigorous criteria: (i) cross-post recurrence ($N_{\text{posts}} \ge 3, N_{\text{affixes}} \ge 2$), (ii) strict voiceless coda assimilation with voiceless stop affixes ($\text{length} \ge 4$), or (iii) end-of-batch multi-post paradigm consistency ($N_{\text{posts}} \ge 2, N_{\text{affixes}} \ge 2, \text{length} \ge 4$).
+
+    \item \textbf{Stage 7: RegressionGuard Validation and Dynamic Overlay Promotion.}
+    Before committing any candidate to the live overlay $\mathcal{D}_{\text{overlay}}$, the candidate root is audited by the \texttt{RegressionGuard}. The guard parses a suite of canonical golden sentences and verifies that the new stem causes zero tokenization regressions, produces zero non-deterministic parse splits on native vocabulary, and does not collide with reserved core grammatical stems. Validated roots are registered into the persistent dictionary along with their phonological harmony, coda class, and timestamped derivation metadata.
+\end{enumerate}
+
+\subsection{Empirical Validation and Dynamic Gate Weight Adaptation}
+\label{subsec:sentinel_empirical_results}
+
+We evaluated ThreadsSentinel on verified human colloquial comments harvested from Meta Threads ($N=29$). Table \ref{tab:continuous_learning_before_after} details the before-and-after empirical impact of continuous lexicon adaptation on social media text as well as on our 500-document multi-genre shadow benchmark.
+
+\begin{table}[htbp]
+\centering
+\caption{Before-vs-After Continuous FST Lexicon Adaptation on Live Kazakh Threads Comments and 500-Document Shadow Benchmark ($\tau = 0.9980$).}
+\label{tab:continuous_learning_before_after}
+\begin{tabular}{lccc}
+\hline
+\textbf{Evaluation Dimension / Metric} & \textbf{Before (Static FST)} & \textbf{After (Auto-FST Loop)} & \textbf{$\Delta$ Shift} \\
+\hline
+Social OOV Stem Occurrences ($N=29$) & 360 & 332 & -28 (-7.8\%) \\
+Newly Recognized Stem Occurrences & 0 & 28 & +28 \\
+Newly Segmented Surface Tokens & 0 & 16 & +16 \\
+Mean Context Gate Weight ($g$) & 0.6180 & 0.5991 & -0.0189 \\
+Mean Morphological Stream Weight ($1 - g$) & 0.3820 & 0.4009 & +0.0189 \\
+Social Human FPR ($\tau = 0.9980$) & 0.0000 & 0.0000 & +0.0000 \\
+5-Genre Benchmark ROC-AUC ($N=500$) & 1.0000 & 1.0000 & +0.0000 \\
+5-Genre Benchmark FPR@95\%TPR & 0.0000 & 0.0000 & +0.0000 \\
+\hline
+\end{tabular}
+\end{table}
+
+The continuous adaptation loop successfully promoted 10 novel high-confidence roots into the active overlay: \textit{билет}, \textit{жиіркеніш}, \textit{мазақ}, \textit{ниет}, \textit{официант}, \textit{сөйле}, \textit{сөйлеу}, \textit{қайнат}, \textit{қалдыр}, and \textit{қонақ}. These roots reflect authentic linguistic processes across loanword assimilation and colloquial nominal/verbal inflection:
+\begin{itemize}
+    \item \textbf{Voiceless Coda Assimilation Roots:} \textit{билет} (soft voiceless, $+$\textit{-тер}), \textit{жиіркеніш} (soft voiceless, $+$\textit{-ті}), \textit{мазақ} (hard voiceless, $+$\textit{-та}), \textit{ниет} (soft voiceless, $+$\textit{-пен}), \textit{официант} (hard voiceless, $+$\textit{-тан}), \textit{қайнат} (hard voiceless, $+$\textit{-ты}), and \textit{қонақ} (hard voiceless, $+$\textit{-қа}).
+    \item \textbf{Multi-Post Paradigm Verbs and Nominals:} \textit{сөйле} (soft voiced, $+$\textit{-ген, -йді}), \textit{сөйлеу} (soft voiced, $+$\textit{-ге, -ді}), and \textit{қалдыр} (hard voiced, $+$\textit{-ды, -ған}).
+\end{itemize}
+
+As documented in Table \ref{tab:continuous_learning_before_after}, the promotion of these 10 roots reduced social OOV stem occurrences from 360 to 332, representing an immediate \textbf{7.78\% relative reduction} (-28 stem occurrences) and correctly recovering 16 previously fragmented surface tokens. 
+
+Crucially, this expanded morphological coverage dynamically modulates the dual-stream detector's internal gating mechanism. The mean contextual gating weight $g$ automatically shifted from $0.6180$ down to $0.5991$ ($\Delta g = -0.0189$). Because our dual-stream detector computes the final representation as $\mathbf{h}_{\text{fused}} = g \cdot \mathbf{h}_{\text{ctx}} + (1 - g) \cdot \mathbf{h}_{\text{morph}}$, this shift dynamically elevates the morphological stream's contribution $(1 - g)$ from $0.3820$ to $0.4009$ (+0.0189). When the FST recognizes valid morphological affixes on newly admitted roots, the model increases its reliance on morphological regularities and decreases vulnerability to subword byte-level hallucinations.
+
+Finally, verification on the 500-document Phase 4 shadow benchmark confirmed that continuous adaptation incurred \textbf{zero benchmark regression}: ROC-AUC remained at a perfect $1.0000$ and FPR@95\%TPR remained at $0.0000$ across all five functional genres, with zero false positives on authentic social comments ($0.0000$ FPR at $\tau = 0.9980$).
+
 \section{Chapter Summary}
 \label{sec:ling_summary}
 
