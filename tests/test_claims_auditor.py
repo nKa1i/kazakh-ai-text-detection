@@ -16,6 +16,15 @@ from src.audit.artifact_verifier import (
     compute_marker_leakage,
     inspect_model_artifacts,
 )
+from src.audit.latex_claim_extractor import (
+    audit_scalar_claims,
+    classify_thesis_tables,
+    extract_latex_tables,
+)
+from scripts.audit_thesis_claims import (
+    render_markdown_audit_report,
+    run_full_claims_audit,
+)
 
 
 def test_inspect_model_artifacts_detects_missing_onnx_and_parses_pt_zip():
@@ -71,11 +80,7 @@ def test_audit_lexicon_promotions_identifies_single_post_and_native_roots():
     assert len(lex_audit["genuine_loanword_roots"]) == 2
 
 
-from src.audit.latex_claim_extractor import (
-    audit_scalar_claims,
-    classify_thesis_tables,
-    extract_latex_tables,
-)
+
 
 
 def test_extract_latex_tables_finds_all_tables_in_chapters_3_to_5():
@@ -122,12 +127,6 @@ def test_audit_scalar_claims_flags_token_inflation_and_mcnemar_mismatches():
     assert claims["ch3_token_inflation_mbert"]["status"] == "DISCREPANT"
     assert claims["ch4_mcnemar_short_fp"]["status"] == "DISCREPANT"
     assert claims["ch5_knowledge_corpus_250k"]["status"] == "DISCREPANT"
-
-
-from scripts.audit_thesis_claims import (
-    render_markdown_audit_report,
-    run_full_claims_audit,
-)
 
 
 def test_run_full_claims_audit_and_render_markdown(tmp_path):

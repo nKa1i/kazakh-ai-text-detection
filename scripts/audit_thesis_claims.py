@@ -6,6 +6,7 @@ Audit across Chapters 3-6 of the dissertation and writes:
   - docs/reports/2026-11-12-claims-audit.md
 """
 
+import argparse
 import csv
 import json
 import os
@@ -36,6 +37,17 @@ def _load_records_for_leakage(abs_path: str) -> List[Dict[str, Any]]:
         with open(abs_path, "r", encoding="utf-8") as f:
             data = json.load(f)
             return data if isinstance(data, list) else []
+    if abs_path.endswith(".jsonl"):
+        records: List[Dict[str, Any]] = []
+        with open(abs_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        records.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
+        return records
     if abs_path.endswith(".csv"):
         with open(abs_path, "r", encoding="utf-8") as f:
             return list(csv.DictReader(f))
@@ -240,12 +252,34 @@ def render_markdown_audit_report(report: Dict[str, Any]) -> str:
 
 
 def main() -> None:
-    json_path = os.path.join(_REPO_ROOT, "data", "claims_audit_report.json")
-    md_path = os.path.join(_REPO_ROOT, "docs", "reports", "2026-11-12-claims-audit.md")
-    report = run_full_claims_audit(_REPO_ROOT, output_json_path=json_path, output_md_path=md_path)
+    parser = argparse.ArgumentParser(
+        description="Run empirical claims and reproducibility audit across thesis chapters."
+    )
+    parser.add_argument(
+        "--root-dir",
+        default=_REPO_ROOT,
+        help="Repository root directory (defaults to current project root).",
+    )
+    parser.add_argument(
+        "--output-json",
+        default=os.path.join(_REPO_ROOT, "data", "claims_audit_report.json"),
+        help="Target output path for structured JSON report.",
+    )
+    parser.add_argument(
+        "--output-md",
+        default=os.path.join(_REPO_ROOT, "docs", "reports", "2026-11-12-claims-audit.md"),
+        help="Target output path for formatted Markdown report.",
+    )
+    args = parser.parse_args()
+
+    report = run_full_claims_audit(
+        args.root_dir,
+        output_json_path=args.output_json,
+        output_md_path=args.output_md,
+    )
     print(f"Audit complete. Tables audited: {report['summary']['total_tables_audited']}")
-    print(f"JSON saved to: {json_path}")
-    print(f"Markdown report saved to: {md_path}")
+    print(f"JSON saved to: {args.output_json}")
+    print(f"Markdown report saved to: {args.output_md}")
 
 
 if __name__ == "__main__":
