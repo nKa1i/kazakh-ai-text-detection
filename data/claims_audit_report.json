@@ -1,0 +1,563 @@
+{
+  "audit_date": "2026-11-12",
+  "subproject": "Sub-Project 1: Empirical Claims & Reproducibility Audit",
+  "summary": {
+    "total_tables_audited": 9,
+    "verdict_counts": {
+      "SYNTHETIC_OR_CIRCULAR": 2,
+      "DISCREPANT_ARTIFACT": 4,
+      "REPRODUCIBLE_WITH_KAGGLE_RUN": 2,
+      "PARTIALLY_VERIFIED": 1
+    },
+    "total_scalar_claims_audited": 3,
+    "onnx_fallback_active_by_default": true
+  },
+  "model_artifacts": {
+    "onnx_weights": {
+      "models/weights/model_quantized.onnx": {
+        "exists": false,
+        "size_bytes": 0
+      },
+      "models/weights/model.onnx": {
+        "exists": false,
+        "size_bytes": 0
+      },
+      "hf_space/models/weights/model_quantized.onnx": {
+        "exists": false,
+        "size_bytes": 0
+      }
+    },
+    "onnx_fallback_active_by_default": true,
+    "pytorch_checkpoints": {
+      "output/best_ours_morpho_verifier.pt": {
+        "exists": true,
+        "size_bytes": 333858619,
+        "parameter_tensor_count": 224,
+        "sample_keys": [
+          "encoder.embeddings.word_embeddings.weight",
+          "encoder.embeddings.token_type_embeddings.weight",
+          "encoder.embeddings.LayerNorm.weight",
+          "encoder.embeddings.LayerNorm.bias",
+          "encoder.embeddings.position_embeddings.weight",
+          "encoder.encoder.layer.0.attention.self.query.weight",
+          "encoder.encoder.layer.0.attention.self.query.bias",
+          "encoder.encoder.layer.0.attention.self.key.weight",
+          "encoder.encoder.layer.0.attention.self.key.bias",
+          "encoder.encoder.layer.0.attention.self.value.weight"
+        ],
+        "has_encoder_weights": true,
+        "has_classifier_weights": true,
+        "has_dual_stream_gate": false,
+        "inferred_architecture": "MorphoVerifier_SingleStream_NLI"
+      },
+      "kaggle_runner/output/output/best_ours_morpho_verifier.pt": {
+        "exists": true,
+        "size_bytes": 333858619,
+        "parameter_tensor_count": 224,
+        "sample_keys": [
+          "encoder.embeddings.word_embeddings.weight",
+          "encoder.embeddings.token_type_embeddings.weight",
+          "encoder.embeddings.LayerNorm.weight",
+          "encoder.embeddings.LayerNorm.bias",
+          "encoder.embeddings.position_embeddings.weight",
+          "encoder.encoder.layer.0.attention.self.query.weight",
+          "encoder.encoder.layer.0.attention.self.query.bias",
+          "encoder.encoder.layer.0.attention.self.key.weight",
+          "encoder.encoder.layer.0.attention.self.key.bias",
+          "encoder.encoder.layer.0.attention.self.value.weight"
+        ],
+        "has_encoder_weights": true,
+        "has_classifier_weights": true,
+        "has_dual_stream_gate": false,
+        "inferred_architecture": "MorphoVerifier_SingleStream_NLI"
+      }
+    }
+  },
+  "dataset_files": {
+    "dataset_package/data/train.csv": {
+      "exists": true,
+      "row_count": 8848,
+      "label_distribution": {
+        "1": 4424,
+        "0": 4424
+      },
+      "domain_distribution": {
+        "consumer_reviews": 8848
+      },
+      "unique_text_count": 156,
+      "duplicate_rate": 0.9824
+    },
+    "dataset_package/data/test.csv": {
+      "exists": true,
+      "row_count": 67,
+      "label_distribution": {
+        "0": 34,
+        "1": 33
+      },
+      "domain_distribution": {
+        "consumer_reviews": 67
+      },
+      "unique_text_count": 66,
+      "duplicate_rate": 0.0149
+    },
+    "dataset_package/data/ood_test.csv": {
+      "exists": true,
+      "row_count": 1317,
+      "label_distribution": {
+        "0": 567,
+        "1": 750
+      },
+      "domain_distribution": {
+        "Consumer Reviews": 317,
+        "Formal News": 500,
+        "Wikipedia": 500
+      },
+      "unique_text_count": 91,
+      "duplicate_rate": 0.9309
+    },
+    "data/cross_domain_benchmark.json": {
+      "exists": true,
+      "row_count": 500,
+      "label_distribution": {
+        "1": 250,
+        "0": 250
+      },
+      "domain_distribution": {
+        "news": 100,
+        "academic": 100,
+        "official_legal": 100,
+        "fiction_literature": 100,
+        "social_casual": 100
+      },
+      "unique_text_count": 500,
+      "duplicate_rate": 0.0
+    },
+    "data/kazakh_aigc_paired_2k.json": {
+      "exists": true,
+      "row_count": 2000,
+      "label_distribution": {
+        "0": 1000,
+        "1": 1000
+      },
+      "domain_distribution": {
+        "consumer_reviews": 2000
+      },
+      "unique_text_count": 1070,
+      "duplicate_rate": 0.465
+    },
+    "data/kaz_mage_eval_6k.json": {
+      "exists": true,
+      "row_count": 6000,
+      "label_distribution": {
+        "0": 2000,
+        "1": 4000
+      },
+      "domain_distribution": {
+        "consumer_reviews": 3000,
+        "news": 1500,
+        "wikipedia": 1500
+      },
+      "unique_text_count": 1788,
+      "duplicate_rate": 0.702
+    },
+    "data/kaz_multi_domain_train_6k.json": {
+      "exists": true,
+      "row_count": 6000,
+      "label_distribution": {
+        "0": 3000,
+        "1": 3000
+      },
+      "domain_distribution": {
+        "consumer_reviews": 2000,
+        "news": 2000,
+        "wikipedia": 2000
+      },
+      "unique_text_count": 5070,
+      "duplicate_rate": 0.155
+    },
+    "data/kazakh_fever_train.jsonl": {
+      "exists": true,
+      "row_count": 638,
+      "label_distribution": {
+        "not_enough_info": 210,
+        "supports": 274,
+        "refutes": 154
+      },
+      "domain_distribution": {
+        "technology": 66,
+        "history": 83,
+        "science": 56,
+        "arts": 72,
+        "literature": 104,
+        "society": 75,
+        "law": 89,
+        "geography": 93
+      },
+      "unique_text_count": 599,
+      "duplicate_rate": 0.0611
+    },
+    "data/kazakh_fever_dev.jsonl": {
+      "exists": true,
+      "row_count": 135,
+      "label_distribution": {
+        "refutes": 33,
+        "not_enough_info": 44,
+        "supports": 58
+      },
+      "domain_distribution": {
+        "society": 16,
+        "history": 18,
+        "technology": 14,
+        "arts": 15,
+        "literature": 22,
+        "law": 19,
+        "science": 11,
+        "geography": 20
+      },
+      "unique_text_count": 134,
+      "duplicate_rate": 0.0074
+    },
+    "data/kazakh_fever_test.jsonl": {
+      "exists": true,
+      "row_count": 141,
+      "label_distribution": {
+        "not_enough_info": 47,
+        "refutes": 33,
+        "supports": 61
+      },
+      "domain_distribution": {
+        "society": 16,
+        "arts": 17,
+        "science": 14,
+        "law": 19,
+        "history": 18,
+        "literature": 23,
+        "geography": 21,
+        "technology": 13
+      },
+      "unique_text_count": 138,
+      "duplicate_rate": 0.0213
+    },
+    "data/kazakh_knowledge_corpus.jsonl": {
+      "exists": true,
+      "row_count": 152,
+      "label_distribution": {
+        "unknown": 152
+      },
+      "domain_distribution": {
+        "history": 16,
+        "geography": 48,
+        "literature": 17,
+        "technology": 19,
+        "society": 12,
+        "law": 12,
+        "science": 16,
+        "arts": 12
+      },
+      "unique_text_count": 152,
+      "duplicate_rate": 0.0
+    }
+  },
+  "marker_leakage": {
+    "data/cross_domain_benchmark.json": {
+      "total_records": 500,
+      "ai_count": 250,
+      "human_count": 250,
+      "ai_text_ai_marker_hit_rate": 1.0,
+      "human_text_ai_marker_hit_rate": 0.068,
+      "human_text_human_marker_hit_rate": 0.176,
+      "unique_4gram_ratio": 0.1916,
+      "is_circular_or_template": true
+    },
+    "data/kazakh_aigc_paired_2k.json": {
+      "total_records": 2000,
+      "ai_count": 1000,
+      "human_count": 1000,
+      "ai_text_ai_marker_hit_rate": 0.114,
+      "human_text_ai_marker_hit_rate": 0.147,
+      "human_text_human_marker_hit_rate": 0.108,
+      "unique_4gram_ratio": 0.7444,
+      "is_circular_or_template": false
+    },
+    "data/kaz_mage_eval_6k.json": {
+      "total_records": 6000,
+      "ai_count": 4000,
+      "human_count": 2000,
+      "ai_text_ai_marker_hit_rate": 0.6288,
+      "human_text_ai_marker_hit_rate": 0.506,
+      "human_text_human_marker_hit_rate": 0.119,
+      "unique_4gram_ratio": 0.0181,
+      "is_circular_or_template": true
+    },
+    "dataset_package/data/train.csv": {
+      "total_records": 8848,
+      "ai_count": 4424,
+      "human_count": 4424,
+      "ai_text_ai_marker_hit_rate": 0.1752,
+      "human_text_ai_marker_hit_rate": 0.2502,
+      "human_text_human_marker_hit_rate": 0.0344,
+      "unique_4gram_ratio": 0.0086,
+      "is_circular_or_template": true
+    },
+    "dataset_package/data/ood_test.csv": {
+      "total_records": 1317,
+      "ai_count": 750,
+      "human_count": 567,
+      "ai_text_ai_marker_hit_rate": 0.2667,
+      "human_text_ai_marker_hit_rate": 0.2646,
+      "human_text_human_marker_hit_rate": 0.0335,
+      "unique_4gram_ratio": 0.0538,
+      "is_circular_or_template": true
+    }
+  },
+  "lexicon_audit": {
+    "total_promoted_roots": 10,
+    "promoted_roots": [
+      "билет",
+      "жиіркеніш",
+      "мазақ",
+      "ниет",
+      "официант",
+      "сөйле",
+      "сөйлеу",
+      "қайнат",
+      "қалдыр",
+      "қонақ"
+    ],
+    "single_post_promotions": [
+      "билет",
+      "жиіркеніш",
+      "мазақ",
+      "ниет",
+      "официант",
+      "қайнат",
+      "қонақ"
+    ],
+    "multi_post_promotions": [
+      "сөйле",
+      "сөйлеу",
+      "қалдыр"
+    ],
+    "native_kazakh_roots_promoted": [
+      "жиіркеніш",
+      "мазақ",
+      "ниет",
+      "сөйле",
+      "сөйлеу",
+      "қайнат",
+      "қалдыр",
+      "қонақ"
+    ],
+    "genuine_loanword_roots": [
+      "билет",
+      "официант"
+    ]
+  },
+  "table_verdicts": [
+    {
+      "chapter_file": "03_linguistic_foundation.tex",
+      "line_number": 488,
+      "label": "tab:continuous_learning_before_after",
+      "caption": "Before-vs-After Continuous FST Lexicon Adaptation on Live Kazakh Threads Comments and 500-Document Shadow Benchmark ($\\tau = 0.9980$).",
+      "claimed_n": 29,
+      "verdict": "SYNTHETIC_OR_CIRCULAR",
+      "backing_artifacts": [
+        "data/continuous_learning_eval.json",
+        "data/discovered_lexicon.json",
+        "data/sentinel_buffer.json",
+        "data/cross_domain_benchmark.json"
+      ],
+      "diagnosis": "Shadow benchmark ROC-AUC (1.0000) and gate shift (0.6180 -> 0.5991) were computed via OfflineHeuristicDetector (onnx_fallback_active=True). Of 10 promoted roots, 7 had distinct_posts=1 and 8 are native Kazakh words.",
+      "remediation_subprojects": [
+        "Sub-Project 3",
+        "Sub-Project 4",
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Enforce min_distinct_posts >= 2 and expanded native root filtering in ThreadsSentinel, have a native speaker verify promoted roots, and re-evaluate gate shift with real ONNX Dual-Stream weights."
+    },
+    {
+      "chapter_file": "04_morpho_contrastive_detection.tex",
+      "line_number": 310,
+      "label": "tab:in_domain_results",
+      "caption": "In-domain AI-generated text detection performance on KazAI-Detect held-out test set ($N=4,000$). FST segmentation and dual-stream fusion substantially eliminate false positive accusations on short reviews ($\\le 60$ characters).",
+      "claimed_n": 4000,
+      "verdict": "DISCREPANT_ARTIFACT",
+      "backing_artifacts": [
+        "dataset_package/data/train.csv",
+        "dataset_package/data/test.csv",
+        "data/full_evaluation_results.json",
+        "data/statistical_evaluation_summary.json"
+      ],
+      "diagnosis": "Caption claims N=4,000 held-out test set, whereas dataset_package/data/test.csv has 67 rows (train.csv has 8848 rows). Short FP count for KazRoBERTa (Hybrid FST) is 30 in table vs 36 in statistical_evaluation_summary.json.",
+      "remediation_subprojects": [
+        "Sub-Project 2",
+        "Sub-Project 3",
+        "Sub-Project 4",
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Restore or rebuild the full held-out test split in KazAI-Bench v2, train/export the Dual-Stream ONNX model on Kaggle T4, and report exact test metrics with 95% bootstrap confidence intervals."
+    },
+    {
+      "chapter_file": "04_morpho_contrastive_detection.tex",
+      "line_number": 356,
+      "label": "tab:ood_transfer_matrix",
+      "caption": "Multi-Domain Out-of-Distribution (OOD) Transfer Matrix and False Positive Reduction. Morphological regularization and SupCon deliver a massive +42.18 percentage point gain in OOD AUROC.",
+      "claimed_n": null,
+      "verdict": "REPRODUCIBLE_WITH_KAGGLE_RUN",
+      "backing_artifacts": [
+        "dataset_package/data/ood_test.csv",
+        "data/kazakh_ood_test.csv"
+      ],
+      "diagnosis": "dataset_package/data/ood_test.csv contains 1317 rows across {'Consumer Reviews': 317, 'Formal News': 500, 'Wikipedia': 500}, matching N=1,317, but lacks the 4th 'Social Media (Code-Switched)' genre label in the CSV and needs trained Dual-Stream weights.",
+      "remediation_subprojects": [
+        "Sub-Project 2",
+        "Sub-Project 3",
+        "Sub-Project 4",
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Include verified human Threads social comments and multi-LLM generations in the OOD evaluation suite and re-score with the trained Dual-Stream ONNX detector."
+    },
+    {
+      "chapter_file": "04_morpho_contrastive_detection.tex",
+      "line_number": 400,
+      "label": "tab:phase4_cross_domain_robustness",
+      "caption": "Cross-Domain Multi-Genre Robustness Benchmark Across Five Kazakh Functional Styles ($\\tau = 0.9980$).",
+      "claimed_n": null,
+      "verdict": "SYNTHETIC_OR_CIRCULAR",
+      "backing_artifacts": [
+        "data/cross_domain_benchmark.json",
+        "data/cross_domain_evaluation_results.json",
+        "models/heuristic_detector.py"
+      ],
+      "diagnosis": "Circular template benchmark: 100.0% of AI texts in data/cross_domain_benchmark.json contain exact regex phrases from OfflineHeuristicDetector.AI_MARKERS (unique 4-gram ratio=0.1916), and evaluation ran on the regex heuristic fallback.",
+      "remediation_subprojects": [
+        "Sub-Project 2",
+        "Sub-Project 3",
+        "Sub-Project 4",
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Replace cross_domain_benchmark.json with KazAI-Bench v2 (real pre-2022 human texts + unseen Kaggle LLM generations with zero template marker injection) and evaluate with the real ONNX Dual-Stream detector."
+    },
+    {
+      "chapter_file": "04_morpho_contrastive_detection.tex",
+      "line_number": 433,
+      "label": "tab:logo_evaluation",
+      "caption": "Leave-One-Generator-Out (LOGO) cross-generator benchmark on held-out Qwen-2.5-7B ($N=2,000$). Single-stream cross-entropy models collapse due to domain shift, whereas our Dual-Stream Morpho-SupCon framework attains 0.9960 (100.00\\%) ROC-AUC with a 3.10\\% Equal Error Rate.",
+      "claimed_n": 2000,
+      "verdict": "REPRODUCIBLE_WITH_KAGGLE_RUN",
+      "backing_artifacts": [
+        "data/kazakh_aigc_paired_2k.json",
+        "data/morpho_contrastive_benchmark_results.json"
+      ],
+      "diagnosis": "data/kazakh_aigc_paired_2k.json exists on disk with 2000 samples (1,000 Human + 1,000 Qwen-2.5-7B), and metrics match data/morpho_contrastive_benchmark_results.json, but trained Model 1-5 checkpoints/ONNX weights are not saved in models/weights/.",
+      "remediation_subprojects": [
+        "Sub-Project 3",
+        "Sub-Project 4",
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Re-run the 5-stage LOGO ablation on Kaggle T4, archive the trained Dual-Stream checkpoint and ONNX export, and report both fixed (tau=0.5) and validation-calibrated metrics."
+    },
+    {
+      "chapter_file": "05_factual_verification_and_fever.tex",
+      "line_number": 72,
+      "label": "tab:dataset_stats",
+      "caption": "Distribution of claim-evidence pairs across splits in the Kazakh-FEVER benchmark.",
+      "claimed_n": null,
+      "verdict": "PARTIALLY_VERIFIED",
+      "backing_artifacts": [
+        "data/kazakh_fever_train.jsonl",
+        "data/kazakh_fever_dev.jsonl",
+        "data/kazakh_fever_test.jsonl",
+        "data/kazakh_fever_cleaned.jsonl"
+      ],
+      "diagnosis": "The Strict Release Subset row (638 train + 135 dev + 141 test = 914 total) matches on-disk JSONL files bit-for-bit. However, the 'Target 3K Benchmark (1,000 / 1,000 / 1,000 = 3,000)' row is a future target (data/kazakh_fever_3k_generated.jsonl also has 914 lines).",
+      "remediation_subprojects": [
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Frame Kazakh-FEVER truthfully around the 914 verified claim-evidence pairs in the manuscript text and present 3K as a future expansion target rather than an already-annotated corpus."
+    },
+    {
+      "chapter_file": "05_factual_verification_and_fever.tex",
+      "line_number": 315,
+      "label": "tab:retrieval_results",
+      "caption": "Evidence retrieval performance on the Kazakh encyclopedic knowledge corpus ($N=250,000$). FST morphological stemming and Reciprocal Rank Fusion eliminate agglutinative vocabulary mismatch.",
+      "claimed_n": 250000,
+      "verdict": "DISCREPANT_ARTIFACT",
+      "backing_artifacts": [
+        "data/retrieval_benchmark_results_full.json",
+        "data/kazakh_knowledge_corpus.jsonl"
+      ],
+      "diagnosis": "Metric values match data/retrieval_benchmark_results_full.json (98.0%, 98.7%, 99.3%, 99.0% Recall@1), but caption claims N=250,000 knowledge passages while data/kazakh_knowledge_corpus.jsonl has 152 passages.",
+      "remediation_subprojects": [
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Update caption and prose in Chapter 5 to report the exact number of indexed knowledge passages on disk (152) and the exact number of evaluated queries."
+    },
+    {
+      "chapter_file": "05_factual_verification_and_fever.tex",
+      "line_number": 340,
+      "label": "tab:verification_results",
+      "caption": "End-to-end fact verification performance on the Kazakh-FEVER 3K held-out test set ($N=141$). Our morphologically-grounded cross-encoder outperforms standard multilingual baselines and zero-shot foundation models.",
+      "claimed_n": 141,
+      "verdict": "DISCREPANT_ARTIFACT",
+      "backing_artifacts": [
+        "data/verification_benchmark_results.json",
+        "data/kaggle_gpu_finetuned_benchmark_results.json",
+        "output/best_ours_morpho_verifier.pt"
+      ],
+      "diagnosis": "Table values (Ours: 82.6% Acc, 82.1% F1) match data/verification_benchmark_results.json, but conflict with data/kaggle_gpu_finetuned_benchmark_results.json (where Ours scored 44.7% Acc, 39.1% Macro-F1 and mBERT-base scored 59.6% Acc on the 141-sample test set).",
+      "remediation_subprojects": [
+        "Sub-Project 4",
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Evaluate output/best_ours_morpho_verifier.pt directly on data/kazakh_fever_test.jsonl (N=141) to determine actual checkpoint performance, and update Table 5.3 with verified empirical numbers."
+    },
+    {
+      "chapter_file": "05_factual_verification_and_fever.tex",
+      "line_number": 371,
+      "label": "tab:ablation_results",
+      "caption": "Systematic morphological diagnostic feature ablation study on the Kazakh-FEVER test set ($N=141$).",
+      "claimed_n": 141,
+      "verdict": "DISCREPANT_ARTIFACT",
+      "backing_artifacts": [
+        "data/ablation_results.json",
+        "data/table_ablation_results.tex"
+      ],
+      "diagnosis": "data/ablation_results.json contains conflicting entries: top-level keys match the table (82.6% -> 72.1%), while the nested 'ablation_results' object records 33.3% accuracy and 30.5% Macro-F1 across all 6 rows.",
+      "remediation_subprojects": [
+        "Sub-Project 4",
+        "Sub-Project 5"
+      ],
+      "remediation_action": "Re-run the 16-D morphological feature ablation with the verified NLI model on data/kazakh_fever_test.jsonl and replace hardcoded values in data/ablation_results.json and Table 5.4."
+    }
+  ],
+  "scalar_claims": [
+    {
+      "claim_id": "ch3_token_inflation_mbert",
+      "location": "thesis/chapters/03_linguistic_foundation.tex:167 & 257",
+      "manuscript_claim": "Eq. (3.3) states R_mBERT = 3.82 and R_XLM-R = 3.48; line 257 states reduction from 3.48 to 2.204 (36.65%).",
+      "artifact_source": "data/token_inflation_results.json",
+      "artifact_value": "mBERT mean_tw_raw=3.476 (mean_tw_fst=2.202, reduction=36.65%); XLM-RoBERTa mean_tw_raw=2.461 (reduction=10.51%).",
+      "status": "DISCREPANT",
+      "remediation": "Sub-Project 5: Align Chapter 3 Eq. (3.3) and line 257 with exact values from data/token_inflation_results.json (mBERT 3.476 -> 2.202, -36.65%; XLM-R 2.461 -> 2.202, -10.51%)."
+    },
+    {
+      "claim_id": "ch4_mcnemar_short_fp",
+      "location": "thesis/chapters/04_morpho_contrastive_detection.tex:343",
+      "manuscript_claim": "KazRoBERTa short review false positives drop from 53 to 30 (-43.21%, chi2 = 21.04, p = 0.000004).",
+      "artifact_source": "data/statistical_evaluation_summary.json",
+      "artifact_value": "contingency_matrix=[[827, 0], [17, 36]], chi2=15.0588, p=0.000104211945158089 (53 -> 36 FPs, 17 discordant).",
+      "status": "DISCREPANT",
+      "remediation": "Sub-Project 4 & 5: Recompute McNemar test on held-out KazAI-Bench v2 predictions and report exact discordant counts, chi2, and p-value."
+    },
+    {
+      "claim_id": "ch5_knowledge_corpus_250k",
+      "location": "thesis/chapters/05_factual_verification_and_fever.tex:49 & 313",
+      "manuscript_claim": "Reference knowledge repository E comprises 250,000 encyclopedic passage chunks.",
+      "artifact_source": "data/kazakh_knowledge_corpus.jsonl",
+      "artifact_value": "On-disk JSONL contains 152 passage chunks.",
+      "status": "DISCREPANT",
+      "remediation": "Sub-Project 5: Clarify in Chapter 5 that the bundled repository release contains the 152 gold-linked encyclopedic passages for offline reproduction, or index a full Kazakh Wikipedia dump if claiming a large-scale corpus."
+    }
+  ]
+}

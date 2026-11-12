@@ -123,3 +123,35 @@ def test_audit_scalar_claims_flags_token_inflation_and_mcnemar_mismatches():
     assert claims["ch4_mcnemar_short_fp"]["status"] == "DISCREPANT"
     assert claims["ch5_knowledge_corpus_250k"]["status"] == "DISCREPANT"
 
+
+from scripts.audit_thesis_claims import (
+    render_markdown_audit_report,
+    run_full_claims_audit,
+)
+
+
+def test_run_full_claims_audit_and_render_markdown(tmp_path):
+    json_out = tmp_path / "claims_audit_report.json"
+    md_out = tmp_path / "2026-11-12-claims-audit.md"
+
+    report = run_full_claims_audit(
+        REPO_ROOT,
+        output_json_path=str(json_out),
+        output_md_path=str(md_out),
+    )
+
+    assert json_out.is_file()
+    assert md_out.is_file()
+    assert report["summary"]["total_tables_audited"] == 9
+    assert report["summary"]["verdict_counts"]["SYNTHETIC_OR_CIRCULAR"] == 2
+    assert report["summary"]["verdict_counts"]["DISCREPANT_ARTIFACT"] == 4
+    assert report["summary"]["verdict_counts"]["REPRODUCIBLE_WITH_KAGGLE_RUN"] == 2
+    assert report["summary"]["verdict_counts"]["PARTIALLY_VERIFIED"] == 1
+
+    md_text = md_out.read_text(encoding="utf-8")
+    assert "# Dissertation Empirical Claims & Reproducibility Audit Report" in md_text
+    assert "tab:phase4_cross_domain_robustness" in md_text
+    assert "SYNTHETIC_OR_CIRCULAR" in md_text
+    assert "Sub-Project 2" in md_text
+
+
