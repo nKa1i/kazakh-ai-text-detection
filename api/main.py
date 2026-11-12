@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """FastAPI Production Service for Kazakh AI-Text Detection, FST Lexicon Hot-Reload & Verification."""
 
-import html
 import json
 import os
 import re
@@ -60,6 +59,17 @@ def get_domain_calibrator() -> DomainCalibrator:
     if _DOMAIN_CALIBRATOR is None:
         _DOMAIN_CALIBRATOR = DomainCalibrator()
     return _DOMAIN_CALIBRATOR
+
+
+def _resolve_fst_overlay(detector: ONNXDualStreamDetector) -> Optional[Any]:
+    """Resolves the active FST overlay across fallback_detector, morpheme_tokenizer, and profiler."""
+    if detector.fallback_detector is not None and hasattr(detector.fallback_detector, "fst"):
+        return detector.fallback_detector.fst
+    if detector.morpheme_tokenizer is not None and hasattr(detector.morpheme_tokenizer, "fst"):
+        return detector.morpheme_tokenizer.fst
+    if getattr(detector, "profiler", None) is not None and hasattr(detector.profiler, "fst"):
+        return detector.profiler.fst
+    return None
 
 
 class PredictRequest(BaseModel):
@@ -161,10 +171,7 @@ def analyze_document_endpoint(req: AnalyzeRequest):
         mean_gate = 0.5
     morph_weight = round(1.0 - mean_gate, 4)
 
-    fst_overlay = None
-    if detector.fallback_detector is not None and hasattr(detector.fallback_detector, "fst"):
-        fst_overlay = detector.fallback_detector.fst
-
+    fst_overlay = _resolve_fst_overlay(detector)
     custom_lex: Dict[str, Any] = getattr(fst_overlay, "custom_lexicon", {}) if fst_overlay is not None else {}
     matched_roots: List[str] = []
     if fst_overlay is not None and custom_lex:
@@ -199,9 +206,7 @@ def analyze_document_endpoint(req: AnalyzeRequest):
 
 
 def _build_lexicon_status(detector: ONNXDualStreamDetector) -> LexiconStatusResponse:
-    fst_overlay = None
-    if detector.fallback_detector is not None and hasattr(detector.fallback_detector, "fst"):
-        fst_overlay = detector.fallback_detector.fst
+    fst_overlay = _resolve_fst_overlay(detector)
     custom_lex: Dict[str, Any] = getattr(fst_overlay, "custom_lexicon", {}) if fst_overlay is not None else {}
     promoted_roots = sorted(list(custom_lex.keys()))
 
