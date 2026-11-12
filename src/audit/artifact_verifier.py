@@ -119,6 +119,8 @@ def inspect_model_artifacts(root_dir: str) -> Dict[str, Any]:
 
 
 def _extract_text_and_label(row: Dict[str, Any]) -> Dict[str, Any]:
+    if not isinstance(row, dict):
+        return {"text": "", "label": "unknown", "domain": "unspecified"}
     text = str(row.get("text") or row.get("claim") or row.get("passage") or "")
     raw_label = row.get("label")
     label_norm = str(raw_label).strip().lower() if raw_label is not None else "unknown"

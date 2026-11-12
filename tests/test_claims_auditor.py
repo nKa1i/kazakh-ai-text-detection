@@ -69,3 +69,57 @@ def test_audit_lexicon_promotions_identifies_single_post_and_native_roots():
     assert "сөйле" in lex_audit["native_kazakh_roots_promoted"]
     assert "қонақ" in lex_audit["native_kazakh_roots_promoted"]
     assert len(lex_audit["genuine_loanword_roots"]) == 2
+
+
+from src.audit.latex_claim_extractor import (
+    audit_scalar_claims,
+    classify_thesis_tables,
+    extract_latex_tables,
+)
+
+
+def test_extract_latex_tables_finds_all_tables_in_chapters_3_to_5():
+    ch3 = os.path.join(REPO_ROOT, "thesis", "chapters", "03_linguistic_foundation.tex")
+    ch4 = os.path.join(REPO_ROOT, "thesis", "chapters", "04_morpho_contrastive_detection.tex")
+    ch5 = os.path.join(REPO_ROOT, "thesis", "chapters", "05_factual_verification_and_fever.tex")
+
+    t3 = extract_latex_tables(ch3)
+    t4 = extract_latex_tables(ch4)
+    t5 = extract_latex_tables(ch5)
+
+    assert [t["label"] for t in t3] == ["tab:continuous_learning_before_after"]
+    assert [t["label"] for t in t4] == [
+        "tab:in_domain_results",
+        "tab:ood_transfer_matrix",
+        "tab:phase4_cross_domain_robustness",
+        "tab:logo_evaluation",
+    ]
+    assert [t["label"] for t in t5] == [
+        "tab:dataset_stats",
+        "tab:retrieval_results",
+        "tab:verification_results",
+        "tab:ablation_results",
+    ]
+
+
+def test_classify_thesis_tables_assigns_accurate_verdicts():
+    verdicts = {item["label"]: item for item in classify_thesis_tables(REPO_ROOT)}
+    assert len(verdicts) == 9
+
+    assert verdicts["tab:phase4_cross_domain_robustness"]["verdict"] == "SYNTHETIC_OR_CIRCULAR"
+    assert verdicts["tab:continuous_learning_before_after"]["verdict"] == "SYNTHETIC_OR_CIRCULAR"
+    assert verdicts["tab:in_domain_results"]["verdict"] == "DISCREPANT_ARTIFACT"
+    assert verdicts["tab:retrieval_results"]["verdict"] == "DISCREPANT_ARTIFACT"
+    assert verdicts["tab:verification_results"]["verdict"] == "DISCREPANT_ARTIFACT"
+    assert verdicts["tab:ablation_results"]["verdict"] == "DISCREPANT_ARTIFACT"
+    assert verdicts["tab:dataset_stats"]["verdict"] == "PARTIALLY_VERIFIED"
+    assert verdicts["tab:ood_transfer_matrix"]["verdict"] == "REPRODUCIBLE_WITH_KAGGLE_RUN"
+    assert verdicts["tab:logo_evaluation"]["verdict"] == "REPRODUCIBLE_WITH_KAGGLE_RUN"
+
+
+def test_audit_scalar_claims_flags_token_inflation_and_mcnemar_mismatches():
+    claims = {c["claim_id"]: c for c in audit_scalar_claims(REPO_ROOT)}
+    assert claims["ch3_token_inflation_mbert"]["status"] == "DISCREPANT"
+    assert claims["ch4_mcnemar_short_fp"]["status"] == "DISCREPANT"
+    assert claims["ch5_knowledge_corpus_250k"]["status"] == "DISCREPANT"
+
