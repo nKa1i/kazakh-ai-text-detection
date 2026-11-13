@@ -40,6 +40,8 @@ def test_phase4_cross_domain_runs_active_onnx_on_kazai_bench_v2(tmp_path):
     assert len(res["per_domain"]) == 5
     assert "unseen_generator_breakdown" in res
     assert len(res["unseen_generator_breakdown"]) >= 1
+    assert "empirical_attribution_benchmark" in res
+    assert "logo_unseen_detection" in res["empirical_attribution_benchmark"]
     assert len(res["threshold_stability_curve"]) == len(ONNX_STABILITY_THRESHOLDS)
     assert out_json.is_file()
     assert out_md.is_file()

@@ -37,7 +37,11 @@ from models.domain_calibrator import (
     SUPPORTED_DOMAINS,
     DomainCalibrator,
 )
-from models.generator_profiler import KNOWN_GENERATOR_FAMILIES
+from models.generator_profiler import (
+    EMPIRICAL_GENERATOR_FAMILIES,
+    KNOWN_GENERATOR_FAMILIES,
+    MultiModelGeneratorProfiler,
+)
 from models.heuristic_detector import OfflineHeuristicDetector
 from scripts.build_cross_domain_benchmark import build_cross_domain_benchmark_dataset
 
@@ -108,6 +112,132 @@ def _select_records_for_run(
     return subset
 
 
+def evaluate_empirical_profiler_suite(
+    eval_items: Sequence[Dict[str, Any]],
+    threshold: float,
+) -> Dict[str, Any]:
+    """
+    Evaluates the 25-D train-calibrated KazAI-Bench v2 empirical profiler in both:
+    1. Closed-set 3-generator attribution (all AI samples and Stage-1 flagged subset)
+    2. 3-fold Leave-One-Generator-Out (LOGO) unseen OOD detection
+    """
+    emp_full = MultiModelGeneratorProfiler(profile_mode="kazai_v2_empirical")
+    ai_items = [
+        it for it in eval_items
+        if int(it.get("label", 0)) == 1 and it.get("generator") in EMPIRICAL_GENERATOR_FAMILIES
+    ]
+
+    per_gen_counts: Dict[str, Dict[str, Any]] = {}
+    all_hits = 0
+    flagged_hits = 0
+    flagged_total = 0
+    per_gen_recalls: List[float] = []
+
+    for fam in EMPIRICAL_GENERATOR_FAMILIES:
+        fam_items = [it for it in ai_items if it["generator"] == fam]
+        n_fam = len(fam_items)
+        hits_fam = 0
+        flagged_fam = 0
+        flagged_hits_fam = 0
+        confused_counts: Dict[str, int] = {}
+        for it in fam_items:
+            res_raw = emp_full.profile_document(
+                it["text"], ai_probability=1.0, verdict="Machine-Generated"
+            )
+            confused_counts[res_raw.predicted_family] = confused_counts.get(res_raw.predicted_family, 0) + 1
+            if res_raw.predicted_family == fam and not res_raw.is_unseen_generator:
+                hits_fam += 1
+                all_hits += 1
+            if float(it["score"]) >= threshold:
+                flagged_fam += 1
+                flagged_total += 1
+                res_gated = emp_full.profile_document(
+                    it["text"],
+                    ai_probability=float(it["score"]),
+                    verdict="Machine-Generated",
+                    human_threshold=threshold,
+                )
+                if res_gated.predicted_family == fam and not res_gated.is_unseen_generator:
+                    flagged_hits_fam += 1
+                    flagged_hits += 1
+        rec_raw = (hits_fam / float(n_fam)) if n_fam > 0 else None
+        if rec_raw is not None:
+            per_gen_recalls.append(rec_raw)
+        per_gen_counts[fam] = {
+            "count": n_fam,
+            "raw_attribution_recall": round(rec_raw, 4) if rec_raw is not None else None,
+            "stage1_flagged_count": flagged_fam,
+            "stage1_flagged_attribution_recall": round(flagged_hits_fam / float(flagged_fam), 4) if flagged_fam > 0 else None,
+            "predicted_family_counts_raw": dict(sorted(confused_counts.items())),
+        }
+
+    # 3-fold LOGO unseen OOD detection across real generators
+    logo_results: Dict[str, Dict[str, Any]] = {}
+    raw_ood_rates: List[float] = []
+    gated_ood_rates: List[float] = []
+    for held_out in EMPIRICAL_GENERATOR_FAMILIES:
+        seen = [f for f in EMPIRICAL_GENERATOR_FAMILIES if f != held_out]
+        logo_prof = MultiModelGeneratorProfiler(
+            profile_mode="kazai_v2_empirical",
+            active_families=seen,
+        )
+        ho_items = [it for it in ai_items if it["generator"] == held_out]
+        id_items = [it for it in ai_items if it["generator"] in seen]
+
+        raw_hits = 0
+        gated_hits = 0
+        for it in ho_items:
+            p_raw = logo_prof.profile_document(it["text"], ai_probability=1.0, verdict="Machine-Generated")
+            if p_raw.is_unseen_generator:
+                raw_hits += 1
+            is_s1 = float(it["score"]) >= threshold
+            p_gated = logo_prof.profile_document(
+                it["text"],
+                ai_probability=float(it["score"]),
+                verdict="Machine-Generated" if is_s1 else "Authentic Human",
+                human_threshold=threshold,
+            )
+            if p_gated.is_unseen_generator:
+                gated_hits += 1
+
+        id_retained = sum(
+            1
+            for it in id_items
+            if not logo_prof.profile_document(it["text"], ai_probability=1.0, verdict="Machine-Generated").is_unseen_generator
+        )
+        n_ho = len(ho_items)
+        r_raw = (raw_hits / float(n_ho)) if n_ho > 0 else None
+        r_gated = (gated_hits / float(n_ho)) if n_ho > 0 else None
+        if r_raw is not None:
+            raw_ood_rates.append(r_raw)
+        if r_gated is not None:
+            gated_ood_rates.append(r_gated)
+
+        logo_results[held_out] = {
+            "held_out_count": n_ho,
+            "seen_families": seen,
+            "raw_unseen_ood_recall": round(r_raw, 4) if r_raw is not None else None,
+            "stage1_gated_ood_recall": round(r_gated, 4) if r_gated is not None else None,
+            "seen_id_retention_rate": round(id_retained / float(len(id_items)), 4) if id_items else None,
+        }
+
+    total_ai = len(ai_items)
+    return {
+        "profile_mode": "kazai_v2_empirical",
+        "ood_threshold": emp_full.ood_threshold,
+        "families": list(EMPIRICAL_GENERATOR_FAMILIES),
+        "total_ai_evaluated": total_ai,
+        "stage1_flagged_ai_count": flagged_total,
+        "closed_set_accuracy_ai_all": round(all_hits / float(total_ai), 4) if total_ai > 0 else None,
+        "balanced_recall_ai_all": round(sum(per_gen_recalls) / float(len(per_gen_recalls)), 4) if per_gen_recalls else None,
+        "closed_set_accuracy_stage1_flagged": round(flagged_hits / float(flagged_total), 4) if flagged_total > 0 else None,
+        "per_generator_attribution": per_gen_counts,
+        "logo_unseen_detection": logo_results,
+        "logo_mean_raw_ood_recall": round(sum(raw_ood_rates) / float(len(raw_ood_rates)), 4) if raw_ood_rates else None,
+        "logo_mean_stage1_gated_ood_recall": round(sum(gated_ood_rates) / float(len(gated_ood_rates)), 4) if gated_ood_rates else None,
+    }
+
+
 def evaluate_cross_domain_benchmark(
     records: List[Dict[str, Any]],
     detector: Optional[Any] = None,
@@ -160,6 +290,7 @@ def evaluate_cross_domain_benchmark(
         prof = doc_res.generator_profile or {}
 
         item = {
+            "text": rec["text"],
             "label": label,
             "score": prob,
             "generator": gen,
@@ -275,6 +406,7 @@ def evaluate_cross_domain_benchmark(
         "aggregate": agg_dict,
         "threshold_stability_curve": agg_curve_dicts,
         "unseen_generator_breakdown": unseen_generator_breakdown,
+        "empirical_attribution_benchmark": evaluate_empirical_profiler_suite(all_items, threshold),
     }
 
 
@@ -421,6 +553,51 @@ def render_cross_domain_markdown_report(results: Dict[str, Any]) -> str:
             "",
         ]
     )
+
+    emp = results.get("empirical_attribution_benchmark") or {}
+    if emp:
+        lines.extend(
+            [
+                "",
+                "---",
+                "",
+                "## 6. Empirical KazAI-Bench v2 Attribution & 3-Fold LOGO Unseen Detection",
+                "",
+                f"- **Profiler Mode:** `{emp.get('profile_mode', 'kazai_v2_empirical')}` (`tau_ood = {float(emp.get('ood_threshold', 1.08)):.2f}`)",
+                f"- **Closed-Set 3-Generator Attribution Accuracy (All AI, N={emp.get('total_ai_evaluated', 0)}):** `{_fmt_pct(emp.get('closed_set_accuracy_ai_all'))}` (Balanced Recall: `{_fmt_pct(emp.get('balanced_recall_ai_all'))}`)",
+                f"- **Closed-Set Accuracy (Stage-1 Flagged AI, N={emp.get('stage1_flagged_ai_count', 0)}):** `{_fmt_pct(emp.get('closed_set_accuracy_stage1_flagged'))}`",
+                f"- **Mean 3-Fold LOGO Unseen OOD Recall:** `{_fmt_pct(emp.get('logo_mean_raw_ood_recall'))}` (Stage-1 Gated: `{_fmt_pct(emp.get('logo_mean_stage1_gated_ood_recall'))}`)",
+                "",
+                "### 6.1 Closed-Set Generator Attribution (Cross-Domain Test)",
+                "",
+                "| Generator Family | N (AI) | Raw Attribution Recall | Stage-1 Flagged (N) | Stage-1 Flagged Attribution Recall |",
+                "| :--- | :---: | :---: | :---: | :---: |",
+            ]
+        )
+        per_gen_emp = emp.get("per_generator_attribution", {})
+        for fam in EMPIRICAL_GENERATOR_FAMILIES:
+            st = per_gen_emp.get(fam, {})
+            lines.append(
+                f"| `{fam}` | {st.get('count', 0)} | {_fmt_pct(st.get('raw_attribution_recall'))} | "
+                f"{st.get('stage1_flagged_count', 0)} | {_fmt_pct(st.get('stage1_flagged_attribution_recall'))} |"
+            )
+
+        lines.extend(
+            [
+                "",
+                "### 6.2 3-Fold Leave-One-Generator-Out (LOGO) Unseen OOD Detection",
+                "",
+                "| Held-Out Unseen Generator | N | Raw Unseen OOD Recall | Stage-1 Gated OOD Recall | Seen-Family ID Retention |",
+                "| :--- | :---: | :---: | :---: | :---: |",
+            ]
+        )
+        logo_map = emp.get("logo_unseen_detection", {})
+        for fam in EMPIRICAL_GENERATOR_FAMILIES:
+            lg = logo_map.get(fam, {})
+            lines.append(
+                f"| `{fam}` | {lg.get('held_out_count', 0)} | {_fmt_pct(lg.get('raw_unseen_ood_recall'))} | "
+                f"{_fmt_pct(lg.get('stage1_gated_ood_recall'))} | {_fmt_pct(lg.get('seen_id_retention_rate'))} |"
+            )
 
     return "\n".join(lines)
 

@@ -56,13 +56,13 @@
     }
   },
   "profiler_attribution_and_ood": {
-    "closed_set_5family_accuracy_pct": 93.33,
+    "closed_set_5family_accuracy_pct": 98.33,
     "per_family_attribution_accuracy_pct": {
       "ISSAI-KazLLM-70B": 91.67,
-      "Sherkala-8B": 91.67,
-      "DeepSeek-R1": 91.67,
+      "Sherkala-8B": 100.0,
+      "DeepSeek-R1": 100.0,
       "GPT-4o": 100.0,
-      "Qwen-2.5-72B": 91.67
+      "Qwen-2.5-72B": 100.0
     },
     "wild_calque_ood_detection_rate_pct": 100.0,
     "family_fingerprint_matrix": {
@@ -133,7 +133,7 @@
         "diplomatic_macro_density": 0.0017,
         "infrastructural_domain_density": 0.0159,
         "calque_translationese_rate": 0.0,
-        "affix_depth_per_word": 0.7203,
+        "affix_depth_per_word": 0.7274,
         "sentence_length_uniformity": 0.9179
       }
     }

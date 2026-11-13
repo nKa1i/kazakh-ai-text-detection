@@ -19,7 +19,7 @@
       "genre_label": "News / Journalism",
       "num_records": 100,
       "attribution_accuracy": null,
-      "unseen_ood_recall": 0.0,
+      "unseen_ood_recall": 0.66,
       "transfer_gap_auc": 0.0,
       "threshold_stability_curve": [
         {
@@ -85,7 +85,7 @@
       "genre_label": "Academic / Technical",
       "num_records": 100,
       "attribution_accuracy": null,
-      "unseen_ood_recall": 0.0,
+      "unseen_ood_recall": 0.64,
       "transfer_gap_auc": -0.2136,
       "threshold_stability_curve": [
         {
@@ -151,7 +151,7 @@
       "genre_label": "Government / Legal",
       "num_records": 100,
       "attribution_accuracy": null,
-      "unseen_ood_recall": 0.0,
+      "unseen_ood_recall": 0.56,
       "transfer_gap_auc": -0.0064,
       "threshold_stability_curve": [
         {
@@ -217,7 +217,7 @@
       "genre_label": "Literary / Fiction",
       "num_records": 100,
       "attribution_accuracy": null,
-      "unseen_ood_recall": 0.0,
+      "unseen_ood_recall": 0.66,
       "transfer_gap_auc": -0.1268,
       "threshold_stability_curve": [
         {
@@ -283,7 +283,7 @@
       "genre_label": "Casual / Social Media",
       "num_records": 100,
       "attribution_accuracy": null,
-      "unseen_ood_recall": 0.0,
+      "unseen_ood_recall": 0.86,
       "transfer_gap_auc": -0.0928,
       "threshold_stability_curve": [
         {
@@ -348,7 +348,7 @@
     "recommended_threshold": 0.25,
     "is_threshold_safe": false,
     "attribution_accuracy": null,
-    "unseen_ood_recall": 0.0,
+    "unseen_ood_recall": 0.676,
     "known_generator_samples": 0,
     "unseen_ai_samples": 250,
     "max_transfer_gap_auc": 0.2136,
@@ -460,12 +460,11 @@
       "in_known_profiler_families": false,
       "mean_ai_probability": 0.5921,
       "predicted_ai_rate": 0.62,
-      "ood_flag_rate": 0.0,
+      "ood_flag_rate": 0.61,
       "predicted_family_counts": {
         "Authentic Human": 38,
-        "GPT-4o": 59,
-        "Qwen-2.5-72B": 1,
-        "Sherkala-8B": 2
+        "GPT-4o": 1,
+        "Unseen / Out-of-Distribution LLM": 61
       }
     },
     "Alpaca-Kazakh-LLM": {
@@ -474,11 +473,14 @@
       "in_known_profiler_families": false,
       "mean_ai_probability": 0.8769,
       "predicted_ai_rate": 0.9,
-      "ood_flag_rate": 0.0,
+      "ood_flag_rate": 0.65,
       "predicted_family_counts": {
         "Authentic Human": 10,
-        "GPT-4o": 85,
-        "Sherkala-8B": 5
+        "DeepSeek-R1": 4,
+        "GPT-4o": 19,
+        "ISSAI-KazLLM-70B": 1,
+        "Sherkala-8B": 1,
+        "Unseen / Out-of-Distribution LLM": 65
       }
     },
     "Qwen-2.5-7B-Instruct": {
@@ -487,11 +489,11 @@
       "in_known_profiler_families": false,
       "mean_ai_probability": 0.8949,
       "predicted_ai_rate": 0.94,
-      "ood_flag_rate": 0.0,
+      "ood_flag_rate": 0.86,
       "predicted_family_counts": {
         "Authentic Human": 3,
-        "GPT-4o": 46,
-        "Sherkala-8B": 1
+        "GPT-4o": 4,
+        "Unseen / Out-of-Distribution LLM": 43
       }
     },
     "human": {
@@ -500,13 +502,98 @@
       "in_known_profiler_families": false,
       "mean_ai_probability": 0.168,
       "predicted_ai_rate": 0.184,
-      "ood_flag_rate": 0.004,
+      "ood_flag_rate": 0.164,
       "predicted_family_counts": {
         "Authentic Human": 204,
-        "GPT-4o": 44,
-        "ISSAI-KazLLM-70B": 1,
-        "Unseen / Out-of-Distribution LLM": 1
+        "GPT-4o": 5,
+        "Unseen / Out-of-Distribution LLM": 41
       }
     }
+  },
+  "empirical_attribution_benchmark": {
+    "profile_mode": "kazai_v2_empirical",
+    "ood_threshold": 1.08,
+    "families": [
+      "Alpaca-Kazakh-LLM",
+      "Qwen-2.5-7B-Instruct",
+      "Adaption-LLM-Kazakh"
+    ],
+    "total_ai_evaluated": 250,
+    "stage1_flagged_ai_count": 199,
+    "closed_set_accuracy_ai_all": 0.604,
+    "balanced_recall_ai_all": 0.5533,
+    "closed_set_accuracy_stage1_flagged": 0.6533,
+    "per_generator_attribution": {
+      "Alpaca-Kazakh-LLM": {
+        "count": 100,
+        "raw_attribution_recall": 0.72,
+        "stage1_flagged_count": 90,
+        "stage1_flagged_attribution_recall": 0.7222,
+        "predicted_family_counts_raw": {
+          "Adaption-LLM-Kazakh": 10,
+          "Alpaca-Kazakh-LLM": 72,
+          "Qwen-2.5-7B-Instruct": 2,
+          "Unseen / Out-of-Distribution LLM": 16
+        }
+      },
+      "Qwen-2.5-7B-Instruct": {
+        "count": 50,
+        "raw_attribution_recall": 0.3,
+        "stage1_flagged_count": 47,
+        "stage1_flagged_attribution_recall": 0.2766,
+        "predicted_family_counts_raw": {
+          "Adaption-LLM-Kazakh": 18,
+          "Alpaca-Kazakh-LLM": 13,
+          "Qwen-2.5-7B-Instruct": 15,
+          "Unseen / Out-of-Distribution LLM": 4
+        }
+      },
+      "Adaption-LLM-Kazakh": {
+        "count": 100,
+        "raw_attribution_recall": 0.64,
+        "stage1_flagged_count": 62,
+        "stage1_flagged_attribution_recall": 0.8387,
+        "predicted_family_counts_raw": {
+          "Adaption-LLM-Kazakh": 64,
+          "Alpaca-Kazakh-LLM": 24,
+          "Qwen-2.5-7B-Instruct": 2,
+          "Unseen / Out-of-Distribution LLM": 10
+        }
+      }
+    },
+    "logo_unseen_detection": {
+      "Alpaca-Kazakh-LLM": {
+        "held_out_count": 100,
+        "seen_families": [
+          "Qwen-2.5-7B-Instruct",
+          "Adaption-LLM-Kazakh"
+        ],
+        "raw_unseen_ood_recall": 0.35,
+        "stage1_gated_ood_recall": 0.3,
+        "seen_id_retention_rate": 0.84
+      },
+      "Qwen-2.5-7B-Instruct": {
+        "held_out_count": 50,
+        "seen_families": [
+          "Alpaca-Kazakh-LLM",
+          "Adaption-LLM-Kazakh"
+        ],
+        "raw_unseen_ood_recall": 0.1,
+        "stage1_gated_ood_recall": 0.1,
+        "seen_id_retention_rate": 0.88
+      },
+      "Adaption-LLM-Kazakh": {
+        "held_out_count": 100,
+        "seen_families": [
+          "Alpaca-Kazakh-LLM",
+          "Qwen-2.5-7B-Instruct"
+        ],
+        "raw_unseen_ood_recall": 0.18,
+        "stage1_gated_ood_recall": 0.13,
+        "seen_id_retention_rate": 0.8467
+      }
+    },
+    "logo_mean_raw_ood_recall": 0.21,
+    "logo_mean_stage1_gated_ood_recall": 0.1767
   }
 }

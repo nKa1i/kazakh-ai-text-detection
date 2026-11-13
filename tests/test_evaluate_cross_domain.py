@@ -67,6 +67,10 @@ class TestEvaluateCrossDomainRobustness(unittest.TestCase):
             self.assertEqual(res["total_evaluated"], 10)
             self.assertEqual(len(res["per_domain"]), 5)
             self.assertIn("unseen_generator_breakdown", res)
+            self.assertIn("empirical_attribution_benchmark", res)
+            emp = res["empirical_attribution_benchmark"]
+            self.assertIn("closed_set_accuracy_ai_all", emp)
+            self.assertIn("logo_unseen_detection", emp)
 
             with open(out_md, "r", encoding="utf-8") as f:
                 md_text = f.read()
@@ -114,6 +118,17 @@ class TestEvaluateCrossDomainRobustness(unittest.TestCase):
         self.assertIn("Adaption-LLM-Kazakh", breakdown)
         self.assertIn("Alpaca-Kazakh-LLM", breakdown)
         self.assertIn("Qwen-2.5-7B-Instruct", breakdown)
+
+        # Calibrated Phase 2 OOD boundary must robustly reject non-calque unseen Kazakh LLMs
+        self.assertIsNotNone(results["aggregate"]["unseen_ood_recall"])
+        self.assertGreater(results["aggregate"]["unseen_ood_recall"], 0.50)
+
+        self.assertIn("empirical_attribution_benchmark", results)
+        emp = results["empirical_attribution_benchmark"]
+        self.assertEqual(emp["total_ai_evaluated"], 250)
+        self.assertGreaterEqual(emp["closed_set_accuracy_ai_all"], 0.60)
+        self.assertGreaterEqual(emp["closed_set_accuracy_stage1_flagged"], 0.65)
+        self.assertGreater(emp["logo_mean_raw_ood_recall"], 0.20)
 
         md_report = render_cross_domain_markdown_report(results)
         self.assertIsNone(EMOJI_RE.search(md_report))
