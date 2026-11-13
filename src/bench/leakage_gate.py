@@ -16,14 +16,14 @@ def verify_split_isolation(
 ) -> Dict[str, Any]:
     """Verifies zero normalized SHA-256 text overlap between two dataset splits."""
     hashes_a = {
-        compute_normalized_sha256(str(r.get("text", "")))
+        compute_normalized_sha256(r["text"])
         for r in split_a
-        if isinstance(r, dict) and str(r.get("text", "")).strip()
+        if isinstance(r, dict) and isinstance(r.get("text"), str) and r["text"].strip()
     }
     hashes_b = {
-        compute_normalized_sha256(str(r.get("text", "")))
+        compute_normalized_sha256(r["text"])
         for r in split_b
-        if isinstance(r, dict) and str(r.get("text", "")).strip()
+        if isinstance(r, dict) and isinstance(r.get("text"), str) and r["text"].strip()
     }
     overlap = hashes_a.intersection(hashes_b)
     return {
@@ -44,7 +44,11 @@ def validate_benchmark_split(
     Passes only if duplicate_rate == 0.0, ai_text_ai_marker_hit_rate <= max_ai_marker_rate,
     unique_4gram_ratio >= min_4gram_ratio, and is_circular_or_template is False.
     """
-    texts = [str(r.get("text", "")) for r in records if isinstance(r, dict) and r.get("text")]
+    texts = [
+        r["text"]
+        for r in records
+        if isinstance(r, dict) and isinstance(r.get("text"), str) and r["text"].strip()
+    ]
     hashes = [compute_normalized_sha256(t) for t in texts]
     unique_count = len(set(hashes))
     duplicate_rate = round(1.0 - (unique_count / len(hashes)), 4) if hashes else 0.0
@@ -52,6 +56,8 @@ def validate_benchmark_split(
     leakage = compute_marker_leakage(records)
     passed = (
         len(records) > 0
+        and unique_count > 0
+        and len(texts) == len(records)
         and duplicate_rate == 0.0
         and leakage["ai_text_ai_marker_hit_rate"] <= max_ai_marker_rate
         and leakage["unique_4gram_ratio"] >= min_4gram_ratio

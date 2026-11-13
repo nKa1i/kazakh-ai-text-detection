@@ -3,6 +3,7 @@
 
 import os
 import sys
+import unicodedata
 import pytest
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -84,3 +85,41 @@ def test_validate_benchmark_split_rejects_circular_template_data():
     res = validate_benchmark_split(circular_records)
     assert res["passed"] is False
     assert res["ai_text_ai_marker_hit_rate"] == 1.0
+
+
+def test_deduplicate_and_isolation_handle_none_and_missing_text():
+    records_with_none = [
+        {"text": None, "label": 0},
+        {"label": 0},
+        {"text": "   ", "label": 1},
+        {"text": "Алматы қаласында жаңа мектеп ашылды.", "label": 0},
+    ]
+    deduped = deduplicate_records(records_with_none)
+    assert len(deduped) == 1
+    assert deduped[0]["text"] == "Алматы қаласында жаңа мектеп ашылды."
+
+    split_a = [{"text": None}, {}]
+    split_b = [{"text": None}]
+    iso = verify_split_isolation(split_a, split_b)
+    assert iso["split_a_unique_hashes"] == 0
+    assert iso["split_b_unique_hashes"] == 0
+    assert iso["overlap_count"] == 0
+    assert iso["is_isolated"] is True
+
+
+def test_compute_normalized_sha256_unifies_nfd_and_nfc():
+    text_nfc = "Қазақстанның жүйесі мен білімі."
+    text_nfd = unicodedata.normalize("NFD", text_nfc)
+    assert text_nfc != text_nfd
+    assert compute_normalized_sha256(text_nfc) == compute_normalized_sha256(text_nfd)
+
+
+def test_validate_benchmark_split_rejects_empty_or_invalid_records():
+    res_empty_text = validate_benchmark_split([{"text": "", "label": 0}])
+    assert res_empty_text["passed"] is False
+
+    res_none_text = validate_benchmark_split([{"text": None, "label": 0}])
+    assert res_none_text["passed"] is False
+
+    res_empty_list = validate_benchmark_split([])
+    assert res_empty_list["passed"] is False

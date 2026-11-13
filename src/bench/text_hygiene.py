@@ -6,6 +6,7 @@ script purity validation, and cryptographic SHA-256 deduplication.
 
 import hashlib
 import re
+import unicodedata
 from typing import Any, Dict, List, Optional, Set
 
 # Matches Supplementary Multilingual Plane emojis, dingbats, variation selectors, and box symbols
@@ -42,6 +43,7 @@ def strip_emojis_and_control_chars(text: str) -> str:
     """Removes all decorative emojis, variation selectors, and excess whitespace."""
     if not text or not isinstance(text, str):
         return ""
+    text = unicodedata.normalize("NFC", text)
     cleaned = _EMOJI_AND_SYMBOL_RE.sub("", text)
     cleaned = re.sub(r"^\[\d+\]\s*", "", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
@@ -103,7 +105,10 @@ def deduplicate_records(
     for rec in records:
         if not isinstance(rec, dict):
             continue
-        cleaned_text = strip_emojis_and_control_chars(str(rec.get("text", "")))
+        raw_text = rec.get("text")
+        if not (isinstance(raw_text, str) and raw_text.strip()):
+            continue
+        cleaned_text = strip_emojis_and_control_chars(raw_text)
         if not cleaned_text:
             continue
         h = compute_normalized_sha256(cleaned_text)
