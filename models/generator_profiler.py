@@ -395,6 +395,8 @@ def _invert_matrix_pure_python(matrix: Sequence[Sequence[float]]) -> Tuple[Tuple
     dim = len(matrix)
     if dim == 0:
         return ()
+    if any(len(row) != dim for row in matrix):
+        raise ValueError("Matrix must be square")
     aug = [
         [float(matrix[r][c]) for c in range(dim)] + [1.0 if r == c else 0.0 for c in range(dim)]
         for r in range(dim)

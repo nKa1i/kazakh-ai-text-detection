@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import csv
+import importlib
 import json
 import math
 import os
@@ -29,6 +30,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+import models.generator_profiler
 from models.generator_profiler import (
     DEFAULT_OOD_THRESHOLDS,
     EMPIRICAL_CLASS_STATS,
@@ -136,11 +138,13 @@ def _update_profiler_files(block: str) -> None:
 
 
 def _verify_zero_drift(computed_stats: Dict[str, Dict[str, Any]], tol: float = 1e-4) -> bool:
-    if set(EMPIRICAL_CLASS_STATS.keys()) != set(EMPIRICAL_GENERATOR_FAMILIES):
+    live_module = models.generator_profiler
+    live_stats = getattr(live_module, "EMPIRICAL_CLASS_STATS", {})
+    if set(live_stats.keys()) != set(EMPIRICAL_GENERATOR_FAMILIES):
         return False
     for fam in EMPIRICAL_GENERATOR_FAMILIES:
         c_entry = computed_stats[fam]
-        s_entry = EMPIRICAL_CLASS_STATS[fam]
+        s_entry = live_stats[fam]
         if int(c_entry["count"]) != int(s_entry["count"]):
             return False
         for a, b in zip(c_entry["mean"], s_entry["mean"]):
@@ -155,8 +159,10 @@ def _verify_zero_drift(computed_stats: Dict[str, Dict[str, Any]], tol: float = 1
         if f_main.read() != f_hf.read():
             return False
     # Also confirm pure-Python inversion succeeds cleanly for full set
-    stds_py, reg_py = _compute_pooled_subset_moments(EMPIRICAL_GENERATOR_FAMILIES, EMPIRICAL_CLASS_STATS)
-    inv_py = _invert_matrix_pure_python(reg_py)
+    compute_fn = getattr(live_module, "_compute_pooled_subset_moments", _compute_pooled_subset_moments)
+    invert_fn = getattr(live_module, "_invert_matrix_pure_python", _invert_matrix_pure_python)
+    stds_py, reg_py = compute_fn(EMPIRICAL_GENERATOR_FAMILIES, live_stats)
+    inv_py = invert_fn(reg_py)
     return len(stds_py) == len(EMPIRICAL_FEATURE_NAMES) and len(inv_py) == len(EMPIRICAL_FEATURE_NAMES)
 
 
@@ -265,6 +271,7 @@ def run_train_calibration(
     block = _format_empirical_constants_block(class_stats)
     if apply_to_profiler:
         _update_profiler_files(block)
+        importlib.reload(models.generator_profiler)
     if print_python:
         print(block)
 

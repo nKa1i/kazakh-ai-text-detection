@@ -151,12 +151,7 @@ def evaluate_empirical_profiler_suite(
             if float(it["score"]) >= threshold:
                 flagged_fam += 1
                 flagged_total += 1
-                res_gated = emp_full.profile_document(
-                    it["text"],
-                    ai_probability=float(it["score"]),
-                    verdict="Machine-Generated",
-                    human_threshold=threshold,
-                )
+                res_gated = res_raw
                 if res_gated.predicted_family == fam and not res_gated.is_unseen_generator:
                     flagged_hits_fam += 1
                     flagged_hits += 1
@@ -191,13 +186,8 @@ def evaluate_empirical_profiler_suite(
             if p_raw.is_unseen_generator:
                 raw_hits += 1
             is_s1 = float(it["score"]) >= threshold
-            p_gated = logo_prof.profile_document(
-                it["text"],
-                ai_probability=float(it["score"]),
-                verdict="Machine-Generated" if is_s1 else "Authentic Human",
-                human_threshold=threshold,
-            )
-            if p_gated.is_unseen_generator:
+            p_gated = p_raw if is_s1 else None
+            if p_gated is not None and p_gated.is_unseen_generator:
                 gated_hits += 1
 
         id_retained = sum(
@@ -563,7 +553,7 @@ def render_cross_domain_markdown_report(results: Dict[str, Any]) -> str:
                 "",
                 "## 6. Empirical KazAI-Bench v2 Attribution & 3-Fold LOGO Unseen Detection",
                 "",
-                f"- **Profiler Mode:** `{emp.get('profile_mode', 'kazai_v2_empirical')}` (`tau_ood = {float(emp.get('ood_threshold', 1.08)):.2f}`)",
+                f"- **Profiler Mode:** `{emp.get('profile_mode', 'kazai_v2_empirical')}` (`tau_ood = {float(emp.get('ood_threshold') or 1.08):.2f}`)",
                 f"- **Closed-Set 3-Generator Attribution Accuracy (All AI, N={emp.get('total_ai_evaluated', 0)}):** `{_fmt_pct(emp.get('closed_set_accuracy_ai_all'))}` (Balanced Recall: `{_fmt_pct(emp.get('balanced_recall_ai_all'))}`)",
                 f"- **Closed-Set Accuracy (Stage-1 Flagged AI, N={emp.get('stage1_flagged_ai_count', 0)}):** `{_fmt_pct(emp.get('closed_set_accuracy_stage1_flagged'))}`",
                 f"- **Mean 3-Fold LOGO Unseen OOD Recall:** `{_fmt_pct(emp.get('logo_mean_raw_ood_recall'))}` (Stage-1 Gated: `{_fmt_pct(emp.get('logo_mean_stage1_gated_ood_recall'))}`)",

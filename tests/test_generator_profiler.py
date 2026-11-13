@@ -169,6 +169,17 @@ class TestMultiModelGeneratorProfiler(unittest.TestCase):
         for s in stds:
             self.assertGreater(s, 0.5)
 
+        with self.assertRaises(ValueError):
+            _invert_matrix_pure_python([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+
+        with self.assertRaises(ValueError):
+            _invert_matrix_pure_python([[1.0, 2.0], [2.0, 4.0]])
+
+    def test_empty_empirical_class_stats_raises_runtime_error(self):
+        with unittest.mock.patch.dict("models.generator_profiler.EMPIRICAL_CLASS_STATS", {}, clear=True):
+            with self.assertRaises(RuntimeError):
+                MultiModelGeneratorProfiler(profile_mode="kazai_v2_empirical")
+
     def test_invalid_profile_mode_raises_value_error(self):
         with self.assertRaises(ValueError):
             MultiModelGeneratorProfiler(profile_mode="unknown_mode")
