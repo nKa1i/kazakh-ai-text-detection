@@ -145,6 +145,11 @@ def run_continuous_learning_pipeline(
         fast_track_min_occurrences=fast_track_min_occurrences,
         dry_run=dry_run,
     )
+    if use_onnx and not getattr(sentinel.detector, "is_onnx_active", False):
+        err = getattr(sentinel.detector, "_last_inference_error", "ONNX Runtime session inactive")
+        raise RuntimeError(
+            f"Continuous learning pipeline requires active ONNXDualStreamDetector in Stage 1: {err}"
+        )
     sentinel_stats = sentinel.replay_staged_batches(staged_dir=staged_dir, force_replay=True)
 
     evaluator = ContinuousLearningEvaluator(

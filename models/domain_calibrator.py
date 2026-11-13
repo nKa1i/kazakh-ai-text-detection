@@ -10,7 +10,8 @@ stability curves across the 5 Kazakh functional genres:
   - fiction_literature
   - social_casual
 
-Verifies whether the global calibrated threshold tau = 0.9980 satisfies
+Verifies whether the active calibrated decision threshold (e.g., `0.2500` for
+ONNXDualStreamDetector or `0.9980` for legacy heuristic runs) satisfies
 FPR <= 0.05 across all genres and provides lightweight genre classification
 and robustness metadata for UI inspection without breaking backward compatibility.
 """
@@ -143,7 +144,7 @@ class DomainMetrics:
 class DomainCalibrator:
     """
     Computes domain-stratified ROC-AUC, FPR@95%TPR, threshold stability curves,
-    and functional genre tags while preserving global threshold tau = 0.9980.
+    and functional genre tags using the configured default threshold.
     """
 
     def __init__(
@@ -281,8 +282,8 @@ class DomainCalibrator:
 
     def recommend_threshold(self, domain: str) -> float:
         """
-        Returns the calibrated threshold for the specified domain.
-        Preserves global tau = 0.9980 across all 5 genres for backward compatibility.
+        Returns the configured calibrated threshold for the specified domain
+        (`self.default_threshold`).
         """
         _ = domain
         return round(float(self.default_threshold), 4)

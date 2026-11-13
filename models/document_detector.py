@@ -704,6 +704,7 @@ class ONNXDualStreamDetector:
                 text,
                 ai_probability=result.document_ai_probability,
                 verdict=result.verdict,
+                human_threshold=self.calibrated_threshold,
             ).to_dict()
         return result
 

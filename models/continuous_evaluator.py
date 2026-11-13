@@ -36,6 +36,7 @@ from src.auto_fst.overlay import DynamicFSTOverlay, TWO_LETTER_NATIVE_ROOTS, UNI
 from models.document_detector import ONNXDualStreamDetector
 from models.domain_calibrator import DOMAIN_DISPLAY_LABELS, SUPPORTED_DOMAINS, DomainCalibrator, DomainMetrics
 from models.heuristic_detector import OfflineHeuristicDetector
+from src.models.kazakh_tokenizer import DeterministicKazakhTokenizer
 
 DEFAULT_MODEL_CONFIG_PATH = os.path.join(_PROJECT_ROOT, "models", "weights", "model_config.json")
 
@@ -129,20 +130,32 @@ class ShadowBenchmarkMetrics:
         }
 
 
-def _load_calibrated_threshold_from_config(
+def _load_model_config(
     config_path: Optional[str] = None,
-    fallback: float = 0.25,
-) -> float:
+    strict: bool = False,
+) -> Dict[str, Any]:
     path = config_path or DEFAULT_MODEL_CONFIG_PATH
+    if strict:
+        if not path or not os.path.isfile(path):
+            raise FileNotFoundError(f"Explicit model_config_path not found: {path}")
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+        except Exception as exc:
+            raise ValueError(f"Failed to read explicit model_config_path '{path}': {exc}") from exc
+        if not isinstance(cfg, dict):
+            raise ValueError(f"Expected JSON object in model_config_path '{path}', got {type(cfg).__name__}")
+        return cfg
+
     if path and os.path.isfile(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 cfg = json.load(f)
-            if "calibrated_threshold" in cfg:
-                return float(cfg["calibrated_threshold"])
+            if isinstance(cfg, dict):
+                return cfg
         except Exception:
             pass
-    return float(fallback)
+    return {}
 
 
 class ContinuousLearningEvaluator:
@@ -171,15 +184,36 @@ class ContinuousLearningEvaluator:
         self.eval_output_path = eval_output_path
         self.report_output_path = report_output_path
         self.use_onnx = bool(use_onnx)
+        explicit_config = model_config_path is not None
         self.model_config_path = model_config_path or DEFAULT_MODEL_CONFIG_PATH
         self.onnx_model_path = onnx_model_path
         self.inference_backend = "onnx" if self.use_onnx else "heuristic"
+        self._cached_raw_tokenizer: Optional[DeterministicKazakhTokenizer] = None
+        self._raw_tokenizer_checked: bool = False
+
+        self._model_config = _load_model_config(
+            self.model_config_path,
+            strict=explicit_config and self.use_onnx,
+        )
+        self._max_seq_len: Optional[int] = (
+            int(self._model_config["max_seq_len"]) if "max_seq_len" in self._model_config else None
+        )
+        self._vocab_size: Optional[int] = (
+            int(self._model_config["vocab_size"]) if "vocab_size" in self._model_config else None
+        )
+        self._morpheme_vocab_size: Optional[int] = (
+            int(self._model_config["morpheme_vocab_size"])
+            if "morpheme_vocab_size" in self._model_config
+            else None
+        )
 
         if calibrated_threshold is None:
             if self.use_onnx:
-                resolved_threshold = _load_calibrated_threshold_from_config(
-                    self.model_config_path, fallback=0.25
-                )
+                if explicit_config and "calibrated_threshold" not in self._model_config:
+                    raise KeyError(
+                        f"Explicit model_config_path missing 'calibrated_threshold': {self.model_config_path}"
+                    )
+                resolved_threshold = float(self._model_config.get("calibrated_threshold", 0.25))
             else:
                 resolved_threshold = 0.9980
         else:
@@ -194,6 +228,28 @@ class ContinuousLearningEvaluator:
             | {r.lower() for r in UNINFLECTED_BASE_WORDS}
             | {r.lower() for r in TWO_LETTER_NATIVE_ROOTS}
         )
+
+    def _resolve_raw_tokenizer(self) -> Optional[DeterministicKazakhTokenizer]:
+        if self._raw_tokenizer_checked:
+            return self._cached_raw_tokenizer
+        self._raw_tokenizer_checked = True
+        candidate_dirs: List[str] = []
+        if self.onnx_model_path:
+            candidate_dirs.append(os.path.dirname(os.path.abspath(self.onnx_model_path)))
+        if self.model_config_path:
+            candidate_dirs.append(os.path.dirname(os.path.abspath(self.model_config_path)))
+        candidate_dirs.append(os.path.dirname(DEFAULT_MODEL_CONFIG_PATH))
+
+        seen: Set[str] = set()
+        for d in candidate_dirs:
+            if not d or d in seen:
+                continue
+            seen.add(d)
+            vocab_cand = os.path.join(d, "vocab.json")
+            if os.path.isfile(vocab_cand):
+                self._cached_raw_tokenizer = DeterministicKazakhTokenizer.load(vocab_cand)
+                return self._cached_raw_tokenizer
+        return None
 
     def _make_detector(
         self, overlay: DynamicFSTOverlay
@@ -210,7 +266,11 @@ class ContinuousLearningEvaluator:
 
         det = ONNXDualStreamDetector(
             model_path=self.onnx_model_path,
+            raw_tokenizer=self._resolve_raw_tokenizer(),
             calibrated_threshold=self.calibrated_threshold,
+            max_seq_len=self._max_seq_len,
+            vocab_size=self._vocab_size,
+            morpheme_vocab_size=self._morpheme_vocab_size,
         )
         if not getattr(det, "is_onnx_active", False):
             err = getattr(det, "_last_inference_error", "ONNX Runtime session inactive")
@@ -436,17 +496,16 @@ class ContinuousLearningEvaluator:
             y_scores.append(float(res.document_ai_probability))
         return y_true, y_scores
 
-    def quarantine_regressing_stems(
+    def _quarantine_regressing_stems_with_scores(
         self,
         candidate_roots: Dict[str, dict],
         benchmark_records: Sequence[Dict[str, Any]],
         custom_scorer: Optional[Callable[[DynamicFSTOverlay, Sequence[Dict[str, Any]]], Tuple[List[int], List[float]]]] = None,
         base_metrics: Optional[DomainMetrics] = None,
-    ) -> Tuple[Dict[str, dict], List[Dict[str, Any]]]:
+    ) -> Tuple[Dict[str, dict], List[Dict[str, Any]], Optional[Tuple[List[int], List[float]]]]:
         """
-        Verifies candidate_roots against benchmark_records. If aggregate ROC-AUC drops or
-        FPR@95%TPR / FPR@tau increases relative to the baseline overlay, isolates and
-        quarantines the offending stem(s).
+        Verifies candidate_roots against benchmark_records and returns
+        (accepted_roots, quarantined, full_overlay_scores_if_unmodified).
         """
         scorer = custom_scorer or self._score_benchmark_records
 
@@ -469,7 +528,7 @@ class ContinuousLearningEvaluator:
             or full_m.fpr_at_calibrated_tau > base_m.fpr_at_calibrated_tau
         )
         if not has_regression:
-            return dict(candidate_roots), []
+            return dict(candidate_roots), [], (y_true_a, y_scores_a)
 
         accepted: Dict[str, dict] = {}
         quarantined: List[Dict[str, Any]] = []
@@ -499,6 +558,26 @@ class ContinuousLearningEvaluator:
             else:
                 accepted[stem] = meta
 
+        return accepted, quarantined, None
+
+    def quarantine_regressing_stems(
+        self,
+        candidate_roots: Dict[str, dict],
+        benchmark_records: Sequence[Dict[str, Any]],
+        custom_scorer: Optional[Callable[[DynamicFSTOverlay, Sequence[Dict[str, Any]]], Tuple[List[int], List[float]]]] = None,
+        base_metrics: Optional[DomainMetrics] = None,
+    ) -> Tuple[Dict[str, dict], List[Dict[str, Any]]]:
+        """
+        Verifies candidate_roots against benchmark_records. If aggregate ROC-AUC drops or
+        FPR@95%TPR / FPR@tau increases relative to the baseline overlay, isolates and
+        quarantines the offending stem(s).
+        """
+        accepted, quarantined, _ = self._quarantine_regressing_stems_with_scores(
+            candidate_roots=candidate_roots,
+            benchmark_records=benchmark_records,
+            custom_scorer=custom_scorer,
+            base_metrics=base_metrics,
+        )
         return accepted, quarantined
 
     def evaluate_and_quarantine_benchmark(
@@ -527,11 +606,15 @@ class ContinuousLearningEvaluator:
         y_true_b, y_scores_b = self._score_benchmark_records(overlay_before, eval_records)
         base_m = self.calibrator.evaluate_domain_predictions("aggregate", y_true_b, y_scores_b)
 
-        accepted_roots, quarantined = self.quarantine_regressing_stems(
-            overlay_after.custom_lexicon,
-            eval_records,
-            base_metrics=base_m,
-        )
+        if not overlay_before.custom_lexicon and not overlay_after.custom_lexicon:
+            accepted_roots, quarantined = {}, []
+            full_scores: Optional[Tuple[List[int], List[float]]] = (y_true_b, y_scores_b)
+        else:
+            accepted_roots, quarantined, full_scores = self._quarantine_regressing_stems_with_scores(
+                overlay_after.custom_lexicon,
+                eval_records,
+                base_metrics=base_m,
+            )
 
         if quarantined:
             overlay_after.custom_lexicon = accepted_roots
@@ -539,31 +622,52 @@ class ContinuousLearningEvaluator:
             if persist_quarantine and not dry_run:
                 overlay_after.save_to_json(self.lexicon_path)
 
-        det_after = self._make_detector(overlay_after)
         per_domain_after: Dict[str, Dict[str, Any]] = {}
         all_yt: List[int] = []
         all_ys: List[float] = []
 
-        for dom in SUPPORTED_DOMAINS:
-            dom_recs = [r for r in eval_records if r.get("domain") == dom]
-            if not dom_recs:
-                continue
-            yt = [self._extract_record_label(r) for r in dom_recs]
-            ys: List[float] = []
-            for r in dom_recs:
-                res = det_after.predict_document(r["text"])
-                if self.use_onnx and getattr(det_after, "_last_inference_backend", None) != "onnx":
-                    raise RuntimeError(
-                        "Expected active ONNX inference backend during domain evaluation, got "
-                        f"{getattr(det_after, '_last_inference_backend', None)}"
-                    )
-                ys.append(float(res.document_ai_probability))
-            all_yt.extend(yt)
-            all_ys.extend(ys)
-            dm = self.calibrator.evaluate_domain_predictions(dom, yt, ys).to_dict()
-            dm["genre_label"] = DOMAIN_DISPLAY_LABELS[dom]["en"]
-            dm["num_records"] = len(dom_recs)
-            per_domain_after[dom] = dm
+        if not quarantined and full_scores is not None:
+            cached_yt, cached_ys = full_scores
+            dom_yt_map: Dict[str, List[int]] = {dom: [] for dom in SUPPORTED_DOMAINS}
+            dom_ys_map: Dict[str, List[float]] = {dom: [] for dom in SUPPORTED_DOMAINS}
+            for rec, yt_val, ys_val in zip(eval_records, cached_yt, cached_ys):
+                dom = rec.get("domain")
+                if dom in dom_yt_map:
+                    dom_yt_map[dom].append(yt_val)
+                    dom_ys_map[dom].append(ys_val)
+                    all_yt.append(yt_val)
+                    all_ys.append(ys_val)
+            for dom in SUPPORTED_DOMAINS:
+                yt = dom_yt_map[dom]
+                ys = dom_ys_map[dom]
+                if not yt:
+                    continue
+                dm = self.calibrator.evaluate_domain_predictions(dom, yt, ys).to_dict()
+                dm["genre_label"] = DOMAIN_DISPLAY_LABELS[dom]["en"]
+                dm["num_records"] = len(yt)
+                per_domain_after[dom] = dm
+        else:
+            det_after = self._make_detector(overlay_after)
+            for dom in SUPPORTED_DOMAINS:
+                dom_recs = [r for r in eval_records if r.get("domain") == dom]
+                if not dom_recs:
+                    continue
+                yt = [self._extract_record_label(r) for r in dom_recs]
+                ys: List[float] = []
+                for r in dom_recs:
+                    res = det_after.predict_document(r["text"])
+                    if self.use_onnx and getattr(det_after, "_last_inference_backend", None) != "onnx":
+                        raise RuntimeError(
+                            "Expected active ONNX inference backend during domain evaluation, got "
+                            f"{getattr(det_after, '_last_inference_backend', None)}"
+                        )
+                    ys.append(float(res.document_ai_probability))
+                all_yt.extend(yt)
+                all_ys.extend(ys)
+                dm = self.calibrator.evaluate_domain_predictions(dom, yt, ys).to_dict()
+                dm["genre_label"] = DOMAIN_DISPLAY_LABELS[dom]["en"]
+                dm["num_records"] = len(dom_recs)
+                per_domain_after[dom] = dm
 
         after_m = self.calibrator.evaluate_domain_predictions("aggregate", all_yt, all_ys)
         zero_reg = bool(

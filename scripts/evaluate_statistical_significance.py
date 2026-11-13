@@ -3,7 +3,7 @@ import json
 import math
 import os
 import sys
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -37,7 +37,7 @@ def compute_mcnemar_test(y_true, preds_a, preds_b):
         chi2 = 0.0
         p_value = 1.0
     else:
-        chi2 = ((abs(b - c) - 1.0) ** 2) / (b + c)
+        chi2 = (max(0.0, abs(b - c) - 1.0) ** 2) / (b + c)
         p_value = stats.chi2.sf(chi2, df=1)
 
     return {
@@ -298,7 +298,7 @@ def _compute_mcnemar_pair(
         p_value = 1.0
         exact_p = 1.0
     else:
-        chi2 = ((abs(n_01 - n_10) - 1.0) ** 2) / float(discordant)
+        chi2 = (max(0.0, abs(n_01 - n_10) - 1.0) ** 2) / float(discordant)
         p_value = float(stats.chi2.sf(chi2, df=1))
         exact_p = float(stats.binomtest(min(n_01, n_10), n=discordant, p=0.5).pvalue)
 
@@ -454,6 +454,9 @@ def _evaluate_subset(
         "mcnemar_onnx_vs_pt": _compute_mcnemar_pair(
             y_sub, preds_onnx, preds_pt, "onnx_int8", "dual_stream_pt"
         ),
+        "mcnemar_onnx_vs_semantic": _compute_mcnemar_pair(
+            y_sub, preds_onnx, preds_sem, "onnx_int8", "semantic_only"
+        ),
         "mcnemar_human_fp": mcnemar_human_fp,
     }
 
@@ -470,7 +473,9 @@ def render_statistical_significance_v2_markdown(results: Dict[str, Any]) -> str:
     onnx_m = results["onnx_int8_metrics"]
     mc_ov = results["mcnemar_overall"]
     mc_onnx = results["mcnemar_onnx_vs_pt"]
+    mc_onnx_sem = results["mcnemar_onnx_vs_semantic"]
     boot = results["bootstrap_ci"]
+    delta_boot = boot.get("delta_dual_vs_semantic", {})
     short_sub = results["short_text_subset"]
     med_sub = results["median_word_subset"]
 
@@ -486,6 +491,7 @@ def render_statistical_significance_v2_markdown(results: Dict[str, Any]) -> str:
         f"- **Mean Adaptive Context Gate (Dual-Stream PT):** `{results['mean_adaptive_gate']:.4f}`",
         f"- **McNemar Overall (Dual-Stream PT vs Semantic-Only):** `chi2 = {mc_ov['chi2']:.4f}`, `p = {mc_ov['p_value']:.6f}`, `exact_p = {mc_ov['exact_binomial_p']:.6f}`, `significant_0_05 = {mc_ov['significant_0_05']}`",
         f"- **McNemar Quantization Parity (ONNX INT8 vs Dual-Stream PT):** `chi2 = {mc_onnx['chi2']:.4f}`, `p = {mc_onnx['p_value']:.6f}`, `exact_p = {mc_onnx['exact_binomial_p']:.6f}`",
+        f"- **McNemar ONNX INT8 vs Semantic-Only:** `chi2 = {mc_onnx_sem['chi2']:.4f}`, `p = {mc_onnx_sem['p_value']:.6f}`, `exact_p = {mc_onnx_sem['exact_binomial_p']:.6f}`, `significant_0_05 = {mc_onnx_sem['significant_0_05']}`",
         "",
         "---",
         "",
@@ -509,6 +515,15 @@ def render_statistical_significance_v2_markdown(results: Dict[str, Any]) -> str:
             f"{m_obj['binary_f1']:.4f} | {m_obj['fpr_at_tau']:.4f} |"
         )
 
+    if delta_boot:
+        lines.extend(
+            [
+                "",
+                f"- **Bootstrap Delta (Dual-Stream PT - Semantic-Only) ROC-AUC 95% CI:** `{delta_boot.get('roc_auc', {}).get('ci_str', 'N/A')}`",
+                f"- **Bootstrap Delta (Dual-Stream PT - Semantic-Only) Accuracy 95% CI:** `{delta_boot.get('accuracy', {}).get('ci_str', 'N/A')}`",
+            ]
+        )
+
     lines.extend(
         [
             "",
@@ -516,7 +531,7 @@ def render_statistical_significance_v2_markdown(results: Dict[str, Any]) -> str:
             "",
             "## 3. Length-Stratified Subgroup Analysis",
             "",
-            "| Subgroup | Rule | N (Human / AI) | Dual-Stream AUC / F1 | Semantic-Only AUC / F1 | ONNX INT8 AUC / F1 | McNemar p (PT vs Sem) |",
+            "| Subgroup | Rule | N (Human / AI) | Dual-Stream AUC / F1 | Semantic-Only AUC / F1 | ONNX INT8 AUC / F1 | McNemar p (PT vs Sem / ONNX vs PT / Human FP) |",
             "| :--- | :--- | :---: | :---: | :---: | :---: | :---: |",
         ]
     )
@@ -527,12 +542,15 @@ def render_statistical_significance_v2_markdown(results: Dict[str, Any]) -> str:
         ss = sub["semantic_only_metrics"]
         so = sub["onnx_int8_metrics"]
         smc = sub["mcnemar"]
+        smc_onnx = sub["mcnemar_onnx_vs_pt"]
+        smc_fp = sub.get("mcnemar_human_fp")
+        fp_str = f"{smc_fp['p_value']:.4f}" if smc_fp is not None else "N/A"
         lines.append(
             f"| {sub['subset_name']} | `{sub['rule']}` | {sub['n_subset']} ({cb['human_0']} / {cb['ai_1']}) | "
             f"{sp['roc_auc']:.4f} / {sp['f1_score']:.4f} | "
             f"{ss['roc_auc']:.4f} / {ss['f1_score']:.4f} | "
             f"{so['roc_auc']:.4f} / {so['f1_score']:.4f} | "
-            f"{smc['p_value']:.4f} (exact {smc['exact_binomial_p']:.4f}) |"
+            f"{smc['p_value']:.4f} / {smc_onnx['p_value']:.4f} / {fp_str} |"
         )
 
     lines.extend(
@@ -544,11 +562,98 @@ def render_statistical_significance_v2_markdown(results: Dict[str, Any]) -> str:
             "",
             f"- **Dual-Stream PT vs Semantic-Only (Full Test Set, N={n_test}):** `{mc_ov['contingency_matrix']}` (PT-only correct: `{mc_ov['n_a_only_correct']}`, Semantic-only correct: `{mc_ov['n_b_only_correct']}`)",
             f"- **ONNX INT8 vs Dual-Stream PT (Full Test Set, N={n_test}):** `{mc_onnx['contingency_matrix']}` (ONNX-only correct: `{mc_onnx['n_a_only_correct']}`, PT-only correct: `{mc_onnx['n_b_only_correct']}`)",
+            f"- **ONNX INT8 vs Semantic-Only (Full Test Set, N={n_test}):** `{mc_onnx_sem['contingency_matrix']}` (ONNX-only correct: `{mc_onnx_sem['n_a_only_correct']}`, Semantic-only correct: `{mc_onnx_sem['n_b_only_correct']}`)",
             "",
         ]
     )
 
     return "\n".join(lines)
+
+
+def _score_pytorch_documents(
+    pt_model: Any,
+    texts: Sequence[str],
+    raw_tokenizer: Any,
+    morph_tokenizer: Any,
+    max_seq_len: int,
+    chunker: Any,
+    calibrated_threshold: float,
+    top_k_cfg: int = 2,
+    batch_size: int = 64,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Evaluates a PyTorch Dual-Stream (or GateOverrideWrapper) model using the exact
+    same chunking, tokenization, and DocumentAggregator pooling as ONNXDualStreamDetector.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    from kaz_mage.aggregator import DocumentAggregator
+
+    per_doc_chunks: List[List[Any]] = []
+    flat_chunks: List[Any] = []
+    for txt in texts:
+        if not txt or not str(txt).strip():
+            per_doc_chunks.append([])
+            continue
+        chunks = chunker.chunk_document(txt)
+        per_doc_chunks.append(chunks)
+        flat_chunks.extend(chunks)
+
+    flat_texts = [c.text for c in flat_chunks]
+    if flat_texts:
+        with torch.no_grad():
+            for start in range(0, len(flat_texts), batch_size):
+                batch_texts = flat_texts[start : start + batch_size]
+                batch_chunks = flat_chunks[start : start + batch_size]
+                enc = raw_tokenizer(
+                    batch_texts,
+                    padding=True,
+                    truncation=True,
+                    max_length=max_seq_len,
+                    return_tensors="pt",
+                )
+                input_ids = enc["input_ids"]
+                attention_mask = enc["attention_mask"]
+                morpheme_ids = morph_tokenizer.batch_encode(batch_texts, max_length=max_seq_len)
+
+                out = pt_model(
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    morpheme_ids=morpheme_ids,
+                )
+                p_batch = F.softmax(out["logits"], dim=-1)[:, 1].cpu().numpy()
+                g_batch = out["gate"].mean(dim=-1).cpu().numpy()
+
+                for chunk_obj, p_val, g_val in zip(batch_chunks, p_batch, g_batch):
+                    p_f = max(0.0, min(1.0, float(p_val)))
+                    g_f = max(0.0, min(1.0, float(g_val)))
+                    chunk_obj.ai_probability = p_f
+                    chunk_obj.gate_value = g_f
+                    chunk_obj.is_ai = bool(p_f >= calibrated_threshold)
+
+    aggregator = DocumentAggregator(
+        calibrated_threshold=calibrated_threshold,
+        top_k_cfg=top_k_cfg,
+    )
+    doc_probs: List[float] = []
+    doc_gates: List[float] = []
+    for txt, doc_chunks in zip(texts, per_doc_chunks):
+        if not doc_chunks:
+            doc_probs.append(0.0)
+            doc_gates.append(0.5)
+            continue
+        total_words = len(txt.split())
+        total_sentences = len(chunker.split_sentences(txt))
+        doc_res = aggregator.aggregate(
+            doc_chunks,
+            total_words=total_words,
+            total_sentences=total_sentences,
+        )
+        doc_probs.append(float(doc_res.document_ai_probability))
+        doc_gates.append(float(sum(float(c.gate_value) for c in doc_chunks) / len(doc_chunks)))
+
+    return np.asarray(doc_probs, dtype=float), np.asarray(doc_gates, dtype=float)
 
 
 def evaluate_statistical_significance_v2(
@@ -569,7 +674,6 @@ def evaluate_statistical_significance_v2(
     statistical significance and bootstrap CI evaluation on KazAI-Bench v2 test set.
     """
     import torch
-    import torch.nn.functional as F
 
     from api.morpheme_tokenizer import MorphemeTokenizer
     from models.document_detector import ONNXDualStreamDetector
@@ -628,52 +732,42 @@ def evaluate_statistical_significance_v2(
     raw_tokenizer = DeterministicKazakhTokenizer.load(vocab_path)
     morph_tokenizer = MorphemeTokenizer()
 
-    probs_pt_list: List[float] = []
-    probs_sem_list: List[float] = []
-    gates_pt_list: List[float] = []
-    batch_size = 64
-
-    with torch.no_grad():
-        for start in range(0, n_test, batch_size):
-            batch_texts = texts[start : start + batch_size]
-            enc = raw_tokenizer(
-                batch_texts,
-                max_length=max_seq_len,
-                return_tensors="pt",
-            )
-            input_ids = enc["input_ids"]
-            attention_mask = enc["attention_mask"]
-            morpheme_ids = morph_tokenizer.batch_encode(batch_texts, max_length=max_seq_len)
-
-            out_pt = model(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                morpheme_ids=morpheme_ids,
-            )
-            out_sem = sem_model(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                morpheme_ids=morpheme_ids,
-            )
-
-            p_pt = F.softmax(out_pt["logits"], dim=-1)[:, 1].cpu().numpy()
-            p_sem = F.softmax(out_sem["logits"], dim=-1)[:, 1].cpu().numpy()
-            g_pt = out_pt["gate"].mean(dim=-1).cpu().numpy()
-
-            probs_pt_list.extend(float(v) for v in p_pt)
-            probs_sem_list.extend(float(v) for v in p_sem)
-            gates_pt_list.extend(float(v) for v in g_pt)
-
-    probs_pt = np.asarray(probs_pt_list, dtype=float)
-    probs_sem = np.asarray(probs_sem_list, dtype=float)
-
     onnx_det = ONNXDualStreamDetector(
         model_path=onnx_path,
+        raw_tokenizer=raw_tokenizer,
+        morpheme_tokenizer=morph_tokenizer,
         calibrated_threshold=calibrated_threshold,
+        max_seq_len=max_seq_len,
+        vocab_size=vocab_size,
+        morpheme_vocab_size=morph_vocab_size,
     )
     if not getattr(onnx_det, "is_onnx_active", False):
         err = getattr(onnx_det, "_last_inference_error", "ONNX Runtime session inactive")
         raise RuntimeError(f"Statistical evaluation v2 requires active ONNX session: {err}")
+
+    probs_pt, gates_pt_arr = _score_pytorch_documents(
+        pt_model=model,
+        texts=texts,
+        raw_tokenizer=raw_tokenizer,
+        morph_tokenizer=morph_tokenizer,
+        max_seq_len=max_seq_len,
+        chunker=onnx_det.chunker,
+        calibrated_threshold=calibrated_threshold,
+        top_k_cfg=2,
+        batch_size=64,
+    )
+    probs_sem, _ = _score_pytorch_documents(
+        pt_model=sem_model,
+        texts=texts,
+        raw_tokenizer=raw_tokenizer,
+        morph_tokenizer=morph_tokenizer,
+        max_seq_len=max_seq_len,
+        chunker=onnx_det.chunker,
+        calibrated_threshold=calibrated_threshold,
+        top_k_cfg=2,
+        batch_size=64,
+    )
+    gates_pt_list = gates_pt_arr.tolist()
 
     probs_onnx_list: List[float] = []
     for txt in texts:
