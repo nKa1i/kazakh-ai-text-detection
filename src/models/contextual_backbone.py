@@ -1,0 +1,100 @@
+# -*- coding: utf-8 -*-
+"""
+src/models/contextual_backbone.py: Multi-scale contextual semantic encoder (Stream 1)
+for MorphoContrastiveDetector. Combines token and positional embeddings, local
+depthwise contextual 1D convolution, and attention + masked mean pooling.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+@dataclass
+class BackboneOutput:
+    """HuggingFace-compatible output wrapper exposing .last_hidden_state."""
+    last_hidden_state: torch.Tensor
+
+
+class ContextualSemanticBackbone(nn.Module):
+    """
+    Stream 1 Contextual Semantic Encoder compatible with MorphoContrastiveDetector
+    and ONNX opset 18 dynamic-axis tracing.
+
+    Computes:
+      1. Token + clamped positional embeddings in R^{B x L x embed_dim}.
+      2. Contextual 1D convolution (kernel_size=3) + residual connection.
+      3. Masked attention-weighted pooling concatenated with masked mean pooling,
+         projected into index [:, 0, :] of `.last_hidden_state` as h_sem.
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 8192,
+        embed_dim: int = 128,
+        max_pos: int = 256,
+        dropout: float = 0.15,
+    ) -> None:
+        super().__init__()
+        self.vocab_size = int(vocab_size)
+        self.embed_dim = int(embed_dim)
+        self.max_pos = int(max_pos)
+        self.dropout_rate = float(dropout)
+
+        self.tok_emb = nn.Embedding(self.vocab_size, self.embed_dim, padding_idx=0)
+        self.pos_emb = nn.Embedding(self.max_pos, self.embed_dim)
+        self.emb_drop = nn.Dropout(self.dropout_rate)
+
+        self.conv_local = nn.Conv1d(
+            in_channels=self.embed_dim,
+            out_channels=self.embed_dim,
+            kernel_size=3,
+            padding=1,
+        )
+        self.attn_score = nn.Linear(self.embed_dim, 1)
+        self.pool_proj = nn.Sequential(
+            nn.Linear(self.embed_dim * 2, self.embed_dim),
+            nn.GELU(),
+            nn.Dropout(self.dropout_rate),
+            nn.LayerNorm(self.embed_dim),
+        )
+        self.seq_norm = nn.LayerNorm(self.embed_dim)
+
+    def forward(
+        self,
+        input_ids: torch.Tensor,
+        attention_mask: Optional[torch.Tensor] = None,
+    ) -> BackboneOutput:
+        seq_len = input_ids.shape[1]
+        pos = (
+            torch.arange(seq_len, device=input_ids.device, dtype=torch.long)
+            .unsqueeze(0)
+            .clamp(max=self.max_pos - 1)
+        )
+        h = self.emb_drop(self.tok_emb(input_ids) + self.pos_emb(pos))
+
+        if attention_mask is not None:
+            mask_f = attention_mask.unsqueeze(-1).to(h.dtype)
+        else:
+            mask_f = torch.ones_like(h[:, :, :1])
+
+        h_masked = h * mask_f
+        h_conv = F.gelu(self.conv_local(h_masked.transpose(1, 2)).transpose(1, 2))
+        h_ctx = self.seq_norm((h_masked + h_conv) * mask_f)
+
+        denom = torch.clamp(mask_f.sum(dim=1, keepdim=True), min=1.0)
+        mean_pool = h_ctx.sum(dim=1, keepdim=True) / denom
+
+        raw_scores = self.attn_score(h_ctx)
+        masked_scores = raw_scores + (1.0 - mask_f) * (-1e4)
+        attn_weights = torch.softmax(masked_scores, dim=1)
+        attn_pool = (h_ctx * attn_weights).sum(dim=1, keepdim=True)
+
+        cls_summary = self.pool_proj(torch.cat([mean_pool, attn_pool], dim=-1))
+        state = torch.cat([cls_summary, h_ctx[:, 1:, :]], dim=1)
+        return BackboneOutput(last_hidden_state=state)

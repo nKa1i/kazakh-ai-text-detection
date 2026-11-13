@@ -6,13 +6,23 @@ morphological and semantic inference with defensive micro-batching, and
 Top-K worst-chunk risk score aggregation.
 """
 
+import json
 import math
 import os
 import sys
+import zlib
 from contextlib import nullcontext
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
+
+try:
+    from src.models.kazakh_tokenizer import DeterministicKazakhTokenizer
+except ImportError:
+    try:
+        from kazakh_tokenizer import DeterministicKazakhTokenizer
+    except ImportError:
+        DeterministicKazakhTokenizer = None
 
 try:
     import onnxruntime as ort
@@ -461,6 +471,40 @@ class ONNXDualStreamDetector:
             except Exception:
                 self.morpheme_tokenizer = None
 
+        # Auto-load model_config.json and vocab.json if present alongside resolved_path or default weights directory
+        config_dir = None
+        if resolved_path:
+            config_dir = os.path.dirname(resolved_path)
+        elif model_path is None:
+            base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            cand_dir = os.path.join(base_dir, "models", "weights")
+            if os.path.isdir(cand_dir):
+                config_dir = cand_dir
+
+        if config_dir:
+            cfg_path = os.path.join(config_dir, "model_config.json")
+            if os.path.isfile(cfg_path):
+                try:
+                    with open(cfg_path, "r", encoding="utf-8") as f:
+                        cfg = json.load(f)
+                    if isinstance(cfg, dict):
+                        if self.vocab_size is None and "vocab_size" in cfg:
+                            self.vocab_size = int(cfg["vocab_size"])
+                        if self.morpheme_vocab_size is None and "morpheme_vocab_size" in cfg:
+                            self.morpheme_vocab_size = int(cfg["morpheme_vocab_size"])
+                        if abs(self.calibrated_threshold - 0.9980) < 1e-6 and "calibrated_threshold" in cfg:
+                            self.calibrated_threshold = float(cfg["calibrated_threshold"])
+                            self.aggregator.calibrated_threshold = self.calibrated_threshold
+                except Exception:
+                    pass
+
+            vocab_path = os.path.join(config_dir, "vocab.json")
+            if self.raw_tokenizer is None and os.path.isfile(vocab_path) and DeterministicKazakhTokenizer is not None:
+                try:
+                    self.raw_tokenizer = DeterministicKazakhTokenizer.load(vocab_path)
+                except Exception:
+                    pass
+
     def _resolve_model_path(self, model_path: Optional[str]) -> Optional[str]:
         if model_path:
             if os.path.isfile(model_path):
@@ -494,10 +538,12 @@ class ONNXDualStreamDetector:
         # Deterministic token ID projection fallback
         input_ids = np.ones((b, self.max_seq_len), dtype=np.int64)
         attention_mask = np.zeros((b, self.max_seq_len), dtype=np.int64)
+        mod_base = max(10, (self.vocab_size - 4) if self.vocab_size is not None else 1000)
         for i, text in enumerate(texts):
             words = text.split()[: self.max_seq_len]
             for j, w in enumerate(words):
-                input_ids[i, j] = (abs(hash(w)) % 1000) + 1
+                crc = zlib.crc32(w.lower().encode("utf-8")) & 0xFFFFFFFF
+                input_ids[i, j] = int(crc % mod_base) + 1
                 attention_mask[i, j] = 1
         return input_ids, attention_mask
 
