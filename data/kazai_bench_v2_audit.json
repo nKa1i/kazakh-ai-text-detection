@@ -1,0 +1,72 @@
+{
+  "benchmark_version": "KazAI-Bench v2.0",
+  "date": "2026-11-12",
+  "files": {
+    "cross_domain_json": "data/kazai_bench_v2_cross_domain.json",
+    "train_csv": "data/kazai_bench_v2_train.csv",
+    "test_csv": "data/kazai_bench_v2_test.csv",
+    "prompts_json": "data/kazai_bench_v2_prompts.json",
+    "kaggle_kernel_py": "kaggle_runner/kernels/kazai_bench_v2_generator/kernel.py"
+  },
+  "splits": {
+    "cross_domain_5genre": {
+      "passed": true,
+      "total_records": 500,
+      "unique_records": 500,
+      "duplicate_rate": 0.0,
+      "ai_count": 250,
+      "human_count": 250,
+      "ai_text_ai_marker_hit_rate": 0.008,
+      "human_text_ai_marker_hit_rate": 0.064,
+      "human_text_human_marker_hit_rate": 0.056,
+      "unique_4gram_ratio": 0.9781,
+      "is_circular_or_template": false
+    },
+    "train": {
+      "passed": true,
+      "total_records": 1600,
+      "unique_records": 1600,
+      "duplicate_rate": 0.0,
+      "ai_count": 800,
+      "human_count": 800,
+      "ai_text_ai_marker_hit_rate": 0.125,
+      "human_text_ai_marker_hit_rate": 0.0988,
+      "human_text_human_marker_hit_rate": 0.0213,
+      "unique_4gram_ratio": 0.9632,
+      "is_circular_or_template": false
+    },
+    "test": {
+      "passed": true,
+      "total_records": 400,
+      "unique_records": 400,
+      "duplicate_rate": 0.0,
+      "ai_count": 200,
+      "human_count": 200,
+      "ai_text_ai_marker_hit_rate": 0.045,
+      "human_text_ai_marker_hit_rate": 0.025,
+      "human_text_human_marker_hit_rate": 0.275,
+      "unique_4gram_ratio": 0.9924,
+      "is_circular_or_template": false
+    }
+  },
+  "isolation_checks": {
+    "train_vs_test": {
+      "split_a_unique_hashes": 1600,
+      "split_b_unique_hashes": 400,
+      "overlap_count": 0,
+      "is_isolated": true
+    },
+    "train_vs_cross_domain": {
+      "split_a_unique_hashes": 1600,
+      "split_b_unique_hashes": 500,
+      "overlap_count": 0,
+      "is_isolated": true
+    },
+    "test_vs_cross_domain": {
+      "split_a_unique_hashes": 400,
+      "split_b_unique_hashes": 500,
+      "overlap_count": 0,
+      "is_isolated": true
+    }
+  }
+}

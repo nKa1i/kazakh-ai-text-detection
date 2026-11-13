@@ -258,3 +258,98 @@ def test_multi_llm_builder_prompts_and_kaggle_kernel_generation(tmp_path):
     assert "meta-llama/Llama-3.1-8B-Instruct" in code
     assert "inceptionai/Llama-3.1-Sherkala-8B-Chat" in code
 
+
+from scripts.build_kazai_bench_v2 import (
+    build_kazai_bench_v2,
+    render_kazai_bench_v2_markdown,
+)
+
+
+def test_build_kazai_bench_v2_passes_all_scientific_invariants():
+    audit = build_kazai_bench_v2(REPO_ROOT, offline=True)
+
+    # 1. Cross-domain 5-genre benchmark (N=500: 100 per genre, 50 human / 50 AI)
+    cd_gate = audit["splits"]["cross_domain_5genre"]
+    assert cd_gate["passed"] is True
+    assert cd_gate["total_records"] == 500
+    assert cd_gate["duplicate_rate"] == 0.0
+    assert cd_gate["ai_text_ai_marker_hit_rate"] < 0.25
+    assert cd_gate["unique_4gram_ratio"] >= 0.65
+    assert cd_gate["is_circular_or_template"] is False
+
+    # 2. Train and held-out test splits pass anti-circularity & 0% duplication
+    train_gate = audit["splits"]["train"]
+    test_gate = audit["splits"]["test"]
+    assert train_gate["passed"] is True
+    assert test_gate["passed"] is True
+    assert train_gate["duplicate_rate"] == 0.0
+    assert test_gate["duplicate_rate"] == 0.0
+
+    # 3. Cryptographic SHA-256 split isolation (zero overlap across all splits)
+    for pair_key, iso in audit["isolation_checks"].items():
+        assert iso["is_isolated"] is True, f"Split overlap detected in {pair_key}: {iso}"
+        assert iso["overlap_count"] == 0
+
+    # 4. Markdown report renders cleanly without decorative emojis
+    md = render_kazai_bench_v2_markdown(audit)
+    assert "# KazAI-Bench v2 Provenance, Isolation & Anti-Circularity Report" in md
+    assert "cross_domain_5genre" in md
+
+
+def test_kazai_bench_v2_generated_files_exist_and_conform_to_schema():
+    import csv
+    import json
+
+    cd_path = os.path.join(REPO_ROOT, "data", "kazai_bench_v2_cross_domain.json")
+    train_path = os.path.join(REPO_ROOT, "data", "kazai_bench_v2_train.csv")
+    test_path = os.path.join(REPO_ROOT, "data", "kazai_bench_v2_test.csv")
+    prompts_path = os.path.join(REPO_ROOT, "data", "kazai_bench_v2_prompts.json")
+    audit_path = os.path.join(REPO_ROOT, "data", "kazai_bench_v2_audit.json")
+    report_path = os.path.join(REPO_ROOT, "docs", "reports", "2026-11-12-kazai-bench-v2-report.md")
+
+    assert os.path.isfile(cd_path)
+    assert os.path.isfile(train_path)
+    assert os.path.isfile(test_path)
+    assert os.path.isfile(prompts_path)
+    assert os.path.isfile(audit_path)
+    assert os.path.isfile(report_path)
+
+    with open(cd_path, "r", encoding="utf-8") as f:
+        cd_data = json.load(f)
+    assert len(cd_data) == 500
+    for row in cd_data:
+        assert row["label"] in (0, 1)
+        assert row["genre"] in ("news", "academic", "official_legal", "fiction_literature", "social_casual")
+        assert len(row["text"].strip()) > 0
+        assert row["sha256"] == compute_normalized_sha256(row["text"])
+
+    with open(prompts_path, "r", encoding="utf-8") as f:
+        prompts_data = json.load(f)
+    assert len(prompts_data) == 250
+    for p in prompts_data:
+        assert p["genre"] in ("news", "academic", "official_legal", "fiction_literature", "social_casual")
+        assert len(p["prompt"]) > 20
+
+    with open(train_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        train_rows = list(reader)
+    assert len(train_rows) == 1600
+    assert sum(1 for r in train_rows if r["label"] == "0") == 800
+    assert sum(1 for r in train_rows if r["label"] == "1") == 800
+
+    with open(test_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        test_rows = list(reader)
+    assert len(test_rows) == 400
+    assert sum(1 for r in test_rows if r["label"] == "0") == 200
+    assert sum(1 for r in test_rows if r["label"] == "1") == 200
+
+    with open(report_path, "r", encoding="utf-8") as f:
+        report_text = f.read()
+    assert "# KazAI-Bench v2 Provenance, Isolation & Anti-Circularity Report" in report_text
+    from src.bench.text_hygiene import _EMOJI_AND_SYMBOL_RE
+    assert _EMOJI_AND_SYMBOL_RE.search(report_text) is None
+
+
+
+
