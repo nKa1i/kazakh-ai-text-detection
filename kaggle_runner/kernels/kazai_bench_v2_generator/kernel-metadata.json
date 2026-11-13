@@ -1,0 +1,13 @@
+{
+  "id": "nka1i/kazai-bench-v2-multi-llm-generator",
+  "title": "KazAI-Bench v2 Multi-LLM Generator",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

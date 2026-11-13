@@ -4,6 +4,11 @@ data/fst_*/
 results/
 results_v3/
 
+# Harvest & raw corpora cache
+data/cache/
+data/raw/
+data/raw_corpora_cache/
+
 # Training data & checkpoints
 data/kazsandra_human_train.csv
 data/kazsandra_human_test.csv

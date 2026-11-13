@@ -123,3 +123,136 @@ def test_validate_benchmark_split_rejects_empty_or_invalid_records():
 
     res_empty_list = validate_benchmark_split([])
     assert res_empty_list["passed"] is False
+
+
+from models.heuristic_detector import OfflineHeuristicDetector
+from src.bench.human_harvester import harvest_human_corpora
+from src.bench.multi_llm_builder import (
+    assemble_non_template_ai_pool,
+    build_neutral_genre_prompt,
+    generate_kaggle_t4_kernel_files,
+)
+
+
+def test_build_neutral_genre_prompt_contains_zero_heuristic_markers():
+    for genre in (
+        "news",
+        "academic",
+        "official_legal",
+        "fiction_literature",
+        "social_casual",
+        "news_journalism",
+        "academic_educational",
+    ):
+        prompt_obj = build_neutral_genre_prompt(
+            genre=genre,
+            topic_seed="Білім беру және цифрлық технологиялар",
+            target_words=65,
+            generator_id="Qwen/Qwen2.5-7B-Instruct",
+        )
+        prompt_text = prompt_obj["prompt"]
+        for marker_regex in (
+            OfflineHeuristicDetector.AI_MARKERS
+            + OfflineHeuristicDetector.CALQUE_AND_INVARIANT_AI_PATTERNS
+        ):
+            raw_phrase = marker_regex.replace(r"\b", "").replace(r"\w*", "")
+            assert raw_phrase not in prompt_text.lower()
+
+
+def test_human_harvester_builds_disjoint_authentic_pools():
+    human_pools = harvest_human_corpora(REPO_ROOT, offline=False)
+    target_genres = [
+        "news",
+        "academic",
+        "official_legal",
+        "fiction_literature",
+        "social_casual",
+        "consumer_reviews",
+        "news_journalism",
+        "academic_educational",
+    ]
+    for genre in target_genres:
+        assert genre in human_pools, f"Genre {genre} missing from human pools"
+        assert len(human_pools[genre]) >= 60, (
+            f"Insufficient human samples for {genre}: {len(human_pools[genre])}"
+        )
+        for item in human_pools[genre]:
+            assert item["label"] == 0
+            assert is_valid_kazakh_text(item["text"], min_chars=20)
+
+    # Disjointness check across core 6 genres: verify no cross-genre duplicate text hashes
+    core_genres = ["news", "academic", "official_legal", "fiction_literature", "social_casual", "consumer_reviews"]
+    seen_hashes = {}
+    for genre in core_genres:
+        for item in human_pools[genre]:
+            h = compute_normalized_sha256(item["text"])
+            assert h not in seen_hashes, (
+                f"Overlap detected between genre {genre} and {seen_hashes[h]}"
+            )
+            seen_hashes[h] = genre
+
+
+def test_multi_llm_builder_prompts_and_kaggle_kernel_generation(tmp_path):
+    # 1. Prompt builder marker-free invariant
+    for genre in (
+        "news",
+        "academic",
+        "official_legal",
+        "fiction_literature",
+        "social_casual",
+        "news_journalism",
+        "academic_educational",
+    ):
+        prompt_obj = build_neutral_genre_prompt(
+            genre=genre,
+            topic_seed="Білім беру және цифрлық технологиялар",
+            target_words=65,
+            generator_id="Qwen/Qwen2.5-7B-Instruct",
+        )
+        prompt_text = prompt_obj["prompt"]
+        for marker_regex in (
+            OfflineHeuristicDetector.AI_MARKERS
+            + OfflineHeuristicDetector.CALQUE_AND_INVARIANT_AI_PATTERNS
+        ):
+            raw_phrase = marker_regex.replace(r"\b", "").replace(r"\w*", "")
+            assert raw_phrase not in prompt_text.lower()
+
+    # 2. AI pool assembly: >= 60 per genre, zero marker leakage, unique 4-grams
+    ai_pools = assemble_non_template_ai_pool(REPO_ROOT, offline=False)
+    target_genres = [
+        "news",
+        "academic",
+        "official_legal",
+        "fiction_literature",
+        "social_casual",
+        "consumer_reviews",
+        "news_journalism",
+        "academic_educational",
+    ]
+    for genre in target_genres:
+        assert genre in ai_pools, f"Genre {genre} missing from AI pools"
+        assert len(ai_pools[genre]) >= 60, (
+            f"Insufficient AI samples for {genre}: {len(ai_pools[genre])}"
+        )
+        for item in ai_pools[genre]:
+            assert item["label"] == 1
+            assert is_valid_kazakh_text(item["text"], min_chars=20)
+
+    # Validate split hygiene on core genres
+    core_ai_records = []
+    for g in ["news", "academic", "official_legal", "fiction_literature", "social_casual", "consumer_reviews"]:
+        core_ai_records.extend(ai_pools[g][:60])
+    gate_res = validate_benchmark_split(core_ai_records)
+    assert gate_res["ai_text_ai_marker_hit_rate"] < 0.25
+    assert gate_res["unique_4gram_ratio"] >= 0.65
+
+    # 3. Kaggle kernel generation
+    paths = generate_kaggle_t4_kernel_files(str(tmp_path))
+    assert os.path.isfile(paths["kernel_py"])
+    assert os.path.isfile(paths["kernel_metadata_json"])
+    code = open(paths["kernel_py"], "r", encoding="utf-8").read()
+    assert "Qwen/Qwen2.5-7B-Instruct" in code
+    assert "google/gemma-2-9b-it" in code
+    assert "meta-llama/Llama-3.1-8B-Instruct" in code
+    assert "inceptionai/Llama-3.1-Sherkala-8B-Chat" in code
+
