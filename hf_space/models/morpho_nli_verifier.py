@@ -139,34 +139,37 @@ class MorphologicalAffixExtractor:
     PROPER_NOUN_RE = re.compile(r'\b[А-ЯӘІҢҒҮҰҚӨҺ][а-яәіңғүұқөһ]+\b')
     ABLATION_MODES: Dict[str, List[int]] = {
         "Ours (Full Morpho Cross-Encoder)": [],
-        "- Negation Alignment": [2],
+        "- Negation Alignment": [0, 1, 2],
         "- Temporal / Calendar Conflicts": [3],
         "- Temporal / Calendar": [3],
-        "- Evidentials & Epistemic Modals": [4, 5, 6, 7],
-        "- Evidentials & Modality": [4, 5, 6, 7],
-        "- FST Root Analysis": [8, 12, 13],
-        "Surface Token Overlap Only": [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15],
+        "- Evidentials & Epistemic Modals": [5, 6, 7, 8],
+        "- Evidentials & Modality": [5, 6, 7, 8],
+        "- FST Root Analysis": [9, 11, 12, 13],
+        "Surface Token Overlap Only": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
     }
 
     @classmethod
     def get_mask_indices_for_mode(cls, mode: Optional[str]) -> List[int]:
-        if not mode:
+        if not mode or not mode.strip():
             return []
         if mode in cls.ABLATION_MODES:
             return list(cls.ABLATION_MODES[mode])
         m_lower = mode.strip().lower()
+        for key, indices in cls.ABLATION_MODES.items():
+            if key.lower() == m_lower:
+                return list(indices)
         if "full" in m_lower or "ours" in m_lower:
             return []
         if "negation" in m_lower:
-            return [2]
+            return list(cls.ABLATION_MODES["- Negation Alignment"])
         if "temporal" in m_lower or "calendar" in m_lower:
-            return [3]
+            return list(cls.ABLATION_MODES["- Temporal / Calendar Conflicts"])
         if "evidential" in m_lower or "modal" in m_lower:
-            return [4, 5, 6, 7]
+            return list(cls.ABLATION_MODES["- Evidentials & Epistemic Modals"])
         if "fst" in m_lower or "root" in m_lower:
-            return [8, 12, 13]
+            return list(cls.ABLATION_MODES["- FST Root Analysis"])
         if "surface" in m_lower:
-            return [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15]
+            return list(cls.ABLATION_MODES["Surface Token Overlap Only"])
         return []
 
     def __init__(
@@ -462,12 +465,15 @@ class MorphoNLIVerifier(_BaseModule):
         P(y | c, E) = softmax(W_v [h_[CLS]; m_affix] + b_v)
 
     Supports dual-stream fusion of contextual transformer representations
-    with the 16-dimensional morphological feature vector. Provides full
-    PyTorch module functionality when torch is available, and an automatic
-    defensive heuristic fallback when running in CPU test environments.
+    with the 16-dimensional morphological feature vector in either ``linear``
+    concatenation mode or normalized ``gated_mlp`` mode. Provides full PyTorch
+    module functionality when torch is available, and an automatic defensive
+    heuristic fallback when weights are not loaded or running without PyTorch.
     """
 
     LABEL_NAMES = ["SUPPORTED", "REFUTES", "NOT_ENOUGH_INFO"]
+    ID_TO_LABEL = {0: "SUPPORTED", 1: "REFUTES", 2: "NOT_ENOUGH_INFO"}
+    VALID_FUSION_MODES = ("linear", "gated_mlp")
 
     def __init__(
         self,
@@ -475,33 +481,124 @@ class MorphoNLIVerifier(_BaseModule):
         morpho_dim: int = 16,
         num_classes: int = 3,
         dropout_prob: float = 0.1,
-        backbone_name_or_path: Optional[str] = None
+        backbone_name_or_path: Optional[str] = None,
+        fusion_mode: str = "linear",
+        text_proj_dim: int = 128,
+        morpho_proj_dim: int = 64,
+        tokenizer: Optional[Any] = None,
+        max_length: int = 256,
+        encoder: Optional[Any] = None,
     ):
+        if fusion_mode not in self.VALID_FUSION_MODES:
+            raise ValueError(
+                f"Unsupported fusion_mode {fusion_mode!r}. Expected one of {self.VALID_FUSION_MODES}."
+            )
         if HAS_TORCH:
             super().__init__()
-        self.hidden_dim = hidden_dim
-        self.morpho_dim = morpho_dim
-        self.num_classes = num_classes
-        self.dropout_prob = dropout_prob
+        self.hidden_dim = int(hidden_dim)
+        self.morpho_dim = int(morpho_dim)
+        self.num_classes = int(num_classes)
+        self.dropout_prob = float(dropout_prob)
         self.backbone_name_or_path = backbone_name_or_path
+        self.fusion_mode = fusion_mode
+        self.text_proj_dim = int(text_proj_dim)
+        self.morpho_proj_dim = int(morpho_proj_dim)
+        self.tokenizer = tokenizer
+        self.max_length = int(max_length)
+        self._weights_loaded: bool = False
 
         self.extractor = MorphologicalAffixExtractor()
         self.heuristic_fallback = OfflineHeuristicNLIVerifier(extractor=self.extractor)
 
-        self.encoder = None
-        if backbone_name_or_path and HAS_TRANSFORMERS:
+        self.encoder = encoder
+        if self.encoder is None and backbone_name_or_path and HAS_TRANSFORMERS:
             try:
                 self.encoder = AutoModel.from_pretrained(backbone_name_or_path)
-                self.hidden_dim = self.encoder.config.hidden_size
             except Exception:
                 self.encoder = None
+        if (
+            self.encoder is not None
+            and hasattr(self.encoder, "config")
+            and hasattr(self.encoder.config, "hidden_size")
+        ):
+            self.hidden_dim = int(self.encoder.config.hidden_size)
+
+        self.dropout = None
+        self.text_norm = None
+        self.text_proj = None
+        self.text_post_norm = None
+        self.morpho_fc1 = None
+        self.morpho_norm1 = None
+        self.morpho_fc2 = None
+        self.morpho_norm2 = None
+        self.gate_proj = None
+        self.classifier = None
 
         if HAS_TORCH:
-            self.dropout = nn.Dropout(dropout_prob)
-            self.classifier = nn.Linear(self.hidden_dim + self.morpho_dim, self.num_classes)
-        else:
-            self.dropout = None
-            self.classifier = None
+            self.dropout = nn.Dropout(self.dropout_prob)
+            if self.fusion_mode == "linear":
+                self.classifier = nn.Linear(self.hidden_dim + self.morpho_dim, self.num_classes)
+            else:
+                self.text_norm = nn.LayerNorm(self.hidden_dim)
+                self.text_proj = nn.Linear(self.hidden_dim, self.text_proj_dim)
+                self.text_post_norm = nn.LayerNorm(self.text_proj_dim)
+                self.morpho_fc1 = nn.Linear(self.morpho_dim, self.morpho_proj_dim)
+                self.morpho_norm1 = nn.LayerNorm(self.morpho_proj_dim)
+                self.morpho_fc2 = nn.Linear(self.morpho_proj_dim, self.morpho_proj_dim)
+                self.morpho_norm2 = nn.LayerNorm(self.morpho_proj_dim)
+                self.gate_proj = nn.Linear(
+                    self.text_proj_dim + self.morpho_proj_dim, self.morpho_proj_dim
+                )
+                self.classifier = nn.Linear(
+                    self.text_proj_dim + self.morpho_proj_dim, self.num_classes
+                )
+
+    def _model_device(self) -> Any:
+        if not HAS_TORCH:
+            return "cpu"
+        for param in self.parameters():
+            return param.device
+        return torch.device("cpu")
+
+    def _prepare_morpho_tensor(self, h_cls: Any, morpho_features: Optional[Any]) -> Any:
+        if morpho_features is None:
+            return torch.zeros(
+                (h_cls.shape[0], self.morpho_dim),
+                dtype=h_cls.dtype,
+                device=h_cls.device,
+            )
+        if not isinstance(morpho_features, torch.Tensor):
+            return torch.as_tensor(morpho_features, dtype=h_cls.dtype, device=h_cls.device)
+        if morpho_features.device != h_cls.device or morpho_features.dtype != h_cls.dtype:
+            return morpho_features.to(device=h_cls.device, dtype=h_cls.dtype)
+        return morpho_features
+
+    def classify_from_cached_cls(
+        self,
+        h_cls: Any,
+        morpho_features: Optional[Any] = None,
+    ) -> Any:
+        """
+        Computes NLI classification logits from cached [CLS] embeddings and
+        16-D morphological feature tensors without re-running the encoder.
+        """
+        if not HAS_TORCH:
+            batch_size = len(h_cls) if h_cls is not None and hasattr(h_cls, "__len__") else 1
+            return _DummyTensor((batch_size, self.num_classes))
+
+        morpho = self._prepare_morpho_tensor(h_cls, morpho_features)
+        if self.fusion_mode == "linear":
+            fused = torch.cat([h_cls, morpho], dim=-1)
+            return self.classifier(self.dropout(fused))
+
+        h_proj = self.text_post_norm(self.dropout(F.gelu(self.text_proj(self.text_norm(h_cls)))))
+        # LayerNorm sits after morpho_fc1 so zeroing an input dim does not shift active normalization stats.
+        m_hid = F.gelu(self.morpho_norm1(self.morpho_fc1(morpho)))
+        m_hid = self.dropout(m_hid)
+        m_proj = F.gelu(self.morpho_norm2(self.morpho_fc2(m_hid)))
+        gate = torch.sigmoid(self.gate_proj(torch.cat([h_proj, m_proj], dim=-1)))
+        fused = torch.cat([h_proj, gate * m_proj], dim=-1)
+        return self.classifier(self.dropout(fused))
 
     def forward(
         self,
@@ -511,8 +608,7 @@ class MorphoNLIVerifier(_BaseModule):
         h_cls: Optional[Any] = None
     ) -> Any:
         """
-        Forward pass computing Equation 2 logits:
-            logits = W_v [h_[CLS]; m_affix] + b_v
+        Forward pass computing NLI logits from token inputs or cached [CLS] states.
         """
         if not HAS_TORCH:
             batch_size = 1
@@ -525,20 +621,159 @@ class MorphoNLIVerifier(_BaseModule):
         if h_cls is None:
             if self.encoder is not None and input_ids is not None:
                 outputs = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
-                h_cls = outputs.last_hidden_state[:, 0, :]
+                if hasattr(outputs, "last_hidden_state"):
+                    last_hidden = outputs.last_hidden_state
+                elif isinstance(outputs, dict) and "last_hidden_state" in outputs:
+                    last_hidden = outputs["last_hidden_state"]
+                else:
+                    last_hidden = outputs[0]
+                h_cls = last_hidden[:, 0, :]
             else:
-                batch_size = input_ids.shape[0] if input_ids is not None else 1
-                device = input_ids.device if input_ids is not None else "cpu"
+                batch_size = (
+                    input_ids.shape[0]
+                    if input_ids is not None
+                    else (
+                        morpho_features.shape[0]
+                        if morpho_features is not None and hasattr(morpho_features, "shape")
+                        else 1
+                    )
+                )
+                device = (
+                    input_ids.device
+                    if input_ids is not None
+                    else (
+                        morpho_features.device
+                        if morpho_features is not None and hasattr(morpho_features, "device")
+                        else self._model_device()
+                    )
+                )
                 h_cls = torch.zeros((batch_size, self.hidden_dim), device=device)
 
-        if morpho_features is None:
-            batch_size = h_cls.shape[0]
-            morpho_features = torch.zeros((batch_size, self.morpho_dim), device=h_cls.device)
+        return self.classify_from_cached_cls(h_cls, morpho_features)
 
-        fused = torch.cat([h_cls, morpho_features], dim=-1)
-        fused = self.dropout(fused)
-        logits = self.classifier(fused)
-        return logits
+    def export_arch_config(self) -> Dict[str, Any]:
+        """Exports serializable architecture metadata for checkpoint sidecars."""
+        return {
+            "model_class": self.__class__.__name__,
+            "backbone_name": self.backbone_name_or_path,
+            "fusion_mode": self.fusion_mode,
+            "hidden_dim": int(self.hidden_dim),
+            "morpho_dim": int(self.morpho_dim),
+            "num_classes": int(self.num_classes),
+            "text_proj_dim": int(self.text_proj_dim),
+            "morpho_proj_dim": int(self.morpho_proj_dim),
+            "max_length": int(self.max_length),
+        }
+
+    def _can_run_neural_inference(self) -> bool:
+        return bool(
+            HAS_TORCH
+            and self._weights_loaded
+            and self.encoder is not None
+            and self.tokenizer is not None
+        )
+
+    def _tokenize_inputs(self, claims: Any, evidences: Any) -> Dict[str, Any]:
+        try:
+            return self.tokenizer(
+                claims,
+                evidences,
+                max_length=self.max_length,
+                padding=True,
+                truncation=True,
+                return_tensors="pt",
+            )
+        except TypeError:
+            return self.tokenizer(
+                claims,
+                evidences,
+                max_length=self.max_length,
+                padding="max_length",
+                truncation=True,
+                return_tensors="pt",
+            )
+
+    def _format_neural_prediction(
+        self,
+        row_logits: Any,
+        features: List[float],
+    ) -> Dict[str, Any]:
+        probs_tensor = torch.softmax(row_logits, dim=-1).detach().cpu()
+        prob_list = [float(x) for x in probs_tensor.tolist()]
+        pred_id = int(torch.argmax(probs_tensor).item())
+        label = self.ID_TO_LABEL.get(pred_id, "NOT_ENOUGH_INFO")
+        probabilities = {
+            self.ID_TO_LABEL[i]: prob_list[i]
+            for i in range(min(self.num_classes, len(prob_list)))
+            if i in self.ID_TO_LABEL
+        }
+        confidence = float(prob_list[pred_id]) if pred_id < len(prob_list) else 0.0
+        return {
+            "label": label,
+            "confidence": confidence,
+            "probabilities": probabilities,
+            "features": features,
+            "logits": [float(x) for x in row_logits.detach().cpu().tolist()],
+            "inference_mode": "neural",
+        }
+
+    def _predict_neural_pairs(
+        self,
+        pairs: List[Tuple[str, str]],
+        mask_indices: Optional[List[int]] = None,
+        ablation_mode: Optional[str] = None,
+        single_str_call: bool = False,
+    ) -> List[Dict[str, Any]]:
+        features_list = [
+            self.extractor.extract_features(
+                c, e, mask_indices=mask_indices, ablation_mode=ablation_mode
+            )
+            for c, e in pairs
+        ]
+        device = self._model_device()
+        was_training = self.training
+        self.eval()
+        try:
+            with torch.no_grad():
+                if single_str_call:
+                    encoding = self._tokenize_inputs(pairs[0][0], pairs[0][1])
+                else:
+                    claims = [c for c, _ in pairs]
+                    evidences = [e for _, e in pairs]
+                    encoding = self._tokenize_inputs(claims, evidences)
+
+                input_ids = encoding["input_ids"]
+                if not isinstance(input_ids, torch.Tensor):
+                    input_ids = torch.as_tensor(input_ids, dtype=torch.long)
+                if input_ids.dim() == 1:
+                    input_ids = input_ids.unsqueeze(0)
+                if input_ids.shape[0] != len(pairs):
+                    raise ValueError(
+                        f"Tokenizer batch size {input_ids.shape[0]} != {len(pairs)}"
+                    )
+                input_ids = input_ids.to(device)
+
+                attention_mask = encoding.get("attention_mask")
+                if attention_mask is not None:
+                    if not isinstance(attention_mask, torch.Tensor):
+                        attention_mask = torch.as_tensor(attention_mask, dtype=torch.long)
+                    if attention_mask.dim() == 1:
+                        attention_mask = attention_mask.unsqueeze(0)
+                    attention_mask = attention_mask.to(device)
+
+                morpho_tensor = torch.tensor(features_list, dtype=torch.float32, device=device)
+                logits = self.forward(
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    morpho_features=morpho_tensor,
+                )
+        finally:
+            self.train(was_training)
+
+        return [
+            self._format_neural_prediction(logits[idx], features_list[idx])
+            for idx in range(len(pairs))
+        ]
 
     def predict_pair(
         self,
@@ -549,17 +784,60 @@ class MorphoNLIVerifier(_BaseModule):
     ) -> Dict[str, Any]:
         """
         Predicts NLI relation for claim-evidence pair.
-        Delegates to heuristic fallback when running in CPU/testing mode or without loaded weights.
+        Uses neural inference when loaded weights, encoder, and tokenizer are available;
+        otherwise delegates to the deterministic heuristic fallback.
         """
-        return self.heuristic_fallback.predict_pair(
+        if self._can_run_neural_inference():
+            return self._predict_neural_pairs(
+                [(claim, evidence)],
+                mask_indices=mask_indices,
+                ablation_mode=ablation_mode,
+                single_str_call=True,
+            )[0]
+
+        res = self.heuristic_fallback.predict_pair(
             claim, evidence, mask_indices=mask_indices, ablation_mode=ablation_mode
         )
+        res["inference_mode"] = "heuristic"
+        return res
 
-    def predict_batch(self, pairs: List[Tuple[str, str]]) -> List[Dict[str, Any]]:
+    def predict_batch(
+        self,
+        pairs: List[Union[Tuple[str, str], Dict[str, Any]]],
+        mask_indices: Optional[List[int]] = None,
+        ablation_mode: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
         """
-        Batch prediction over a list of (claim, evidence) tuples.
+        Batch prediction over a list of (claim, evidence) tuples or dicts.
         """
-        return self.heuristic_fallback.predict_batch(pairs)
+        if not pairs:
+            return []
+
+        unpacked: List[Tuple[str, str]] = []
+        for item in pairs:
+            if isinstance(item, dict):
+                unpacked.append((str(item.get("claim", "")), str(item.get("evidence", ""))))
+            else:
+                unpacked.append((str(item[0]), str(item[1])))
+
+        if not self._can_run_neural_inference():
+            return [
+                self.predict_pair(c, e, mask_indices=mask_indices, ablation_mode=ablation_mode)
+                for c, e in unpacked
+            ]
+
+        try:
+            return self._predict_neural_pairs(
+                unpacked,
+                mask_indices=mask_indices,
+                ablation_mode=ablation_mode,
+                single_str_call=False,
+            )
+        except (TypeError, ValueError):
+            return [
+                self.predict_pair(c, e, mask_indices=mask_indices, ablation_mode=ablation_mode)
+                for c, e in unpacked
+            ]
 
     def to(self, *args, **kwargs):
         if HAS_TORCH:
