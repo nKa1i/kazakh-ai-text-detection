@@ -882,7 +882,28 @@ def compute_mcnemar_test(y_true, preds_a, preds_b):
     return {{"statistic": stat, "p_value": p_val, "b": b, "c": c}}
 
 
-def evaluate_split(model, tokenizer, morpheme_tokenizer, records, device, max_seq_len=128):
+def _tokenize_batch(tokenizer, texts, max_length=128):
+    if hasattr(tokenizer, "batch_encode_plus"):
+        return tokenizer.batch_encode_plus(
+            texts,
+            max_length=max_length,
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt",
+        )
+    try:
+        return tokenizer(
+            texts,
+            max_length=max_length,
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt",
+        )
+    except TypeError:
+        return tokenizer(texts, max_length=max_length, return_tensors="pt")
+
+
+def evaluate_split(model, tokenizer, morpheme_tokenizer, records, device, max_seq_len=128, fst_text_tokenizer=None):
     model.eval()
     all_probs = []
     all_preds = []
@@ -894,21 +915,12 @@ def evaluate_split(model, tokenizer, morpheme_tokenizer, records, device, max_se
         for i in range(0, len(records), batch_size):
             chunk = records[i : i + batch_size]
             texts = [str(r.get("text") or "") for r in chunk]
+            if fst_text_tokenizer is not None:
+                texts = [" ".join(fst_text_tokenizer.tokenize_text(t)) for t in texts]
 
-            if hasattr(tokenizer, "batch_encode_plus"):
-                tok_out = tokenizer.batch_encode_plus(
-                    texts,
-                    max_length=max_seq_len,
-                    padding="max_length",
-                    truncation=True,
-                    return_tensors="pt",
-                )
-                input_ids = tok_out["input_ids"].to(device)
-                attention_mask = tok_out["attention_mask"].to(device)
-            else:
-                tok_out = tokenizer(texts, max_length=max_seq_len, return_tensors="pt")
-                input_ids = tok_out["input_ids"].to(device)
-                attention_mask = tok_out["attention_mask"].to(device)
+            tok_out = _tokenize_batch(tokenizer, texts, max_length=max_seq_len)
+            input_ids = tok_out["input_ids"].to(device)
+            attention_mask = tok_out["attention_mask"].to(device)
 
             if morpheme_tokenizer is not None:
                 morph_ids = morpheme_tokenizer.batch_encode(texts, max_length=max_seq_len).to(device)
@@ -1019,7 +1031,7 @@ def run_5stage_ablation():
         ).to(device)
 
         if torch.cuda.device_count() > 1:
-            print(f"Using DataParallel across {{torch.cuda.device_count()}} GPUs")
+            print(f"Detected {{torch.cuda.device_count()}} GPUs (training on single device for exact SupCon batches)")
 
         optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5 if HAS_TRANSFORMERS else 3e-3, weight_decay=1e-2)
 
@@ -1038,16 +1050,9 @@ def run_5stage_ablation():
 
                 labels = torch.tensor([int(r.get("label", 0)) for r in chunk], dtype=torch.long, device=device)
 
-                if hasattr(tokenizer, "batch_encode_plus"):
-                    tok_out = tokenizer.batch_encode_plus(
-                        texts, max_length=128, padding="max_length", truncation=True, return_tensors="pt"
-                    )
-                    input_ids = tok_out["input_ids"].to(device)
-                    attention_mask = tok_out["attention_mask"].to(device)
-                else:
-                    tok_out = tokenizer(texts, max_length=128, return_tensors="pt")
-                    input_ids = tok_out["input_ids"].to(device)
-                    attention_mask = tok_out["attention_mask"].to(device)
+                tok_out = _tokenize_batch(tokenizer, texts, max_length=128)
+                input_ids = tok_out["input_ids"].to(device)
+                attention_mask = tok_out["attention_mask"].to(device)
 
                 if cfg["has_morph"]:
                     morph_ids = morph_tok.batch_encode(texts, max_length=128).to(device)
@@ -1062,8 +1067,23 @@ def run_5stage_ablation():
 
         # Evaluate on test & cross-domain
         morpheme_tok_for_eval = morph_tok if cfg["has_morph"] else None
-        test_eval = evaluate_split(model, tokenizer, morpheme_tok_for_eval, test_rows, device)
-        cross_eval = evaluate_split(model, tokenizer, morpheme_tok_for_eval, cross_rows, device)
+        fst_text_tok_for_eval = morph_tok if cfg["use_fst_text"] else None
+        test_eval = evaluate_split(
+            model,
+            tokenizer,
+            morpheme_tok_for_eval,
+            test_rows,
+            device,
+            fst_text_tokenizer=fst_text_tok_for_eval,
+        )
+        cross_eval = evaluate_split(
+            model,
+            tokenizer,
+            morpheme_tok_for_eval,
+            cross_rows,
+            device,
+            fst_text_tokenizer=fst_text_tok_for_eval,
+        )
 
         results[s_name] = {{
             "test_roc_auc": test_eval["roc_auc"],
