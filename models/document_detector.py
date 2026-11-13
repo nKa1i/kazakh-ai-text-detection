@@ -20,9 +20,12 @@ try:
     from src.models.kazakh_tokenizer import DeterministicKazakhTokenizer
 except ImportError:
     try:
-        from kazakh_tokenizer import DeterministicKazakhTokenizer
+        from models.kazakh_tokenizer import DeterministicKazakhTokenizer
     except ImportError:
-        DeterministicKazakhTokenizer = None
+        try:
+            from kazakh_tokenizer import DeterministicKazakhTokenizer
+        except ImportError:
+            DeterministicKazakhTokenizer = None
 
 try:
     import onnxruntime as ort
@@ -411,7 +414,7 @@ class ONNXDualStreamDetector:
         max_words: int = 200,
         overlap_sentences: int = 1,
         num_threads: int = 4,
-        max_seq_len: int = 256,
+        max_seq_len: Optional[int] = None,
         vocab_size: Optional[int] = None,
         morpheme_vocab_size: Optional[int] = None,
     ) -> None:
@@ -419,9 +422,13 @@ class ONNXDualStreamDetector:
         self.max_words = int(max_words)
         self.overlap_sentences = int(overlap_sentences)
         self.num_threads = int(num_threads)
-        self.max_seq_len = int(max_seq_len)
+        user_max_seq_len = int(max_seq_len) if max_seq_len is not None else None
+        resolved_max_seq_len = user_max_seq_len
         self.vocab_size = int(vocab_size) if vocab_size is not None else None
         self.morpheme_vocab_size = int(morpheme_vocab_size) if morpheme_vocab_size is not None else None
+
+        self._last_inference_backend: str = "uninitialized"
+        self._last_inference_error: Optional[str] = None
 
         self.chunker = SentencePreservingChunker(
             max_words=self.max_words,
@@ -492,6 +499,8 @@ class ONNXDualStreamDetector:
                             self.vocab_size = int(cfg["vocab_size"])
                         if self.morpheme_vocab_size is None and "morpheme_vocab_size" in cfg:
                             self.morpheme_vocab_size = int(cfg["morpheme_vocab_size"])
+                        if resolved_max_seq_len is None and "max_seq_len" in cfg:
+                            resolved_max_seq_len = int(cfg["max_seq_len"])
                         if abs(self.calibrated_threshold - 0.9980) < 1e-6 and "calibrated_threshold" in cfg:
                             self.calibrated_threshold = float(cfg["calibrated_threshold"])
                             self.aggregator.calibrated_threshold = self.calibrated_threshold
@@ -504,6 +513,22 @@ class ONNXDualStreamDetector:
                     self.raw_tokenizer = DeterministicKazakhTokenizer.load(vocab_path)
                 except Exception:
                     pass
+
+        # If max_seq_len not specified by user or config, inspect ONNX input shape
+        if resolved_max_seq_len is None and self.session is not None:
+            try:
+                inputs = self.session.get_inputs()
+                if inputs and len(inputs[0].shape) >= 2:
+                    dim1 = inputs[0].shape[1]
+                    if isinstance(dim1, int) and dim1 > 0:
+                        resolved_max_seq_len = int(dim1)
+            except Exception:
+                pass
+
+        if resolved_max_seq_len is None:
+            resolved_max_seq_len = 256
+
+        self.max_seq_len = int(resolved_max_seq_len)
 
     def _resolve_model_path(self, model_path: Optional[str]) -> Optional[str]:
         if model_path:
@@ -531,6 +556,13 @@ class ONNXDualStreamDetector:
                 )
                 input_ids = np.array(tok["input_ids"], dtype=np.int64)
                 attention_mask = np.array(tok["attention_mask"], dtype=np.int64)
+                if input_ids.shape[1] < self.max_seq_len:
+                    pad_width = self.max_seq_len - input_ids.shape[1]
+                    input_ids = np.pad(input_ids, ((0, 0), (0, pad_width)), mode="constant", constant_values=0)
+                    attention_mask = np.pad(attention_mask, ((0, 0), (0, pad_width)), mode="constant", constant_values=0)
+                elif input_ids.shape[1] > self.max_seq_len:
+                    input_ids = input_ids[:, : self.max_seq_len]
+                    attention_mask = attention_mask[:, : self.max_seq_len]
                 return input_ids, attention_mask
             except Exception:
                 pass
@@ -549,21 +581,30 @@ class ONNXDualStreamDetector:
 
     def _tokenize_morph(self, texts: List[str], seq_len: int) -> np.ndarray:
         b = len(texts)
+        morph_ids = None
         if self.morpheme_tokenizer is not None:
             try:
                 res = self.morpheme_tokenizer.batch_encode(texts, max_length=seq_len)
                 if hasattr(res, "numpy"):
-                    return res.numpy().astype(np.int64)
+                    morph_ids = res.numpy().astype(np.int64)
                 elif hasattr(res, "data"):
-                    return np.array(res.data, dtype=np.int64)
+                    morph_ids = np.array(res.data, dtype=np.int64)
                 elif isinstance(res, (list, tuple)):
-                    return np.array(res, dtype=np.int64)
+                    morph_ids = np.array(res, dtype=np.int64)
             except Exception:
                 pass
-        return np.zeros((b, seq_len), dtype=np.int64)
+        if morph_ids is None or len(morph_ids) == 0:
+            return np.zeros((b, seq_len), dtype=np.int64)
+        if morph_ids.shape[1] < seq_len:
+            pad_width = seq_len - morph_ids.shape[1]
+            morph_ids = np.pad(morph_ids, ((0, 0), (0, pad_width)), mode="constant", constant_values=0)
+        elif morph_ids.shape[1] > seq_len:
+            morph_ids = morph_ids[:, :seq_len]
+        return morph_ids
 
     def _score_batch(self, texts: List[str]) -> List[Tuple[float, float]]:
         if not self.is_onnx_active or self.session is None:
+            self._last_inference_backend = "heuristic_fallback" if self.fallback_detector is not None else "inactive"
             if self.fallback_detector is not None:
                 return [self.fallback_detector._score_chunk(t) for t in texts]
             return [(0.0, 0.5) for _ in texts]
@@ -587,6 +628,8 @@ class ONNXDualStreamDetector:
 
         try:
             ort_outs = self.session.run(None, ort_inputs)
+            self._last_inference_backend = "onnx"
+            self._last_inference_error = None
             ai_probs = ort_outs[0]
             gates = ort_outs[1] if len(ort_outs) > 1 else None
 
@@ -601,7 +644,9 @@ class ONNXDualStreamDetector:
                     g = 0.5
                 results.append((p, g))
             return results
-        except Exception:
+        except Exception as exc:
+            self._last_inference_error = str(exc)
+            self._last_inference_backend = "heuristic_fallback" if self.fallback_detector is not None else "error"
             if self.fallback_detector is not None:
                 return [self.fallback_detector._score_chunk(t) for t in texts]
             return [(0.0, 0.5) for _ in texts]
@@ -613,17 +658,20 @@ class ONNXDualStreamDetector:
         batch_size: int = 16,
     ) -> DocumentAnalysisResult:
         if not self.is_onnx_active or self.session is None:
+            self._last_inference_backend = "heuristic_fallback" if self.fallback_detector is not None else "inactive"
             if self.fallback_detector is not None:
                 return self.fallback_detector.predict_document(text)
             return self.aggregator.aggregate([], total_words=0, total_sentences=0)
 
         if not text or not text.strip():
+            self._last_inference_backend = "heuristic_fallback" if self.fallback_detector is not None else "inactive"
             if self.fallback_detector is not None:
                 return self.fallback_detector.predict_document(text)
             return self.aggregator.aggregate([], total_words=0, total_sentences=0)
 
         chunks = self.chunker.chunk_document(text)
         if not chunks:
+            self._last_inference_backend = "heuristic_fallback" if self.fallback_detector is not None else "inactive"
             if self.fallback_detector is not None:
                 return self.fallback_detector.predict_document(text)
             return self.aggregator.aggregate([], total_words=0, total_sentences=0)

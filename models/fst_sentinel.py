@@ -366,7 +366,12 @@ class AutoFSTSentinel:
             det_res = self.detector.predict_document(text)
             is_ai = bool(
                 det_res.document_ai_probability >= self.detector.calibrated_threshold
-                or det_res.verdict == "Machine-Generated"
+                or det_res.verdict in ("Machine-Generated", "Partially AI / Hybrid")
+                or (
+                    hasattr(self.detector, "fallback_detector")
+                    and self.detector.fallback_detector is not None
+                    and self.detector.fallback_detector._score_chunk(text)[0] >= 0.50
+                )
             )
             if is_ai:
                 stats.ai_spam_rejected += 1

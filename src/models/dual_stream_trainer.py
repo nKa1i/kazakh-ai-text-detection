@@ -310,6 +310,8 @@ def train_dual_stream_detector(
     max_seq_len: int = 128,
     seed: int = 42,
     teacher_probs: Optional[Dict[str, float]] = None,
+    alpha_kd: float = 0.4,
+    temperature_kd: float = 2.0,
 ) -> Dict[str, Any]:
     """
     Trains MorphoContrastiveDetector with ContextualSemanticBackbone and MorphemeEncoder.
@@ -373,8 +375,8 @@ def train_dual_stream_detector(
     history: List[Dict[str, Any]] = []
     best_val_roc_auc = -1.0
     best_state_dict = copy.deepcopy(model.state_dict())
-    alpha_kd = 0.4
-    T_kd = 2.0
+    alpha_kd = float(alpha_kd)
+    T_kd = float(temperature_kd)
 
     epoch_rng = random.Random(seed)
 

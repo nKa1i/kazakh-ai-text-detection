@@ -200,10 +200,12 @@ def run_dual_stream_training_and_onnx_export(
     quantize_onnx_model(fp32_onnx_path, int8_onnx_path)
     onnx.checker.check_model(onnx.load(int8_onnx_path))
 
-    # Copy artifacts to hf_space/models/weights/
+    # Copy artifacts to hf_space/models/weights/ and sync model code
     shutil.copy2(int8_onnx_path, hf_int8_onnx_path)
     shutil.copy2(vocab_path, os.path.join(hf_weights_dir, "vocab.json"))
     shutil.copy2(cfg_path, os.path.join(hf_weights_dir, "model_config.json"))
+    shutil.copy2(os.path.join(root_dir, "src", "models", "kazakh_tokenizer.py"), os.path.join(root_dir, "hf_space", "models", "kazakh_tokenizer.py"))
+    shutil.copy2(os.path.join(root_dir, "models", "document_detector.py"), os.path.join(root_dir, "hf_space", "models", "document_detector.py"))
 
     # Step (f): Evaluate full model on val_sub, held_out_test, and cross_domain
     with open(test_path, "r", encoding="utf-8") as f:

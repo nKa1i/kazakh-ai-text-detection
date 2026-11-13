@@ -104,7 +104,7 @@ def inspect_model_artifacts(root_dir: str) -> Dict[str, Any]:
         )
         if has_encoder and has_classifier and not has_dual_stream_gate:
             inferred_arch = "MorphoVerifier_SingleStream_NLI"
-        elif has_dual_stream_gate:
+        elif has_encoder and has_classifier and has_dual_stream_gate:
             inferred_arch = "MorphoContrastiveDetector_DualStream"
         else:
             inferred_arch = "Unknown"
