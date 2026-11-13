@@ -65,6 +65,96 @@ CANONICAL_ABLATION_MODES: List[Tuple[str, List[int]]] = [
     for name in _CANONICAL_ABLATION_NAMES
 ] + [("Text-Only (Zero Morpho Features)", list(range(16)))]
 
+CORRECTED_ABLATION_MODES: List[Tuple[str, List[int]]] = [
+    ("- Negation Group (dims 0,1,2)", [0, 1, 2]),
+    ("- Temporal (dim 3)", [3]),
+    ("- Numeric Mismatch (dim 4)", [4]),
+    ("- Evidentials & Modals (dims 5,6,7,8)", [5, 6, 7, 8]),
+    ("- FST Morpho Group (dims 9,11,12,13)", [9, 11, 12, 13]),
+    (
+        "True Surface Overlap Only (keep dim 10 only)",
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
+    ),
+    ("Text-Only (Zero Morpho Features)", list(range(16))),
+]
+
+FEATURE_INDEX_SCHEMA: List[Dict[str, Any]] = [
+    {"index": 0, "name": "neg_c", "description": "Verbal/copular negation in claim"},
+    {"index": 1, "name": "neg_e", "description": "Verbal/copular negation in evidence"},
+    {"index": 2, "name": "neg_mismatch", "description": "Directional negation mismatch (XOR)"},
+    {"index": 3, "name": "temporal_conflict", "description": "Temporal calendar year conflict"},
+    {"index": 4, "name": "num_mismatch", "description": "Numerical quantity mismatch"},
+    {"index": 5, "name": "evid_c", "description": "Evidential marker in claim"},
+    {"index": 6, "name": "evid_e", "description": "Evidential marker in evidence"},
+    {"index": 7, "name": "modal_nec", "description": "Modal necessity marker"},
+    {"index": 8, "name": "modal_poss", "description": "Modal possibility marker"},
+    {"index": 9, "name": "fst_overlap", "description": "FST root overlap ratio"},
+    {"index": 10, "name": "surf_overlap", "description": "Surface token overlap ratio"},
+    {"index": 11, "name": "lex_fst_divergence", "description": "Lexical-FST divergence"},
+    {"index": 12, "name": "subj_match", "description": "Subject proper noun match"},
+    {"index": 13, "name": "case_align", "description": "Case agreement alignment score"},
+    {"index": 14, "name": "claim_len_norm", "description": "Normalized claim length"},
+    {"index": 15, "name": "evidence_len_norm", "description": "Normalized evidence length"},
+]
+
+UPSTREAM_ABLATION_INDEX_AUDIT: Dict[str, Any] = {
+    "source_file": "models/morpho_nli_verifier.py",
+    "source_lines": "140-149 (ABLATION_MODES) vs 279-370 (extract_features)",
+    "summary": (
+        "Upstream MorphologicalAffixExtractor.ABLATION_MODES exhibits an off-by-one and incomplete "
+        "feature-index mapping relative to the 16-D vector built in extract_features(). "
+        "Both legacy-parity results (ablations / ablation_results) and true semantic feature "
+        "groups (corrected_ablations) are reported without altering upstream ABLATION_MODES."
+    ),
+    "feature_schema": FEATURE_INDEX_SCHEMA,
+    "discrepancies": [
+        {
+            "upstream_mode": "- Negation Alignment",
+            "upstream_mask_indices": [2],
+            "corrected_mode": "- Negation Group (dims 0,1,2)",
+            "corrected_mask_indices": [0, 1, 2],
+            "issue": "Masks only dim 2 (neg_mismatch), leaving dims 0 (neg_c) and 1 (neg_e) active.",
+        },
+        {
+            "upstream_mode": "- Temporal / Calendar Conflicts",
+            "upstream_mask_indices": [3],
+            "corrected_mode": "- Temporal (dim 3)",
+            "corrected_mask_indices": [3],
+            "issue": "No discrepancy: accurately masks dim 3 (temporal_conflict).",
+        },
+        {
+            "upstream_mode": "- Evidentials & Epistemic Modals",
+            "upstream_mask_indices": [4, 5, 6, 7],
+            "corrected_mode": "- Evidentials & Modals (dims 5,6,7,8)",
+            "corrected_mask_indices": [5, 6, 7, 8],
+            "issue": (
+                "Off-by-one shift: masks dim 4 (num_mismatch) instead of dim 8 (modal_poss), "
+                "leaving modal_poss unmasked while ablating numerical mismatch."
+            ),
+        },
+        {
+            "upstream_mode": "- FST Root Analysis",
+            "upstream_mask_indices": [8, 12, 13],
+            "corrected_mode": "- FST Morpho Group (dims 9,11,12,13)",
+            "corrected_mask_indices": [9, 11, 12, 13],
+            "issue": (
+                "Off-by-one and omission: mistakenly masks dim 8 (modal_poss) and omits "
+                "dim 9 (fst_overlap) and dim 11 (lex_fst_divergence)."
+            ),
+        },
+        {
+            "upstream_mode": "Surface Token Overlap Only",
+            "upstream_mask_indices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15],
+            "corrected_mode": "True Surface Overlap Only (keep dim 10 only)",
+            "corrected_mask_indices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
+            "issue": (
+                "Omits dim 9 (fst_overlap), keeping both dim 9 (fst_overlap) and dim 10 "
+                "(surf_overlap) active instead of surface token overlap alone."
+            ),
+        },
+    ],
+}
+
 
 def _resolve_input_path(path: str) -> str:
     if os.path.exists(path):
@@ -83,13 +173,29 @@ def _resolve_output_path(path: str) -> str:
     return os.path.abspath(os.path.join(PROJECT_ROOT, path))
 
 
-def _is_default_checkpoint_path(path: Optional[str]) -> bool:
-    if not path:
-        return True
-    norm = os.path.normpath(path)
-    return norm == os.path.normpath(DEFAULT_CHECKPOINT_PATH) or os.path.abspath(
-        _resolve_input_path(path)
-    ) == os.path.abspath(os.path.join(PROJECT_ROOT, DEFAULT_CHECKPOINT_PATH))
+def _load_from_pretrained_cache_first(
+    loader_cls: Any,
+    backbone_name: str,
+    prefer_local: bool = True,
+) -> Any:
+    """
+    Loads a HuggingFace config or tokenizer preferring the local cache when a checkpoint
+    supplies all weights, with symmetric fallback between Hub and local cache.
+    """
+    if prefer_local:
+        try:
+            return loader_cls.from_pretrained(backbone_name, local_files_only=True)
+        except TypeError:
+            return loader_cls.from_pretrained(backbone_name)
+        except Exception:
+            return loader_cls.from_pretrained(backbone_name)
+    try:
+        return loader_cls.from_pretrained(backbone_name)
+    except Exception as hub_exc:
+        try:
+            return loader_cls.from_pretrained(backbone_name, local_files_only=True)
+        except Exception:
+            raise hub_exc
 
 
 def load_morpho_verifier_checkpoint(model: Any, checkpoint_path: str) -> Dict[str, Any]:
@@ -113,7 +219,10 @@ def load_morpho_verifier_checkpoint(model: Any, checkpoint_path: str) -> Dict[st
     if not os.path.isfile(resolved_ckpt):
         raise FileNotFoundError(f"Checkpoint file not found: {checkpoint_path} ({resolved_ckpt})")
 
-    raw_obj = torch.load(resolved_ckpt, map_location="cpu", weights_only=True)
+    try:
+        raw_obj = torch.load(resolved_ckpt, map_location="cpu", weights_only=True)
+    except TypeError:
+        raw_obj = torch.load(resolved_ckpt, map_location="cpu")
     if not isinstance(raw_obj, Mapping) or len(raw_obj) == 0:
         raise ValueError(
             f"Checkpoint '{resolved_ckpt}' must contain a non-empty state_dict mapping."
@@ -199,6 +308,10 @@ def _extract_cached_cls_embeddings(
     batch_size: int = 16,
     max_length: int = 256,
 ) -> torch.Tensor:
+    if not pairs:
+        hidden_dim = int(getattr(model, "hidden_dim", 768))
+        return torch.empty((0, hidden_dim), dtype=torch.float32)
+
     model.eval()
     try:
         device = next(model.parameters()).device
@@ -325,6 +438,33 @@ def _compute_ablation_mode_metrics(
     }
 
 
+def _format_ablation_table_lines(
+    mode_order: List[str],
+    results_map: Dict[str, Dict[str, Any]],
+    full_baseline: Optional[Dict[str, Any]] = None,
+) -> List[str]:
+    lines = [
+        "| Configuration | Masked Feature Indices | Accuracy (%) | Macro-F1 (%) | Strict FEVER (%) | Hard NEI F1 (%) | Delta Acc | Delta Macro-F1 | Delta NEI F1 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    if full_baseline is not None:
+        lines.append(
+            f"| Ours (Full Morpho Cross-Encoder) [baseline] | `none` | {full_baseline['accuracy']:.2f} | "
+            f"{full_baseline['macro_f1']:.2f} | {full_baseline['strict_fever_score']:.2f} | "
+            f"{full_baseline['hard_nei_f1']:.2f} | +0.00 | +0.00 | +0.00 |"
+        )
+    for mode_name in mode_order:
+        res = results_map[mode_name]
+        delta = res["delta_vs_full"]
+        mask_str = ", ".join(str(i) for i in res["mask_indices"]) if res["mask_indices"] else "none"
+        lines.append(
+            f"| {mode_name} | `{mask_str}` | {res['accuracy']:.2f} | {res['macro_f1']:.2f} | "
+            f"{res['strict_fever_score']:.2f} | {res['hard_nei_f1']:.2f} | "
+            f"{delta['accuracy']:+.2f} | {delta['macro_f1']:+.2f} | {delta['hard_nei_f1']:+.2f} |"
+        )
+    return lines
+
+
 def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
     """Renders an emoji-free Markdown evaluation report for Kazakh-FEVER checkpoint ablation."""
     full_name = "Ours (Full Morpho Cross-Encoder)"
@@ -332,6 +472,7 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
     text_only_name = "Text-Only (Zero Morpho Features)"
     text_only_res = payload["ablation_results"][text_only_name]
     ckpt_ver = payload.get("checkpoint_verification", {})
+    audit = payload.get("upstream_ablation_index_audit", UPSTREAM_ABLATION_INDEX_AUDIT)
 
     lines = [
         "# Kazakh-FEVER Checkpoint Evaluation & 16-D Morphological Ablation Report",
@@ -352,25 +493,43 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
         f"- **Classifier Head Shape:** `({ckpt_ver.get('classifier_out_features', 3)}, {ckpt_ver.get('classifier_in_features', 784)})`",
         f"- **Gold Label Distribution:** `SUPPORTED={payload['gold_label_counts']['SUPPORTED']}`, `REFUTES={payload['gold_label_counts']['REFUTES']}`, `NOT_ENOUGH_INFO={payload['gold_label_counts']['NOT_ENOUGH_INFO']}`",
         "",
-        "## 2. 16-D Morphological Feature Ablation Study",
+        "## 2. 16-D Morphological Feature Ablation Study (Legacy Parity)",
         "",
-        "| Configuration | Masked Feature Indices | Accuracy (%) | Macro-F1 (%) | Strict FEVER (%) | Hard NEI F1 (%) | Delta Acc | Delta Macro-F1 | Delta NEI F1 |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
+    lines.extend(_format_ablation_table_lines(payload["ablation_order"], payload["ablation_results"]))
 
-    for mode_name in payload["ablation_order"]:
-        res = payload["ablation_results"][mode_name]
-        delta = res["delta_vs_full"]
-        mask_str = ", ".join(str(i) for i in res["mask_indices"]) if res["mask_indices"] else "none"
+    corrected_order = payload.get("corrected_ablation_order", [])
+    corrected_map = payload.get("corrected_ablations", {})
+    if corrected_order and corrected_map:
+        lines.extend([
+            "",
+            "## 3. Corrected Semantic 16-D Morphological Ablation Study",
+            "",
+            "Evaluates true semantic feature groups from `MorphologicalAffixExtractor.extract_features()` (dims `0..15`) relative to `Ours (Full Morpho Cross-Encoder)`.",
+            "",
+        ])
+        lines.extend(_format_ablation_table_lines(corrected_order, corrected_map, full_baseline=full_res))
+
+    lines.extend([
+        "",
+        "## 4. Upstream Ablation Index Audit",
+        "",
+        f"- **Source:** `{audit.get('source_file', '')}` lines `{audit.get('source_lines', '')}`",
+        f"- **Finding:** {audit.get('summary', '')}",
+        "",
+        "| Upstream Mode | Upstream Mask | Corrected Mode | True Semantic Mask | Discrepancy |",
+        "|---|---|---|---|---|",
+    ])
+    for item in audit.get("discrepancies", []):
+        up_m = ", ".join(str(i) for i in item["upstream_mask_indices"])
+        cor_m = ", ".join(str(i) for i in item["corrected_mask_indices"])
         lines.append(
-            f"| {mode_name} | `{mask_str}` | {res['accuracy']:.2f} | {res['macro_f1']:.2f} | "
-            f"{res['strict_fever_score']:.2f} | {res['hard_nei_f1']:.2f} | "
-            f"{delta['accuracy']:+.2f} | {delta['macro_f1']:+.2f} | {delta['hard_nei_f1']:+.2f} |"
+            f"| {item['upstream_mode']} | `{up_m}` | {item['corrected_mode']} | `{cor_m}` | {item['issue']} |"
         )
 
     lines.extend([
         "",
-        "## 3. Per-Class Metrics (Full Model vs Text-Only)",
+        "## 5. Per-Class Metrics (Full Model vs Text-Only)",
         "",
         "| Class | Support | Full Precision (%) | Full Recall (%) | Full F1 (%) | Text-Only F1 (%) |",
         "|---|---:|---:|---:|---:|---:|",
@@ -395,12 +554,12 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
         out.append("")
         return out
 
-    lines.extend(["", "## 4. Confusion Matrices", ""])
-    lines.extend(_cm_lines("4.1 Ours (Full Morpho Cross-Encoder)", full_res["confusion_matrix"]))
-    lines.extend(_cm_lines("4.2 Text-Only (Zero Morpho Features)", text_only_res["confusion_matrix"]))
+    lines.extend(["", "## 6. Confusion Matrices", ""])
+    lines.extend(_cm_lines("6.1 Ours (Full Morpho Cross-Encoder)", full_res["confusion_matrix"]))
+    lines.extend(_cm_lines("6.2 Text-Only (Zero Morpho Features)", text_only_res["confusion_matrix"]))
 
     lines.extend([
-        "## 5. Methodology Notes",
+        "## 7. Methodology Notes",
         "",
         "- Evidence pairing reuses `scripts.train_nli_verifier.prepare_nli_pairs`: gold `evidence_sentences` are supplied for `SUPPORTED`/`REFUTES` claims and the most lexically overlapping corpus sentence serves as hard distractor evidence for `NOT_ENOUGH_INFO` claims.",
         "- Transformer `[CLS]` embeddings (`h_cls`) are computed once per test claim-evidence pair under `model.eval()` and `torch.no_grad()`, then concatenated with each cloned/masked 16-D morphological vector before passing through `model.classifier`.",
@@ -410,8 +569,53 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _run_ablation_suite(
+    h_cls_dev: torch.Tensor,
+    base_morpho: torch.Tensor,
+    classifier: Any,
+    test_pairs: List[Dict[str, Any]],
+    retrieved_evidence: List[List[str]],
+    mode_specs: List[Tuple[str, List[int]]],
+    full_metrics: Optional[Dict[str, Any]] = None,
+) -> Tuple[List[str], Dict[str, Dict[str, Any]]]:
+    suite_results: Dict[str, Dict[str, Any]] = {}
+    suite_order: List[str] = []
+    clf_device = h_cls_dev.device
+
+    with torch.no_grad():
+        for mode_name, mask_indices in mode_specs:
+            suite_order.append(mode_name)
+            masked_morpho = base_morpho.clone()
+            if mask_indices:
+                masked_morpho[:, mask_indices] = 0.0
+            fused = torch.cat([h_cls_dev, masked_morpho.to(clf_device)], dim=-1)
+            logits = classifier(fused).detach().cpu()
+            suite_results[mode_name] = _compute_ablation_mode_metrics(
+                logits=logits,
+                test_pairs=test_pairs,
+                mask_indices=mask_indices,
+                retrieved_evidence=retrieved_evidence,
+            )
+
+    baseline = full_metrics
+    if baseline is None and "Ours (Full Morpho Cross-Encoder)" in suite_results:
+        baseline = suite_results["Ours (Full Morpho Cross-Encoder)"]
+    if baseline is not None:
+        for mode_name in suite_order:
+            mode_res = suite_results[mode_name]
+            mode_res["delta_vs_full"] = {
+                "accuracy": round(mode_res["accuracy"] - baseline["accuracy"], 4),
+                "macro_f1": round(mode_res["macro_f1"] - baseline["macro_f1"], 4),
+                "strict_fever_score": round(
+                    mode_res["strict_fever_score"] - baseline["strict_fever_score"], 4
+                ),
+                "hard_nei_f1": round(mode_res["hard_nei_f1"] - baseline["hard_nei_f1"], 4),
+            }
+    return suite_order, suite_results
+
+
 def evaluate_fever_checkpoint(
-    checkpoint_path: str = DEFAULT_CHECKPOINT_PATH,
+    checkpoint_path: Optional[str] = None,
     test_path: str = DEFAULT_TEST_PATH,
     corpus_path: str = DEFAULT_CORPUS_PATH,
     backbone_name: str = DEFAULT_BACKBONE_NAME,
@@ -426,6 +630,9 @@ def evaluate_fever_checkpoint(
     Evaluates a MorphoNLIVerifier checkpoint and 16-D morphological feature ablations
     on Kazakh-FEVER test pairs using cached [CLS] embeddings.
     """
+    if checkpoint_path is None and model_override is None:
+        checkpoint_path = DEFAULT_CHECKPOINT_PATH
+
     resolved_test = _resolve_input_path(test_path)
     if not os.path.isfile(resolved_test):
         raise FileNotFoundError(f"Test dataset not found: {test_path} ({resolved_test})")
@@ -444,39 +651,41 @@ def evaluate_fever_checkpoint(
     if not test_claims:
         raise ValueError(f"No valid JSONL claims loaded from '{resolved_test}'.")
     test_pairs = prepare_nli_pairs(test_claims, corpus_map)
+    if not test_pairs:
+        raise ValueError(f"No valid evaluation pairs prepared from '{resolved_test}'.")
 
     if model_override is None:
+        from transformers import AutoConfig, AutoModel
+
+        cfg = _load_from_pretrained_cache_first(
+            AutoConfig, backbone_name, prefer_local=bool(checkpoint_path)
+        )
+        cfg_hidden_dim = int(getattr(cfg, "hidden_size", 768))
         model = MorphoNLIVerifier(
-            hidden_dim=768,
+            hidden_dim=cfg_hidden_dim,
             morpho_dim=16,
             num_classes=3,
             dropout_prob=0.0,
-            backbone_name_or_path=backbone_name,
+            backbone_name_or_path=None,
         )
-        if model.encoder is None:
-            try:
-                from transformers import AutoConfig, AutoModel
-
-                cfg = AutoConfig.from_pretrained(backbone_name)
-                model.encoder = AutoModel.from_config(cfg)
-                if int(cfg.hidden_size) != int(model.hidden_dim):
-                    model.hidden_dim = int(cfg.hidden_size)
-                    model.classifier = torch.nn.Linear(
-                        model.hidden_dim + model.morpho_dim, model.num_classes
-                    )
-            except Exception as exc:
-                raise RuntimeError(
-                    f"Failed to initialize transformer encoder from '{backbone_name}': {exc}"
-                ) from exc
-        ckpt_meta = load_morpho_verifier_checkpoint(model, checkpoint_path)
+        model.encoder = AutoModel.from_config(cfg)
+        enc_hidden_dim = int(
+            getattr(getattr(model.encoder, "config", None), "hidden_size", cfg_hidden_dim)
+        )
+        if enc_hidden_dim != int(model.hidden_dim):
+            model.hidden_dim = enc_hidden_dim
+            model.classifier = torch.nn.Linear(
+                model.hidden_dim + model.morpho_dim, model.num_classes
+            )
+        ckpt_meta = load_morpho_verifier_checkpoint(model, str(checkpoint_path))
     else:
         model = model_override
-        if checkpoint_path and not _is_default_checkpoint_path(checkpoint_path):
+        if checkpoint_path is not None:
             ckpt_meta = load_morpho_verifier_checkpoint(model, checkpoint_path)
         else:
             ckpt_meta = {
                 "strict_load_ok": False,
-                "checkpoint_path": checkpoint_path or "",
+                "checkpoint_path": "",
                 "num_checkpoint_keys": len(model.state_dict()) if hasattr(model, "state_dict") else 0,
                 "num_loaded_keys": len(model.state_dict()) if hasattr(model, "state_dict") else 0,
                 "stripped_buffers": [],
@@ -490,7 +699,9 @@ def evaluate_fever_checkpoint(
     else:
         from transformers import AutoTokenizer
 
-        tokenizer = AutoTokenizer.from_pretrained(backbone_name)
+        tokenizer = _load_from_pretrained_cache_first(
+            AutoTokenizer, backbone_name, prefer_local=bool(checkpoint_path)
+        )
 
     model.eval()
 
@@ -515,36 +726,24 @@ def evaluate_fever_checkpoint(
     clf_device = model.classifier.weight.device
     h_cls_dev = h_cls.to(clf_device)
 
-    ablation_results: Dict[str, Dict[str, Any]] = {}
-    ablation_order: List[str] = []
-
-    with torch.no_grad():
-        for mode_name, mask_indices in CANONICAL_ABLATION_MODES:
-            ablation_order.append(mode_name)
-            masked_morpho = base_morpho.clone()
-            if mask_indices:
-                masked_morpho[:, mask_indices] = 0.0
-            fused = torch.cat([h_cls_dev, masked_morpho.to(clf_device)], dim=-1)
-            logits = model.classifier(fused).detach().cpu()
-            ablation_results[mode_name] = _compute_ablation_mode_metrics(
-                logits=logits,
-                test_pairs=test_pairs,
-                mask_indices=mask_indices,
-                retrieved_evidence=retrieved_evidence,
-            )
-
-    full_mode_name = "Ours (Full Morpho Cross-Encoder)"
-    full_metrics = ablation_results[full_mode_name]
-    for mode_name in ablation_order:
-        mode_res = ablation_results[mode_name]
-        mode_res["delta_vs_full"] = {
-            "accuracy": round(mode_res["accuracy"] - full_metrics["accuracy"], 4),
-            "macro_f1": round(mode_res["macro_f1"] - full_metrics["macro_f1"], 4),
-            "strict_fever_score": round(
-                mode_res["strict_fever_score"] - full_metrics["strict_fever_score"], 4
-            ),
-            "hard_nei_f1": round(mode_res["hard_nei_f1"] - full_metrics["hard_nei_f1"], 4),
-        }
+    ablation_order, ablation_results = _run_ablation_suite(
+        h_cls_dev=h_cls_dev,
+        base_morpho=base_morpho,
+        classifier=model.classifier,
+        test_pairs=test_pairs,
+        retrieved_evidence=retrieved_evidence,
+        mode_specs=CANONICAL_ABLATION_MODES,
+    )
+    full_metrics = ablation_results["Ours (Full Morpho Cross-Encoder)"]
+    corrected_ablation_order, corrected_ablations = _run_ablation_suite(
+        h_cls_dev=h_cls_dev,
+        base_morpho=base_morpho,
+        classifier=model.classifier,
+        test_pairs=test_pairs,
+        retrieved_evidence=retrieved_evidence,
+        mode_specs=CORRECTED_ABLATION_MODES,
+        full_metrics=full_metrics,
+    )
 
     gold_labels = [normalize_label(p.get("label", "NOT_ENOUGH_INFO")) for p in test_pairs]
     gold_label_counts = {
@@ -553,7 +752,7 @@ def evaluate_fever_checkpoint(
 
     payload: Dict[str, Any] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "checkpoint_path": ckpt_meta.get("checkpoint_path") or checkpoint_path,
+        "checkpoint_path": ckpt_meta.get("checkpoint_path") or (checkpoint_path or ""),
         "test_path": resolved_test,
         "corpus_path": resolved_corpus,
         "backbone_name": backbone_name,
@@ -565,6 +764,7 @@ def evaluate_fever_checkpoint(
         "gold_label_counts": gold_label_counts,
         "checkpoint_verification": ckpt_meta,
         "ablation_order": ablation_order,
+        "corrected_ablation_order": corrected_ablation_order,
         "full_model_metrics": {
             "accuracy": full_metrics["accuracy"],
             "macro_f1": full_metrics["macro_f1"],
@@ -574,6 +774,9 @@ def evaluate_fever_checkpoint(
             "confusion_matrix": full_metrics["confusion_matrix"],
         },
         "ablation_results": ablation_results,
+        "ablations": ablation_results,
+        "corrected_ablations": corrected_ablations,
+        "upstream_ablation_index_audit": UPSTREAM_ABLATION_INDEX_AUDIT,
     }
 
     if output_json_path:

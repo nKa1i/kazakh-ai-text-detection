@@ -19,8 +19,10 @@ if PROJECT_ROOT not in sys.path:
 from models.morpho_nli_verifier import MorphoNLIVerifier, MorphologicalAffixExtractor
 from scripts.evaluate_fever_checkpoint import (
     CANONICAL_ABLATION_MODES,
+    CORRECTED_ABLATION_MODES,
     ID2LABEL,
     LABEL2ID,
+    _extract_cached_cls_embeddings,
     evaluate_fever_checkpoint,
     load_morpho_verifier_checkpoint,
 )
@@ -559,4 +561,291 @@ def test_evaluate_fever_checkpoint_non_diagonal_confusion_and_strict_fever_gap(t
     assert full["hard_nei_f1"] == pytest.approx(100.0, abs=1e-3)
     # Macro-F1: SUPPORTED (tp=1,fp=1,fn=0 -> 66.6667%), REFUTES (0%), NEI (100%) -> mean = 55.5556%
     assert full["macro_f1"] == pytest.approx((200.0 / 3.0 + 0.0 + 100.0) / 3.0, abs=1e-3)
+
+
+def test_corrected_ablations_and_upstream_audit_parity_and_report(tmp_path):
+    """Verifies corrected semantic 16-D ablations, cached h_cls parity, and upstream audit disclosure."""
+    test_path, corpus_path, test_rows, corpus_map = _write_synthetic_fever_files(tmp_path)
+    model = _build_deterministic_dummy_model(hidden_dim=16, seed=21)
+    tokenizer = _TinyDummyTokenizer(vocab_size=128)
+
+    ckpt_path = tmp_path / "dummy_verifier.pt"
+    torch.save(model.state_dict(), ckpt_path)
+    out_json = tmp_path / "corrected_eval.json"
+    out_md = tmp_path / "corrected_eval.md"
+
+    result = evaluate_fever_checkpoint(
+        checkpoint_path=str(ckpt_path),
+        test_path=test_path,
+        corpus_path=corpus_path,
+        backbone_name="dummy-kaz-roberta",
+        output_json_path=str(out_json),
+        output_report_path=str(out_md),
+        batch_size=2,
+        max_length=128,
+        model_override=model,
+        tokenizer_override=tokenizer,
+    )
+
+    assert "ablations" in result
+    assert result["ablations"] == result["ablation_results"]
+
+    expected_corrected = [
+        ("- Negation Group (dims 0,1,2)", [0, 1, 2]),
+        ("- Temporal (dim 3)", [3]),
+        ("- Numeric Mismatch (dim 4)", [4]),
+        ("- Evidentials & Modals (dims 5,6,7,8)", [5, 6, 7, 8]),
+        ("- FST Morpho Group (dims 9,11,12,13)", [9, 11, 12, 13]),
+        (
+            "True Surface Overlap Only (keep dim 10 only)",
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
+        ),
+        ("Text-Only (Zero Morpho Features)", list(range(16))),
+    ]
+    assert list(CORRECTED_ABLATION_MODES) == expected_corrected
+    assert list(result["corrected_ablations"].keys()) == [name for name, _ in expected_corrected]
+
+    # Verify cached-h_cls parity across all corrected ablation modes (< 1e-6 vs full forward)
+    pairs = prepare_nli_pairs(test_rows, corpus_map)
+    extractor = MorphologicalAffixExtractor()
+    enc = tokenizer(
+        [p["claim"] for p in pairs],
+        [p["evidence"] for p in pairs],
+        max_length=128,
+        padding=True,
+        truncation=True,
+        return_tensors="pt",
+    )
+    model.eval()
+    for mode_name, mask_indices in CORRECTED_ABLATION_MODES:
+        morph_rows = [
+            extractor.extract_features(p["claim"], p["evidence"], mask_indices=mask_indices)
+            for p in pairs
+        ]
+        morph_tensor = torch.tensor(morph_rows, dtype=torch.float32)
+        with torch.no_grad():
+            ref_logits = model.forward(
+                input_ids=enc["input_ids"],
+                attention_mask=enc["attention_mask"],
+                morpho_features=morph_tensor,
+            )
+            ref_probs = torch.softmax(ref_logits, dim=-1)
+            ref_preds = ref_logits.argmax(dim=-1).tolist()
+
+        mode_res = result["corrected_ablations"][mode_name]
+        assert mode_res["mask_indices"] == mask_indices
+        cached_logits = torch.tensor(mode_res["logits"], dtype=torch.float32)
+        cached_probs = torch.tensor(mode_res["probabilities"], dtype=torch.float32)
+        assert float((cached_logits - ref_logits).abs().max().item()) < 1e-6
+        assert float((cached_probs - ref_probs).abs().max().item()) < 1e-6
+        assert mode_res["predicted_ids"] == ref_preds
+        assert "delta_vs_full" in mode_res
+        assert mode_res["delta_vs_full"]["accuracy"] == pytest.approx(
+            mode_res["accuracy"] - result["full_model_metrics"]["accuracy"], abs=1e-4
+        )
+
+    # Verify upstream_ablation_index_audit in JSON & Markdown report
+    audit = result["upstream_ablation_index_audit"]
+    assert audit["source_file"] == "models/morpho_nli_verifier.py"
+    assert "140-149" in audit["source_lines"]
+    assert len(audit["feature_schema"]) == 16
+    assert len(audit["discrepancies"]) >= 4
+
+    loaded_json = json.loads(out_json.read_text(encoding="utf-8"))
+    assert "corrected_ablations" in loaded_json
+    assert "ablations" in loaded_json
+    assert "upstream_ablation_index_audit" in loaded_json
+
+    md_text = out_md.read_text(encoding="utf-8")
+    assert EMOJI_RE.search(md_text) is None
+    assert EMOJI_RE.search(out_json.read_text(encoding="utf-8")) is None
+    assert "Corrected Semantic 16-D" in md_text
+    assert "Upstream Ablation Index Audit" in md_text
+    assert "True Surface Overlap Only (keep dim 10 only)" in md_text
+
+
+def test_offline_autoconfig_from_config_cache_first_avoids_from_pretrained(tmp_path, monkeypatch):
+    """Verifies model_override=None loads AutoConfig+AutoModel.from_config+AutoTokenizer cache-first without AutoModel.from_pretrained."""
+    import transformers
+
+    test_path, corpus_path, _, _ = _write_synthetic_fever_files(tmp_path)
+
+    # Build source checkpoint with non-default hidden_dim=12 to verify dynamic classifier alignment
+    src_model = _build_deterministic_dummy_model(hidden_dim=12, seed=41)
+    ckpt_path = tmp_path / "custom_12d.pt"
+    torch.save(src_model.state_dict(), ckpt_path)
+
+    config_calls: List[Tuple[str, Dict[str, Any]]] = []
+    tokenizer_calls: List[Tuple[str, Dict[str, Any]]] = []
+
+    class FakeAutoConfig:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> SimpleNamespace:
+            config_calls.append((name, dict(kwargs)))
+            return SimpleNamespace(hidden_size=12)
+
+    class FakeAutoModel:
+        @staticmethod
+        def from_pretrained(*args: Any, **kwargs: Any) -> Any:
+            raise AssertionError("AutoModel.from_pretrained must NOT be called when loading checkpoint")
+
+        @staticmethod
+        def from_config(cfg: Any) -> nn.Module:
+            return _TinyDummyEncoder(vocab_size=128, hidden_size=int(cfg.hidden_size))
+
+    class FakeAutoTokenizer:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> _TinyDummyTokenizer:
+            tokenizer_calls.append((name, dict(kwargs)))
+            return _TinyDummyTokenizer(vocab_size=128)
+
+    monkeypatch.setattr(transformers, "AutoConfig", FakeAutoConfig)
+    monkeypatch.setattr(transformers, "AutoModel", FakeAutoModel)
+    monkeypatch.setattr(transformers, "AutoTokenizer", FakeAutoTokenizer)
+
+    out_json = tmp_path / "offline_eval.json"
+    out_md = tmp_path / "offline_eval.md"
+    result = evaluate_fever_checkpoint(
+        checkpoint_path=str(ckpt_path),
+        test_path=test_path,
+        corpus_path=corpus_path,
+        backbone_name="fake/kaz-roberta-12d",
+        output_json_path=str(out_json),
+        output_report_path=str(out_md),
+        batch_size=3,
+        max_length=96,
+        model_override=None,
+        tokenizer_override=None,
+    )
+
+    assert config_calls == [("fake/kaz-roberta-12d", {"local_files_only": True})]
+    assert tokenizer_calls == [("fake/kaz-roberta-12d", {"local_files_only": True})]
+    assert result["checkpoint_verification"]["strict_load_ok"] is True
+    assert result["checkpoint_verification"]["classifier_in_features"] == 28  # 12 + 16
+    assert result["n_test"] == 6
+
+    # Verify fallback to Hub when local cache misses, and fallback to local cache on Hub SSL error
+    config_calls.clear()
+    tokenizer_calls.clear()
+
+    class CacheMissThenHubConfig:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> SimpleNamespace:
+            config_calls.append((name, dict(kwargs)))
+            if kwargs.get("local_files_only"):
+                raise OSError("not in local cache")
+            return SimpleNamespace(hidden_size=12)
+
+    class CacheMissThenHubTokenizer:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> _TinyDummyTokenizer:
+            tokenizer_calls.append((name, dict(kwargs)))
+            if kwargs.get("local_files_only"):
+                raise OSError("not in local cache")
+            return _TinyDummyTokenizer(vocab_size=128)
+
+    monkeypatch.setattr(transformers, "AutoConfig", CacheMissThenHubConfig)
+    monkeypatch.setattr(transformers, "AutoTokenizer", CacheMissThenHubTokenizer)
+
+    res_hub_fb = evaluate_fever_checkpoint(
+        checkpoint_path=str(ckpt_path),
+        test_path=test_path,
+        corpus_path=corpus_path,
+        backbone_name="fake/kaz-roberta-hub",
+        output_json_path="",
+        output_report_path="",
+        model_override=None,
+        tokenizer_override=None,
+    )
+    assert res_hub_fb["checkpoint_verification"]["strict_load_ok"] is True
+    assert config_calls == [
+        ("fake/kaz-roberta-hub", {"local_files_only": True}),
+        ("fake/kaz-roberta-hub", {}),
+    ]
+    assert tokenizer_calls == [
+        ("fake/kaz-roberta-hub", {"local_files_only": True}),
+        ("fake/kaz-roberta-hub", {}),
+    ]
+
+    # When checkpoint_path is None (with model_override) and Hub SSL fails, tokenizer falls back to local_files_only=True
+    tokenizer_calls.clear()
+
+    class HubSslFailsTokenizer:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> _TinyDummyTokenizer:
+            tokenizer_calls.append((name, dict(kwargs)))
+            if not kwargs.get("local_files_only"):
+                raise OSError("SSL: UNEXPECTED_EOF_WHILE_READING")
+            return _TinyDummyTokenizer(vocab_size=128)
+
+    monkeypatch.setattr(transformers, "AutoTokenizer", HubSslFailsTokenizer)
+    res_ssl_fb = evaluate_fever_checkpoint(
+        checkpoint_path=None,
+        test_path=test_path,
+        corpus_path=corpus_path,
+        backbone_name="fake/kaz-roberta-ssl",
+        output_json_path="",
+        output_report_path="",
+        model_override=src_model,
+        tokenizer_override=None,
+    )
+    assert res_ssl_fb["n_test"] == 6
+    assert tokenizer_calls == [
+        ("fake/kaz-roberta-ssl", {}),
+        ("fake/kaz-roberta-ssl", {"local_files_only": True}),
+    ]
+
+
+def test_explicit_checkpoint_with_model_override_empty_pairs_and_torch_load_fallback(tmp_path, monkeypatch):
+    """Covers explicit checkpoint_path with model_override, empty-pairs guard, and torch.load TypeError fallback."""
+    test_path, corpus_path, _, _ = _write_synthetic_fever_files(tmp_path)
+
+    # Save weights from seed=77 and override a different-seed model explicitly
+    saved_model = _build_deterministic_dummy_model(hidden_dim=16, seed=77)
+    with torch.no_grad():
+        saved_model.classifier.bias.copy_(torch.tensor([10.0, -5.0, -5.0]))
+    ckpt_path = tmp_path / "override_ckpt.pt"
+    torch.save(saved_model.state_dict(), ckpt_path)
+
+    target_model = _build_deterministic_dummy_model(hidden_dim=16, seed=3)
+    tokenizer = _TinyDummyTokenizer(vocab_size=128)
+
+    res = evaluate_fever_checkpoint(
+        checkpoint_path=str(ckpt_path),
+        test_path=test_path,
+        corpus_path=corpus_path,
+        output_json_path="",
+        output_report_path="",
+        model_override=target_model,
+        tokenizer_override=tokenizer,
+    )
+    assert res["checkpoint_verification"]["strict_load_ok"] is True
+    assert torch.allclose(
+        target_model.classifier.bias.detach().cpu(),
+        torch.tensor([10.0, -5.0, -5.0]),
+    )
+    assert res["ablation_results"]["Ours (Full Morpho Cross-Encoder)"]["predicted_labels"] == [
+        "SUPPORTED"
+    ] * 6
+
+    # Empty pairs guard returns (0, hidden_dim) cleanly without torch.cat crash
+    empty_cls = _extract_cached_cls_embeddings(target_model, tokenizer, [])
+    assert tuple(empty_cls.shape) == (0, 16)
+
+    # Legacy torch.load without weights_only kwarg falls back cleanly on TypeError
+    real_torch_load = torch.load
+
+    def legacy_torch_load(path: Any, **kwargs: Any) -> Any:
+        if "weights_only" in kwargs:
+            raise TypeError("got an unexpected keyword argument 'weights_only'")
+        return real_torch_load(path, **{k: v for k, v in kwargs.items() if k != "weights_only"})
+
+    monkeypatch.setattr(torch, "load", legacy_torch_load)
+    fresh_model = _build_deterministic_dummy_model(hidden_dim=16, seed=9)
+    meta = load_morpho_verifier_checkpoint(fresh_model, str(ckpt_path))
+    assert meta["strict_load_ok"] is True
+    assert torch.allclose(
+        fresh_model.classifier.bias.detach().cpu(),
+        torch.tensor([10.0, -5.0, -5.0]),
+    )
 
