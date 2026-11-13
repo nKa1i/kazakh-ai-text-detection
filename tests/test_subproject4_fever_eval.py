@@ -345,6 +345,12 @@ def test_cached_h_cls_ablation_matches_full_forward_across_all_modes(tmp_path):
         "Text-Only (Zero Morpho Features)",
     ]
     assert list(result["ablation_results"].keys()) == expected_modes
+    canonical_map = dict(CANONICAL_ABLATION_MODES)
+    assert canonical_map["- Negation Alignment"] == [0, 1, 2]
+    assert canonical_map["- Temporal / Calendar Conflicts"] == [3]
+    assert canonical_map["- Evidentials & Epistemic Modals"] == [5, 6, 7, 8]
+    assert canonical_map["- FST Root Analysis"] == [9, 11, 12, 13]
+    assert canonical_map["Surface Token Overlap Only"] == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15]
 
     # Independently run full model.forward(input_ids, attention_mask, morpho_features)
     pairs = prepare_nli_pairs(test_rows, corpus_map)
@@ -648,6 +654,8 @@ def test_corrected_ablations_and_upstream_audit_parity_and_report(tmp_path):
     audit = result["upstream_ablation_index_audit"]
     assert audit["source_file"] == "models/morpho_nli_verifier.py"
     assert "140-149" in audit["source_lines"]
+    assert audit["remediated"] is True
+    assert audit["remediation_date"] == "2026-11-13"
     assert len(audit["feature_schema"]) == 16
     assert len(audit["discrepancies"]) >= 4
 
@@ -848,4 +856,310 @@ def test_explicit_checkpoint_with_model_override_empty_pairs_and_torch_load_fall
         fresh_model.classifier.bias.detach().cpu(),
         torch.tensor([10.0, -5.0, -5.0]),
     )
+
+
+def _build_deterministic_gated_mlp_model(
+    test_pairs: Optional[List[Dict[str, Any]]] = None,
+    tokenizer: Optional[_TinyDummyTokenizer] = None,
+    hidden_dim: int = 16,
+    text_proj_dim: int = 20,
+    morpho_proj_dim: int = 12,
+    seed: int = 42,
+) -> MorphoNLIVerifier:
+    torch.manual_seed(seed)
+    model = MorphoNLIVerifier(
+        hidden_dim=hidden_dim,
+        morpho_dim=16,
+        num_classes=3,
+        dropout_prob=0.0,
+        backbone_name_or_path=None,
+        fusion_mode="gated_mlp",
+        text_proj_dim=text_proj_dim,
+        morpho_proj_dim=morpho_proj_dim,
+    )
+    model.encoder = _TinyDummyEncoder(vocab_size=128, hidden_size=hidden_dim)
+    with torch.no_grad():
+        model.encoder.proj.weight.mul_(0.05)
+        model.encoder.proj.bias.zero_()
+        model.text_proj.weight.mul_(0.05)
+        model.text_proj.bias.zero_()
+        model.gate_proj.bias.fill_(1.5)
+
+    if test_pairs and tokenizer is not None:
+        extractor = MorphologicalAffixExtractor()
+        enc = tokenizer(
+            [p["claim"] for p in test_pairs],
+            [p["evidence"] for p in test_pairs],
+            max_length=128,
+            padding=True,
+            truncation=True,
+            return_tensors="pt",
+        )
+        morpho_tensor = torch.tensor(
+            [extractor.extract_features(p["claim"], p["evidence"]) for p in test_pairs],
+            dtype=torch.float32,
+        )
+        labels = torch.tensor(
+            [LABEL2ID[normalize_label(p["label"])] for p in test_pairs],
+            dtype=torch.long,
+        )
+        with torch.no_grad():
+            h_cls_fixed = model.encoder(
+                input_ids=enc["input_ids"],
+                attention_mask=enc["attention_mask"],
+            ).last_hidden_state[:, 0, :]
+
+        # Train morpho stream + gate + classifier head briefly so morphological ablations visibly change outputs.
+        head_params = [
+            p
+            for n, p in model.named_parameters()
+            if not n.startswith("encoder.") and not n.startswith("text_")
+        ]
+        optimizer = torch.optim.Adam(head_params, lr=0.08)
+        criterion = nn.CrossEntropyLoss()
+        model.train()
+        for _ in range(60):
+            optimizer.zero_grad()
+            logits = model.forward(h_cls=h_cls_fixed, morpho_features=morpho_tensor)
+            loss = criterion(logits, labels)
+            loss.backward()
+            optimizer.step()
+            with torch.no_grad():
+                model.classifier.weight[:, :text_proj_dim].zero_()
+
+    model.eval()
+    return model
+
+
+def test_evaluate_gated_mlp_checkpoint_with_meta_sidecar_and_cached_parity(tmp_path):
+    test_path, corpus_path, test_rows, corpus_map = _write_synthetic_fever_files(tmp_path)
+    pairs = prepare_nli_pairs(test_rows, corpus_map)
+    tokenizer = _TinyDummyTokenizer(vocab_size=128)
+
+    trained_model = _build_deterministic_gated_mlp_model(
+        test_pairs=pairs,
+        tokenizer=tokenizer,
+        hidden_dim=16,
+        text_proj_dim=20,
+        morpho_proj_dim=12,
+        seed=42,
+    )
+
+    ckpt_path = tmp_path / "gated_verifier.pt"
+    torch.save(trained_model.state_dict(), ckpt_path)
+    meta_sidecar = {
+        "model_class": "MorphoNLIVerifier",
+        "backbone_name": "dummy-gated-backbone",
+        "fusion_mode": "gated_mlp",
+        "hidden_dim": 16,
+        "morpho_dim": 16,
+        "num_classes": 3,
+        "text_proj_dim": 20,
+        "morpho_proj_dim": 12,
+        "seed": 42,
+    }
+    meta_path = tmp_path / "gated_verifier.meta.json"
+    meta_path.write_text(json.dumps(meta_sidecar, indent=2), encoding="utf-8")
+
+    target_model = MorphoNLIVerifier(
+        hidden_dim=16,
+        morpho_dim=16,
+        num_classes=3,
+        dropout_prob=0.0,
+        fusion_mode="gated_mlp",
+        text_proj_dim=20,
+        morpho_proj_dim=12,
+        encoder=_TinyDummyEncoder(vocab_size=128, hidden_size=16),
+    )
+    assert target_model._weights_loaded is False
+
+    out_json = tmp_path / "gated_eval.json"
+    out_md = tmp_path / "gated_eval.md"
+    result = evaluate_fever_checkpoint(
+        checkpoint_path=str(ckpt_path),
+        test_path=test_path,
+        corpus_path=corpus_path,
+        backbone_name="auto",
+        output_json_path=str(out_json),
+        output_report_path=str(out_md),
+        batch_size=2,
+        max_length=128,
+        model_override=target_model,
+        tokenizer_override=tokenizer,
+    )
+
+    assert target_model._weights_loaded is True
+    assert result["backbone_name"] == "dummy-gated-backbone"
+    assert result["checkpoint_verification"]["strict_load_ok"] is True
+    assert result["checkpoint_verification"]["fusion_mode"] == "gated_mlp"
+    assert result["checkpoint_verification"]["meta_sidecar"] == meta_sidecar
+    assert result["checkpoint_verification"]["classifier_in_features"] == 32
+
+    extractor = MorphologicalAffixExtractor()
+    enc = tokenizer(
+        [p["claim"] for p in pairs],
+        [p["evidence"] for p in pairs],
+        max_length=128,
+        padding=True,
+        truncation=True,
+        return_tensors="pt",
+    )
+    target_model.eval()
+
+    for bucket_key, modes in (
+        ("ablation_results", CANONICAL_ABLATION_MODES),
+        ("corrected_ablations", CORRECTED_ABLATION_MODES),
+    ):
+        for mode_name, mask_indices in modes:
+            morph_rows = [
+                extractor.extract_features(p["claim"], p["evidence"], mask_indices=mask_indices)
+                for p in pairs
+            ]
+            morph_tensor = torch.tensor(morph_rows, dtype=torch.float32)
+            with torch.no_grad():
+                ref_logits = target_model.forward(
+                    input_ids=enc["input_ids"],
+                    attention_mask=enc["attention_mask"],
+                    morpho_features=morph_tensor,
+                )
+                ref_probs = torch.softmax(ref_logits, dim=-1)
+                ref_preds = ref_logits.argmax(dim=-1).tolist()
+
+            mode_res = result[bucket_key][mode_name]
+            cached_logits = torch.tensor(mode_res["logits"], dtype=torch.float32)
+            cached_probs = torch.tensor(mode_res["probabilities"], dtype=torch.float32)
+            assert float((cached_logits - ref_logits).abs().max().item()) < 1e-6
+            assert float((cached_probs - ref_probs).abs().max().item()) < 1e-6
+            assert mode_res["predicted_ids"] == ref_preds
+
+    # Ablation sensitivity check: masking morphological cues shifts logits and degrades Text-Only accuracy
+    full_res = result["ablation_results"]["Ours (Full Morpho Cross-Encoder)"]
+    text_only_res = result["ablation_results"]["Text-Only (Zero Morpho Features)"]
+    fst_res = result["ablation_results"]["- FST Root Analysis"]
+    full_logits_t = torch.tensor(full_res["logits"], dtype=torch.float32)
+    text_only_logits_t = torch.tensor(text_only_res["logits"], dtype=torch.float32)
+    fst_logits_t = torch.tensor(fst_res["logits"], dtype=torch.float32)
+
+    assert float((full_logits_t - text_only_logits_t).abs().max().item()) > 1e-3
+    assert float((full_logits_t - fst_logits_t).abs().max().item()) > 1e-3
+    assert text_only_res["accuracy"] < full_res["accuracy"]
+
+    md_text = out_md.read_text(encoding="utf-8")
+    assert "gated_mlp" in md_text
+    assert "Fusion Mode" in md_text
+    assert EMOJI_RE.search(md_text) is None
+
+
+def test_offline_autoload_gated_mlp_without_model_override_and_sidecar_local_config(tmp_path, monkeypatch):
+    import transformers
+
+    test_path, corpus_path, test_rows, corpus_map = _write_synthetic_fever_files(tmp_path)
+    pairs = prepare_nli_pairs(test_rows, corpus_map)
+    tokenizer = _TinyDummyTokenizer(vocab_size=128)
+
+    src_model = _build_deterministic_gated_mlp_model(
+        test_pairs=pairs,
+        tokenizer=tokenizer,
+        hidden_dim=16,
+        text_proj_dim=20,
+        morpho_proj_dim=12,
+        seed=55,
+    )
+
+    local_cfg_dir = tmp_path / "ours_backbone_config"
+    local_cfg_dir.mkdir()
+    (local_cfg_dir / "config.json").write_text('{"hidden_size": 16}', encoding="utf-8")
+
+    ckpt_path = tmp_path / "autoload_gated.pt"
+    torch.save(src_model.state_dict(), ckpt_path)
+    sidecar = {
+        "backbone_name": "MoritzLaurer/fake-mdeberta-v3",
+        "local_config_dir": str(local_cfg_dir),
+        "fusion_mode": "gated_mlp",
+        "hidden_dim": 16,
+        "morpho_dim": 16,
+        "text_proj_dim": 20,
+        "morpho_proj_dim": 12,
+    }
+    (tmp_path / "autoload_gated.meta.json").write_text(json.dumps(sidecar), encoding="utf-8")
+
+    config_calls: List[Tuple[str, Dict[str, Any]]] = []
+    tokenizer_calls: List[Tuple[str, Dict[str, Any]]] = []
+
+    class FakeAutoConfig:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> SimpleNamespace:
+            config_calls.append((name, dict(kwargs)))
+            return SimpleNamespace(hidden_size=16)
+
+    class FakeAutoModel:
+        @staticmethod
+        def from_pretrained(*args: Any, **kwargs: Any) -> Any:
+            raise AssertionError("AutoModel.from_pretrained must NOT be called")
+
+        @staticmethod
+        def from_config(cfg: Any) -> nn.Module:
+            return _TinyDummyEncoder(vocab_size=128, hidden_size=int(cfg.hidden_size))
+
+    class FakeAutoTokenizer:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> _TinyDummyTokenizer:
+            tokenizer_calls.append((name, dict(kwargs)))
+            return _TinyDummyTokenizer(vocab_size=128)
+
+    monkeypatch.setattr(transformers, "AutoConfig", FakeAutoConfig)
+    monkeypatch.setattr(transformers, "AutoModel", FakeAutoModel)
+    monkeypatch.setattr(transformers, "AutoTokenizer", FakeAutoTokenizer)
+
+    res = evaluate_fever_checkpoint(
+        checkpoint_path=str(ckpt_path),
+        test_path=test_path,
+        corpus_path=corpus_path,
+        backbone_name="auto",
+        output_json_path="",
+        output_report_path="",
+        batch_size=2,
+        max_length=128,
+        model_override=None,
+        tokenizer_override=None,
+    )
+
+    assert config_calls == [(str(local_cfg_dir), {"local_files_only": True})]
+    assert tokenizer_calls == [(str(local_cfg_dir), {"local_files_only": True})]
+    assert res["backbone_name"] == "MoritzLaurer/fake-mdeberta-v3"
+    assert res["checkpoint_verification"]["strict_load_ok"] is True
+    assert res["checkpoint_verification"]["fusion_mode"] == "gated_mlp"
+    assert res["checkpoint_verification"]["classifier_in_features"] == 32
+    assert res["checkpoint_verification"]["text_proj_dim"] == 20
+    assert res["checkpoint_verification"]["morpho_proj_dim"] == 12
+
+    # Also verify pure-.pt auto-detection WITHOUT a .meta.json sidecar
+    ckpt_no_sidecar = tmp_path / "no_sidecar_gated.pt"
+    torch.save(src_model.state_dict(), ckpt_no_sidecar)
+    config_calls.clear()
+    tokenizer_calls.clear()
+
+    res_no_sidecar = evaluate_fever_checkpoint(
+        checkpoint_path=str(ckpt_no_sidecar),
+        test_path=test_path,
+        corpus_path=corpus_path,
+        backbone_name="fake/no-sidecar-gated",
+        output_json_path="",
+        output_report_path="",
+        batch_size=2,
+        max_length=128,
+        model_override=None,
+        tokenizer_override=None,
+    )
+    assert config_calls == [("fake/no-sidecar-gated", {"local_files_only": True})]
+    assert tokenizer_calls == [("fake/no-sidecar-gated", {"local_files_only": True})]
+    assert res_no_sidecar["checkpoint_verification"]["strict_load_ok"] is True
+    assert res_no_sidecar["checkpoint_verification"]["fusion_mode"] == "gated_mlp"
+    assert res_no_sidecar["checkpoint_verification"]["meta_sidecar"] == {}
+
+    # Loading a gated_mlp checkpoint into a linear model must fail with RuntimeError
+    linear_model = _build_deterministic_dummy_model(hidden_dim=16, seed=11)
+    with pytest.raises(RuntimeError):
+        load_morpho_verifier_checkpoint(linear_model, str(ckpt_no_sidecar))
+
 

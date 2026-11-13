@@ -100,11 +100,15 @@ FEATURE_INDEX_SCHEMA: List[Dict[str, Any]] = [
 UPSTREAM_ABLATION_INDEX_AUDIT: Dict[str, Any] = {
     "source_file": "models/morpho_nli_verifier.py",
     "source_lines": "140-149 (ABLATION_MODES) vs 279-370 (extract_features)",
+    "remediated": True,
+    "remediation_date": "2026-11-13",
     "summary": (
-        "Upstream MorphologicalAffixExtractor.ABLATION_MODES exhibits an off-by-one and incomplete "
-        "feature-index mapping relative to the 16-D vector built in extract_features(). "
-        "Both legacy-parity results (ablations / ablation_results) and true semantic feature "
-        "groups (corrected_ablations) are reported without altering upstream ABLATION_MODES."
+        "Historical audit (remediated on 2026-11-13): prior versions of "
+        "MorphologicalAffixExtractor.ABLATION_MODES exhibited off-by-one and incomplete "
+        "feature-index mappings relative to the 16-D vector built in extract_features(). "
+        "Upstream ABLATION_MODES now matches the corrected semantic groups, while both "
+        "canonical modes (ablation_results / ablations) and explicit semantic groups "
+        "including Numeric Mismatch (corrected_ablations) are reported for traceability."
     ),
     "feature_schema": FEATURE_INDEX_SCHEMA,
     "discrepancies": [
@@ -198,23 +202,27 @@ def _load_from_pretrained_cache_first(
             raise hub_exc
 
 
-def load_morpho_verifier_checkpoint(model: Any, checkpoint_path: str) -> Dict[str, Any]:
-    """
-    Loads a PyTorch state_dict into MorphoNLIVerifier with strict key & shape verification.
+def _load_checkpoint_sidecar_meta(checkpoint_path: Optional[str]) -> Dict[str, Any]:
+    """Loads sibling `<checkpoint>.meta.json` or `<stem>.meta.json` sidecar metadata if present."""
+    if not checkpoint_path:
+        return {}
+    resolved_ckpt = _resolve_input_path(checkpoint_path)
+    stem, _ = os.path.splitext(resolved_ckpt)
+    candidates = list(dict.fromkeys([f"{resolved_ckpt}.meta.json", f"{stem}.meta.json"]))
+    for meta_path in candidates:
+        if os.path.isfile(meta_path):
+            try:
+                with open(meta_path, "r", encoding="utf-8") as f:
+                    parsed = json.load(f)
+                if isinstance(parsed, dict):
+                    return dict(parsed)
+            except Exception:
+                return {}
+    return {}
 
-    Allows only non-parameter `encoder.embeddings.position_ids` buffer differences
-    across transformers versions; fails loudly on any missing or unexpected learned weight
-    or shape mismatch.
-    """
-    if model is None:
-        raise ValueError("Target model instance must not be None.")
-    if getattr(model, "encoder", None) is None:
-        raise RuntimeError(
-            "MorphoNLIVerifier.encoder is None; transformer backbone failed to initialize."
-        )
-    if getattr(model, "classifier", None) is None:
-        raise RuntimeError("MorphoNLIVerifier.classifier is None.")
 
+def _load_raw_checkpoint_state_dict(checkpoint_path: str) -> Tuple[Mapping[str, Any], str]:
+    """Loads and validates a raw PyTorch state_dict mapping from disk on CPU."""
     resolved_ckpt = _resolve_input_path(checkpoint_path)
     if not os.path.isfile(resolved_ckpt):
         raise FileNotFoundError(f"Checkpoint file not found: {checkpoint_path} ({resolved_ckpt})")
@@ -226,6 +234,108 @@ def load_morpho_verifier_checkpoint(model: Any, checkpoint_path: str) -> Dict[st
     if not isinstance(raw_obj, Mapping) or len(raw_obj) == 0:
         raise ValueError(
             f"Checkpoint '{resolved_ckpt}' must contain a non-empty state_dict mapping."
+        )
+    return raw_obj, resolved_ckpt
+
+
+def _inspect_checkpoint_architecture(
+    raw_sd: Mapping[str, Any],
+    sidecar: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Infers fusion_mode, projection dims, and backbone metadata from checkpoint weights and sidecar."""
+    sc = dict(sidecar) if isinstance(sidecar, Mapping) else {}
+    fusion_mode = "gated_mlp" if "gate_proj.weight" in raw_sd else "linear"
+
+    if fusion_mode == "gated_mlp" and "morpho_fc1.weight" in raw_sd:
+        morpho_dim = int(raw_sd["morpho_fc1.weight"].shape[1])
+    elif sc.get("morpho_dim") is not None:
+        morpho_dim = int(sc["morpho_dim"])
+    else:
+        morpho_dim = 16
+
+    if "classifier.weight" in raw_sd:
+        num_classes = int(raw_sd["classifier.weight"].shape[0])
+    elif sc.get("num_classes") is not None:
+        num_classes = int(sc["num_classes"])
+    else:
+        num_classes = 3
+
+    if fusion_mode == "gated_mlp" and "text_proj.weight" in raw_sd:
+        hidden_dim = int(raw_sd["text_proj.weight"].shape[1])
+    elif fusion_mode == "gated_mlp" and "text_norm.weight" in raw_sd:
+        hidden_dim = int(raw_sd["text_norm.weight"].shape[0])
+    elif fusion_mode == "linear" and "classifier.weight" in raw_sd:
+        hidden_dim = int(raw_sd["classifier.weight"].shape[1]) - morpho_dim
+    elif sc.get("hidden_dim") is not None:
+        hidden_dim = int(sc["hidden_dim"])
+    else:
+        hidden_dim = 768
+
+    if "text_proj.weight" in raw_sd:
+        text_proj_dim = int(raw_sd["text_proj.weight"].shape[0])
+    elif sc.get("text_proj_dim") is not None:
+        text_proj_dim = int(sc["text_proj_dim"])
+    else:
+        text_proj_dim = 128
+
+    if "morpho_fc1.weight" in raw_sd:
+        morpho_proj_dim = int(raw_sd["morpho_fc1.weight"].shape[0])
+    elif "gate_proj.weight" in raw_sd:
+        morpho_proj_dim = int(raw_sd["gate_proj.weight"].shape[0])
+    elif sc.get("morpho_proj_dim") is not None:
+        morpho_proj_dim = int(sc["morpho_proj_dim"])
+    else:
+        morpho_proj_dim = 64
+
+    backbone_name = sc.get("backbone_name") or sc.get("backbone_name_or_path") or None
+    local_config_dir = sc.get("local_config_dir") or None
+
+    return {
+        "fusion_mode": fusion_mode,
+        "hidden_dim": hidden_dim,
+        "morpho_dim": morpho_dim,
+        "num_classes": num_classes,
+        "text_proj_dim": text_proj_dim,
+        "morpho_proj_dim": morpho_proj_dim,
+        "backbone_name": str(backbone_name) if backbone_name else None,
+        "local_config_dir": str(local_config_dir) if local_config_dir else None,
+    }
+
+
+def load_morpho_verifier_checkpoint(model: Any, checkpoint_path: str) -> Dict[str, Any]:
+    """
+    Loads a PyTorch state_dict into MorphoNLIVerifier with strict key & shape verification.
+
+    Validates fusion_mode consistency, allows only non-parameter
+    `encoder.embeddings.position_ids` buffer differences across transformers versions,
+    and fails loudly on any missing/unexpected learned weight or shape mismatch.
+    """
+    if model is None:
+        raise ValueError("Target model instance must not be None.")
+    if getattr(model, "encoder", None) is None:
+        raise RuntimeError(
+            "MorphoNLIVerifier.encoder is None; transformer backbone failed to initialize."
+        )
+    if getattr(model, "classifier", None) is None:
+        raise RuntimeError("MorphoNLIVerifier.classifier is None.")
+
+    raw_obj, resolved_ckpt = _load_raw_checkpoint_state_dict(checkpoint_path)
+    sidecar = _load_checkpoint_sidecar_meta(resolved_ckpt)
+    arch_info = _inspect_checkpoint_architecture(raw_obj, sidecar)
+
+    ckpt_fusion_mode = arch_info["fusion_mode"]
+    sidecar_fusion = sidecar.get("fusion_mode")
+    if sidecar_fusion and str(sidecar_fusion) != ckpt_fusion_mode:
+        raise RuntimeError(
+            f"Checkpoint sidecar fusion_mode '{sidecar_fusion}' disagrees with "
+            f"checkpoint weights fusion_mode '{ckpt_fusion_mode}' for '{resolved_ckpt}'."
+        )
+
+    model_fusion_mode = getattr(model, "fusion_mode", "linear")
+    if model_fusion_mode != ckpt_fusion_mode:
+        raise RuntimeError(
+            f"Checkpoint fusion_mode '{ckpt_fusion_mode}' does not match "
+            f"model fusion_mode '{model_fusion_mode}' for '{resolved_ckpt}'."
         )
 
     model_sd = model.state_dict()
@@ -262,6 +372,7 @@ def load_morpho_verifier_checkpoint(model: Any, checkpoint_path: str) -> Dict[st
         )
 
     model.load_state_dict(filtered_sd, strict=True)
+    model._weights_loaded = True
 
     return {
         "strict_load_ok": True,
@@ -270,8 +381,12 @@ def load_morpho_verifier_checkpoint(model: Any, checkpoint_path: str) -> Dict[st
         "num_loaded_keys": len(filtered_sd),
         "stripped_buffers": stripped_buffers,
         "model_class": type(model).__name__,
+        "fusion_mode": ckpt_fusion_mode,
+        "text_proj_dim": arch_info["text_proj_dim"] if ckpt_fusion_mode == "gated_mlp" else None,
+        "morpho_proj_dim": arch_info["morpho_proj_dim"] if ckpt_fusion_mode == "gated_mlp" else None,
         "classifier_in_features": int(model.classifier.in_features),
         "classifier_out_features": int(model.classifier.out_features),
+        "meta_sidecar": sidecar,
     }
 
 
@@ -487,13 +602,14 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
         "## 1. Checkpoint Verification",
         "",
         f"- **Model Class:** `{ckpt_ver.get('model_class', 'MorphoNLIVerifier')}`",
+        f"- **Fusion Mode:** `{ckpt_ver.get('fusion_mode', 'linear')}`",
         f"- **Strict State-Dict Load:** `{ckpt_ver.get('strict_load_ok', False)}`",
         f"- **Checkpoint Keys Loaded:** {ckpt_ver.get('num_loaded_keys', 'N/A')} (source keys: {ckpt_ver.get('num_checkpoint_keys', 'N/A')})",
         f"- **Stripped Non-Parameter Buffers:** `{ckpt_ver.get('stripped_buffers', [])}`",
         f"- **Classifier Head Shape:** `({ckpt_ver.get('classifier_out_features', 3)}, {ckpt_ver.get('classifier_in_features', 784)})`",
         f"- **Gold Label Distribution:** `SUPPORTED={payload['gold_label_counts']['SUPPORTED']}`, `REFUTES={payload['gold_label_counts']['REFUTES']}`, `NOT_ENOUGH_INFO={payload['gold_label_counts']['NOT_ENOUGH_INFO']}`",
         "",
-        "## 2. 16-D Morphological Feature Ablation Study (Legacy Parity)",
+        "## 2. 16-D Morphological Feature Ablation Study",
         "",
     ]
     lines.extend(_format_ablation_table_lines(payload["ablation_order"], payload["ablation_results"]))
@@ -515,9 +631,10 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
         "## 4. Upstream Ablation Index Audit",
         "",
         f"- **Source:** `{audit.get('source_file', '')}` lines `{audit.get('source_lines', '')}`",
+        f"- **Remediation Status:** `remediated={bool(audit.get('remediated', False))}` ({audit.get('remediation_date', 'N/A')})",
         f"- **Finding:** {audit.get('summary', '')}",
         "",
-        "| Upstream Mode | Upstream Mask | Corrected Mode | True Semantic Mask | Discrepancy |",
+        "| Upstream Mode | Historical Upstream Mask | Corrected Mode | True Semantic Mask | Historical Discrepancy |",
         "|---|---|---|---|---|",
     ])
     for item in audit.get("discrepancies", []):
@@ -562,7 +679,7 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
         "## 7. Methodology Notes",
         "",
         "- Evidence pairing reuses `scripts.train_nli_verifier.prepare_nli_pairs`: gold `evidence_sentences` are supplied for `SUPPORTED`/`REFUTES` claims and the most lexically overlapping corpus sentence serves as hard distractor evidence for `NOT_ENOUGH_INFO` claims.",
-        "- Transformer `[CLS]` embeddings (`h_cls`) are computed once per test claim-evidence pair under `model.eval()` and `torch.no_grad()`, then concatenated with each cloned/masked 16-D morphological vector before passing through `model.classifier`.",
+        "- Transformer `[CLS]` embeddings (`h_cls`) are computed once per test claim-evidence pair under `model.eval()` and `torch.no_grad()`, then passed with each cloned/masked 16-D morphological vector into `model.forward(h_cls=..., morpho_features=...)` (supporting both `linear` and `gated_mlp` fusion heads).",
         "- Strict FEVER scoring reuses `scripts.run_verification_benchmark.compute_fever_score`.",
         "",
     ])
@@ -577,6 +694,7 @@ def _run_ablation_suite(
     retrieved_evidence: List[List[str]],
     mode_specs: List[Tuple[str, List[int]]],
     full_metrics: Optional[Dict[str, Any]] = None,
+    model: Optional[Any] = None,
 ) -> Tuple[List[str], Dict[str, Dict[str, Any]]]:
     suite_results: Dict[str, Dict[str, Any]] = {}
     suite_order: List[str] = []
@@ -588,8 +706,14 @@ def _run_ablation_suite(
             masked_morpho = base_morpho.clone()
             if mask_indices:
                 masked_morpho[:, mask_indices] = 0.0
-            fused = torch.cat([h_cls_dev, masked_morpho.to(clf_device)], dim=-1)
-            logits = classifier(fused).detach().cpu()
+            if model is not None:
+                logits = model.forward(
+                    h_cls=h_cls_dev,
+                    morpho_features=masked_morpho.to(clf_device),
+                ).detach().cpu()
+            else:
+                fused = torch.cat([h_cls_dev, masked_morpho.to(clf_device)], dim=-1)
+                logits = classifier(fused).detach().cpu()
             suite_results[mode_name] = _compute_ablation_mode_metrics(
                 logits=logits,
                 test_pairs=test_pairs,
@@ -614,11 +738,36 @@ def _run_ablation_suite(
     return suite_order, suite_results
 
 
+def _resolve_backbone_config_source(
+    backbone_name: Optional[str],
+    sidecar: Mapping[str, Any],
+) -> Tuple[str, str]:
+    """Resolves (config_source_for_hf, reported_backbone_name) honoring 'auto' and sidecar local_config_dir."""
+    if not backbone_name or str(backbone_name).strip().lower() == "auto":
+        sidecar_backbone = sidecar.get("backbone_name") or sidecar.get("backbone_name_or_path")
+        sidecar_local_dir = sidecar.get("local_config_dir")
+        if sidecar_local_dir:
+            resolved_local_dir = _resolve_input_path(str(sidecar_local_dir))
+            if os.path.isdir(resolved_local_dir):
+                reported = str(sidecar_backbone) if sidecar_backbone else resolved_local_dir
+                return resolved_local_dir, reported
+        if sidecar_backbone:
+            return str(sidecar_backbone), str(sidecar_backbone)
+        return DEFAULT_BACKBONE_NAME, DEFAULT_BACKBONE_NAME
+
+    explicit = str(backbone_name)
+    if not os.path.exists(explicit):
+        alt_dir = _resolve_input_path(explicit)
+        if os.path.isdir(alt_dir):
+            return alt_dir, explicit
+    return explicit, explicit
+
+
 def evaluate_fever_checkpoint(
     checkpoint_path: Optional[str] = None,
     test_path: str = DEFAULT_TEST_PATH,
     corpus_path: str = DEFAULT_CORPUS_PATH,
-    backbone_name: str = DEFAULT_BACKBONE_NAME,
+    backbone_name: str = "auto",
     output_json_path: str = DEFAULT_OUTPUT_JSON_PATH,
     output_report_path: str = DEFAULT_OUTPUT_REPORT_PATH,
     batch_size: int = 16,
@@ -654,29 +803,33 @@ def evaluate_fever_checkpoint(
     if not test_pairs:
         raise ValueError(f"No valid evaluation pairs prepared from '{resolved_test}'.")
 
+    sidecar = _load_checkpoint_sidecar_meta(checkpoint_path) if checkpoint_path is not None else {}
+    config_source, effective_backbone_name = _resolve_backbone_config_source(backbone_name, sidecar)
+
     if model_override is None:
         from transformers import AutoConfig, AutoModel
 
+        raw_sd, _ = _load_raw_checkpoint_state_dict(str(checkpoint_path))
+        arch_info = _inspect_checkpoint_architecture(raw_sd, sidecar)
+
         cfg = _load_from_pretrained_cache_first(
-            AutoConfig, backbone_name, prefer_local=bool(checkpoint_path)
+            AutoConfig, config_source, prefer_local=bool(checkpoint_path)
         )
-        cfg_hidden_dim = int(getattr(cfg, "hidden_size", 768))
+        encoder = AutoModel.from_config(cfg)
+        enc_hidden_dim = int(
+            getattr(getattr(encoder, "config", None), "hidden_size", arch_info["hidden_dim"])
+        )
         model = MorphoNLIVerifier(
-            hidden_dim=cfg_hidden_dim,
-            morpho_dim=16,
-            num_classes=3,
+            hidden_dim=enc_hidden_dim,
+            morpho_dim=arch_info["morpho_dim"],
+            num_classes=arch_info["num_classes"],
             dropout_prob=0.0,
             backbone_name_or_path=None,
+            fusion_mode=arch_info["fusion_mode"],
+            text_proj_dim=arch_info["text_proj_dim"],
+            morpho_proj_dim=arch_info["morpho_proj_dim"],
+            encoder=encoder,
         )
-        model.encoder = AutoModel.from_config(cfg)
-        enc_hidden_dim = int(
-            getattr(getattr(model.encoder, "config", None), "hidden_size", cfg_hidden_dim)
-        )
-        if enc_hidden_dim != int(model.hidden_dim):
-            model.hidden_dim = enc_hidden_dim
-            model.classifier = torch.nn.Linear(
-                model.hidden_dim + model.morpho_dim, model.num_classes
-            )
         ckpt_meta = load_morpho_verifier_checkpoint(model, str(checkpoint_path))
     else:
         model = model_override
@@ -690,8 +843,10 @@ def evaluate_fever_checkpoint(
                 "num_loaded_keys": len(model.state_dict()) if hasattr(model, "state_dict") else 0,
                 "stripped_buffers": [],
                 "model_class": type(model).__name__,
+                "fusion_mode": getattr(model, "fusion_mode", "linear"),
                 "classifier_in_features": int(model.classifier.in_features),
                 "classifier_out_features": int(model.classifier.out_features),
+                "meta_sidecar": {},
             }
 
     if tokenizer_override is not None:
@@ -700,7 +855,7 @@ def evaluate_fever_checkpoint(
         from transformers import AutoTokenizer
 
         tokenizer = _load_from_pretrained_cache_first(
-            AutoTokenizer, backbone_name, prefer_local=bool(checkpoint_path)
+            AutoTokenizer, config_source, prefer_local=bool(checkpoint_path)
         )
 
     model.eval()
@@ -723,7 +878,13 @@ def evaluate_fever_checkpoint(
     )
 
     retrieved_evidence = _build_retrieved_evidence_lists(test_pairs)
-    clf_device = model.classifier.weight.device
+    if hasattr(model, "classifier") and hasattr(model.classifier, "weight"):
+        clf_device = model.classifier.weight.device
+    else:
+        try:
+            clf_device = next(model.parameters()).device
+        except StopIteration:
+            clf_device = torch.device("cpu")
     h_cls_dev = h_cls.to(clf_device)
 
     ablation_order, ablation_results = _run_ablation_suite(
@@ -733,6 +894,7 @@ def evaluate_fever_checkpoint(
         test_pairs=test_pairs,
         retrieved_evidence=retrieved_evidence,
         mode_specs=CANONICAL_ABLATION_MODES,
+        model=model,
     )
     full_metrics = ablation_results["Ours (Full Morpho Cross-Encoder)"]
     corrected_ablation_order, corrected_ablations = _run_ablation_suite(
@@ -743,6 +905,7 @@ def evaluate_fever_checkpoint(
         retrieved_evidence=retrieved_evidence,
         mode_specs=CORRECTED_ABLATION_MODES,
         full_metrics=full_metrics,
+        model=model,
     )
 
     gold_labels = [normalize_label(p.get("label", "NOT_ENOUGH_INFO")) for p in test_pairs]
@@ -755,7 +918,7 @@ def evaluate_fever_checkpoint(
         "checkpoint_path": ckpt_meta.get("checkpoint_path") or (checkpoint_path or ""),
         "test_path": resolved_test,
         "corpus_path": resolved_corpus,
-        "backbone_name": backbone_name,
+        "backbone_name": effective_backbone_name,
         "n_test": len(test_pairs),
         "corpus_size": len(corpus_map),
         "batch_size": int(batch_size),
@@ -802,7 +965,7 @@ def main() -> None:
     parser.add_argument("--checkpoint", type=str, default=DEFAULT_CHECKPOINT_PATH)
     parser.add_argument("--test-path", type=str, default=DEFAULT_TEST_PATH)
     parser.add_argument("--corpus-path", type=str, default=DEFAULT_CORPUS_PATH)
-    parser.add_argument("--backbone", type=str, default=DEFAULT_BACKBONE_NAME)
+    parser.add_argument("--backbone", type=str, default="auto")
     parser.add_argument("--output-json", type=str, default=DEFAULT_OUTPUT_JSON_PATH)
     parser.add_argument("--output-report", type=str, default=DEFAULT_OUTPUT_REPORT_PATH)
     parser.add_argument("--batch-size", type=int, default=16)
