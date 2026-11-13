@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "batch_006",
+  "source_query": "disjoint_social_v2",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "verified": true,
+  "items": [
+    {
+      "comment_id": "mangi_c_59_0",
+      "post_id": "mangi_gram_00060",
+      "text_anonymized": "Сөйлемнің бастауышын табыңыз: «Биыл жаз ерте келді.»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "24fc0bf2ea46a2e33357601ed05b7d03a1414a817e24fbef7e653997539ebb60"
+    },
+    {
+      "comment_id": "mangi_c_61_0",
+      "post_id": "mangi_trans_en_kz_00158",
+      "text_anonymized": "Мен жаңа тілдерді үйренуді жақсы көремін.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "4e875243325701933ca4dd86ea7d9c6a851d2575dae15023320d7c717d922f48"
+    },
+    {
+      "comment_id": "mangi_c_62_0",
+      "post_id": "mangi_inst_00070",
+      "text_anonymized": "Жанры: халық ертегісі (фольклор).",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "9f4b68912730a251c8c91213bcad198023597ab9788031e4f59569b85d321248"
+    },
+    {
+      "comment_id": "mangi_c_63_0",
+      "post_id": "mangi_qa_00145",
+      "text_anonymized": "Қазақстанның туы — ашық көк фонда алтын күн мен ұшып бара жатқан бүркіт бейнеленген.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d66cbea50dfbf7c61a500b708f36fd37c426cebb3e94a2cab4f57be7388140d2"
+    },
+    {
+      "comment_id": "mangi_c_65_0",
+      "post_id": "mangi_trans_ru_kz_00123",
+      "text_anonymized": "Бүгін ауа-райы жақсы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "73d080f3ff39eb2f7db38b985d3b8dca2acb56cd940989e544ded464dff860eb"
+    },
+    {
+      "comment_id": "mangi_c_67_0",
+      "post_id": "mangi_trans_en_kz_00121",
+      "text_anonymized": "Сәлем! Қалайсыз?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "2d58f8f0d9ef96efaf5f96a3b5a3c51b41f928f5b1ac84148a7d47bce4132a0f"
+    },
+    {
+      "comment_id": "mangi_c_74_0",
+      "post_id": "mangi_trans_en_kz_00145",
+      "text_anonymized": "Білім барлық есікті ашады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "e086c8e257b5eb646f7f5fc2f2b9080136d7c3429791764c20060f78cc71b602"
+    },
+    {
+      "comment_id": "mangi_c_76_0",
+      "post_id": "mangi_trans_en_kz_00171",
+      "text_anonymized": "Музыка жүрекке қуаныш береді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "41b7f65627866e70f1654845c35b7ac3a590c9d2d5472cfcac868ef34a679dbc"
+    },
+    {
+      "comment_id": "mangi_c_77_0",
+      "post_id": "mangi_trans_en_kz_00178",
+      "text_anonymized": "Интернет әлемді өзгертті.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "1a1aa734a2cde479e344831dbb544f12134dc6efcba3d8ced33d822412184a53"
+    },
+    {
+      "comment_id": "mangi_c_81_0",
+      "post_id": "mangi_trans_ru_kz_00089",
+      "text_anonymized": "Өтінемін, жолды айтып беріңіз.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "16decffff40e2b54fcc017af91a4953b014b79a92d0d6675fbca36025622477f"
+    },
+    {
+      "comment_id": "mangi_c_89_0",
+      "post_id": "mangi_inst_00079",
+      "text_anonymized": "Табиғатты қорғау — бүгінгі таңның өзекті мәселесі. Адамзат өнеркәсіптің дамуымен бірге табиғатқа орасан зор зиян келтіруде. Орманды кесу, суды ластау, ауаны улау — осының бәрі экологиялық апатқа жетелейді. Сондықтан табиғатты қорғау, қоршаған ортаны тазалық сақтау — біздің борышымыз. Жасыл желек екіп, қалдықтарды дұрыс жою арқылы болашақ ұрпаққа таза планета қалдыруға болады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "f47b6716aa194946478eeb1d58b3c2735581565611921d2125c6c1c2512f725a"
+    },
+    {
+      "comment_id": "mangi_c_93_0",
+      "post_id": "mangi_trans_ru_kz_00092",
+      "text_anonymized": "Мен қазақ тілін үйренгім келеді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "04be31e8677e77718191a1ce8238cd148f368dd76f46be18bd56784120fab90b"
+    },
+    {
+      "comment_id": "mangi_c_95_0",
+      "post_id": "mangi_inst_00003",
+      "text_anonymized": "Негізгі идея: білім — адамның ең маңызды және құнды байлығы, ол жеке тұлға мен қоғам үшін пайдалы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "6a8af180e9fa177e178a616aef1bcc1b6404722edd7744a01ba97c905c028069"
+    },
+    {
+      "comment_id": "mangi_c_97_0",
+      "post_id": "mangi_trans_en_kz_00003",
+      "text_anonymized": "Қазақстан — сұлу ел.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "762d3104f54a5df424273a8163661b535f5d5c9bb7ce99e4deefcd5561e66d10"
+    },
+    {
+      "comment_id": "mangi_c_100_0",
+      "post_id": "mangi_qa_00067",
+      "text_anonymized": "Балқаш көлінің батыс бөлігі тұщы су, ал шығыс бөлігі тұзды — бұл бірегей географиялық ерекшелік.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "ebb41874fa0226bd0ecc2b67a38653ade7102e679950f18ce318dab8590c4121"
+    },
+    {
+      "comment_id": "mangi_c_101_0",
+      "post_id": "mangi_qa_00124",
+      "text_anonymized": "Каспий теңізі Еуразияның орталығында орналасқан, Қазақстан, Ресей, Әзербайжан, Түрікменстан және Иранмен шектеседі.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "f3d0076e83fab64b8d714e6aad6389660fd2a41dbcf84e79af92649956d7acdf"
+    },
+    {
+      "comment_id": "mangi_c_102_0",
+      "post_id": "mangi_trans_en_kz_00053",
+      "text_anonymized": "Бұл тау өте биік.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "5fa8212580ff234ce27408dac0cc1a47370f3a6181ba98b1a7d0d77fd4c31083"
+    },
+    {
+      "comment_id": "mangi_c_105_0",
+      "post_id": "mangi_trans_en_kz_00167",
+      "text_anonymized": "Базар күн сайын ашық.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "90a58cb6b916b5d6162df09ae968f49cb148a324be89559dbb7071459054b68f"
+    },
+    {
+      "comment_id": "mangi_c_106_0",
+      "post_id": "mangi_trans_ru_kz_00115",
+      "text_anonymized": "Мен күн сайын кітап оқимын.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "a6635d72b4da8c791e5a1b0856236088b2b65826a2fa2d0994a825d05be9e16b"
+    },
+    {
+      "comment_id": "mangi_c_108_0",
+      "post_id": "mangi_qa_00010",
+      "text_anonymized": "Дәстүрлі ұлттық спорт түрлері: күрес, бәйге (ат жарысы), қыз қуу, аударыспақ, сайыс.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "7210777611abf9500ca837242b99297a13f5ab97879e8e8756153988827e1155"
+    },
+    {
+      "comment_id": "mangi_c_110_0",
+      "post_id": "mangi_gram_00062",
+      "text_anonymized": "Сұраулы сөйлем жасаңыз: «Сен кітап оқидың.»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b1fab4a0239ae8fbbb494af8cbb19d44c3f2827edae43ab2dae8078444c0d192"
+    },
+    {
+      "comment_id": "mangi_c_112_0",
+      "post_id": "mangi_trans_en_kz_00146",
+      "text_anonymized": "Жаз — менің сүйікті маусымым.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "1bd04f05a954ed3da7731701aa249a9c34cb9ed353f663e65136be49653cb22a"
+    },
+    {
+      "comment_id": "mangi_c_113_0",
+      "post_id": "mangi_trans_ru_kz_00143",
+      "text_anonymized": "Балалар аулада ойнайды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "3447e4d929e552ec7d107527dbcbee6f61d5f1649f9e8580e811ff31581880aa"
+    },
+    {
+      "comment_id": "mangi_c_114_0",
+      "post_id": "mangi_trans_en_kz_00177",
+      "text_anonymized": "Менің екі ағам және бір апам бар.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d69b7f74fabf83bc2f05b21f83df34fc9e9adc2e2166a56da12b0bc15923f80e"
+    },
+    {
+      "comment_id": "mangi_c_115_0",
+      "post_id": "mangi_inst_00050",
+      "text_anonymized": "Тәжірибе — даналыққа, жаттығу — шеберлікке. Кітап оқу білімді арттырса, тәжірибе жинақтау даналыққа жетелейді. Дененің күші бұлшықет жаттығуынан келсе, кәсіби шеберлік іс жүзінде үйренуден келеді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "9b80d8d4be0af0b8ec5897ff9fdad5e28456b6e00d3caa166b15e77036b80eb4"
+    },
+    {
+      "comment_id": "mangi_c_116_0",
+      "post_id": "mangi_trans_ru_kz_00124",
+      "text_anonymized": "Қазақстанға қош келдіңіз!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "5110b182e2cd1c125589f0e015bc68cbb96d70ea5d7001016b970bb7d786adb1"
+    },
+    {
+      "comment_id": "mangi_c_118_0",
+      "post_id": "mangi_trans_ru_kz_00073",
+      "text_anonymized": "Мен түсінбедім.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b0cae67cbfef77ccd3e0ccd00fdcf34b649051bd45f2d111cb16f7be0c7fcff2"
+    },
+    {
+      "comment_id": "mangi_c_124_0",
+      "post_id": "mangi_trans_ru_kz_00135",
+      "text_anonymized": "Сізге сәттілік тілеймін!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "29ac9f511c17ff68c10e728d6cc380d5408ca8969e32be8053005d0235f4c2ae"
+    },
+    {
+      "comment_id": "mangi_c_126_0",
+      "post_id": "mangi_inst_00012",
+      "text_anonymized": "250 × 6 = 1500 теңге. Жауабы: 1500 теңге.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "1e02ab17dfb8672ea06740399dfaa9f8e729a558352cc9be8d077762b6f97d22"
+    },
+    {
+      "comment_id": "mangi_c_130_0",
+      "post_id": "mangi_trans_ru_kz_00057",
+      "text_anonymized": "Менің досым Астанада тұрады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b9842df3335a998f5a119381bd39f3a5bb7c8828f76c7faa1e0e1a2b6315dc2d"
+    },
+    {
+      "comment_id": "mangi_c_131_0",
+      "post_id": "mangi_gram_00050",
+      "text_anonymized": "Жіктік жалғауын қосыңыз (ол): «келу»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d6baf97cb086485fd2c1d150967d2b9ec26d2f4e1b89607433a0600ea73d86d9"
+    },
+    {
+      "comment_id": "mangi_c_132_0",
+      "post_id": "mangi_qa_00108",
+      "text_anonymized": "Байқоңыр — Қазақстандағы ғарыш айлағы, 1957 жылы Спутник-1 осы жерден ұшырылды. Ресей жалға алады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d0a887336fcacee391f6155efd766d84bdfaddbbca2008dd89e038344315d91d"
+    },
+    {
+      "comment_id": "mangi_c_133_0",
+      "post_id": "mangi_trans_en_kz_00052",
+      "text_anonymized": "Мен пісіруді үйреніп жатырмын.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "9a9baaab37817d30264cb8f6d848bf062075898c6b87e6bef2e227471acdbdb0"
+    },
+    {
+      "comment_id": "mangi_c_135_0",
+      "post_id": "mangi_qa_00073",
+      "text_anonymized": "Жамбыл Жабаев (1846–1945) — аты шыққан қазақ ақыны-жыршы, ауызша поэзия шебері.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "5a0dc6d68db0251b7f8f7d045efa7bdac46833e31317c6ff51489890ce84bafa"
+    },
+    {
+      "comment_id": "mangi_c_140_0",
+      "post_id": "mangi_gram_00057",
+      "text_anonymized": "Зат есімнің барыс септігін жасаңыз: «үй»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "80c87e72e22fca3ebe60434ca0e90e90a2c6adc30b18f68c5f7f162314932a5e"
+    },
+    {
+      "comment_id": "mangi_c_141_0",
+      "post_id": "mangi_trans_ru_kz_00106",
+      "text_anonymized": "Бұл менің отбасым.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "636f1dfbdf1b73b57ccaefbeb55f7a40736b4ede2e281a52a83ae491e1bccb1a"
+    },
+    {
+      "comment_id": "mangi_c_147_0",
+      "post_id": "mangi_trans_ru_kz_00096",
+      "text_anonymized": "Жақын маңдағы аурухана қайда?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "9f4d861a038f02137e83caeb940ef9d29286543fb55e8ce3768637d8fb5f9c8e"
+    },
+    {
+      "comment_id": "mangi_c_151_0",
+      "post_id": "mangi_trans_ru_kz_00121",
+      "text_anonymized": "Сәлем, қалайсыз?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "70f4214aeff96e82c1a4fa568fc01c2a2c2ec7a6357439fc5f42739abeb7a08c"
+    },
+    {
+      "comment_id": "mangi_c_156_0",
+      "post_id": "mangi_qa_00032",
+      "text_anonymized": "Абай Құнанбаев (1845–1904) — ұлы қазақ ақыны, ағартушы, философ, жазба қазақ әдебиетінің негізін қалаушы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "533c9e805ac020e3d4c26c6384da6a8897fd5119a9df1f5f5cf00fee3de49de8"
+    },
+    {
+      "comment_id": "mangi_c_159_0",
+      "post_id": "mangi_trans_en_kz_00069",
+      "text_anonymized": "Су — өмір үшін маңызды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "eadf432e603a36fb578e02b9c4e5c0020d1f223ebc9d43e4ebf7b5abeafb3227"
+    },
+    {
+      "comment_id": "mangi_c_160_0",
+      "post_id": "mangi_trans_en_kz_00160",
+      "text_anonymized": "Темір жол вокзалы қайда?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "88849570b11c36126f47e7bb160869a365691e6d2e492b8e8270b3fcd442cf4e"
+    },
+    {
+      "comment_id": "mangi_c_169_0",
+      "post_id": "mangi_qa_00014",
+      "text_anonymized": "Қазақстан мұнай, газ, уран, мырыш, мыс, алтын сияқты табиғи ресурстарға бай.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "74379a6565d56f009f9504b3f87064fca05e27fd96bffb7fbae5e064a0266ae5"
+    },
+    {
+      "comment_id": "mangi_c_171_0",
+      "post_id": "mangi_trans_en_kz_00103",
+      "text_anonymized": "Кешіріңіз, сіз қазақша сөйлейсіз бе?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "c98a1e3d6795f188c82e08d4ff6c2e93dcdeabd3eead4e91c7f29082927f894e"
+    },
+    {
+      "comment_id": "mangi_c_176_0",
+      "post_id": "mangi_qa_00079",
+      "text_anonymized": "Киіз үй — қазақтың дәстүрлі тұрғын үйі, жиналып-жиналатын портативті құрылым. Киіздан жасалып, көшпелі өмірге бейімделген.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "8272d75d04f9e6feb9a19147759c9f4e0cf5e0642233331dccd9338054aa75a9"
+    },
+    {
+      "comment_id": "mangi_c_179_0",
+      "post_id": "mangi_qa_00047",
+      "text_anonymized": "Алматы — Қазақстанның бывшей астанасы (1991 жылға дейін Алма-Ата), ең ірі қаласы, мәдени және экономикалық орталығы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "526f4d6ec2270b8eedc3810b288131971e1bbfc9d21cd3c2e6109e9d6435360f"
+    },
+    {
+      "comment_id": "mangi_c_181_0",
+      "post_id": "mangi_qa_00113",
+      "text_anonymized": "Арал теңізі XX ғасырда суарудың артуынан кеуіп кетті. Бұрын 4-інші ірі көл болған, қазір 10%-і ғана қалды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "73d27defb61fcbab49f6eb543eedc4264770cda213c5101e7b54ac87dde16aba"
+    },
+    {
+      "comment_id": "mangi_c_185_0",
+      "post_id": "mangi_inst_00047",
+      "text_anonymized": "жол — соқпақ, тас жол, трасса кеме — пароход, жүзгіш сөйлеу — айту, сөз сөйлеу, баяндау",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d52739fbd4814fcb29820df3aab4ba96c24e8356a695c416485780e64da5fe03"
+    },
+    {
+      "comment_id": "mangi_c_193_0",
+      "post_id": "mangi_qa_00140",
+      "text_anonymized": "Қазақстанда 17 облыс және 3 республикалық маңызы бар қала (Астана, Алматы, Шымкент) бар.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b5feebd80dc96811f59d53d34cae3a47363e77c567465138e96147204fade7ac"
+    },
+    {
+      "comment_id": "mangi_c_196_0",
+      "post_id": "mangi_qa_00009",
+      "text_anonymized": "Нұрсұлтан Назарбаев — Қазақстанның алғашқы Президенті (1991–2019), Елбасы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "cbf69f30cdd95059739b7603610e7cded21a81b287c231d26debeb449b8035e6"
+    },
+    {
+      "comment_id": "mangi_c_197_0",
+      "post_id": "mangi_qa_00096",
+      "text_anonymized": "Ұлы Жібек жолы — ежелгі сауда-мәдени жолдардың жүйесі, Қытайды Орта Азия арқылы Жерорта теңізіне жалғады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "ce8dee36c3a827053596d2c061b0c7e300dbae22aa378da248a5ce289b3684a6"
+    }
+  ]
+}

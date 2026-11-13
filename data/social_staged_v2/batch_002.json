@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "batch_002",
+  "source_query": "disjoint_social_v2",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "verified": true,
+  "items": [
+    {
+      "comment_id": "th_DaQpJYcglxJ_6",
+      "post_id": "DaQpJYcglxJ",
+      "text_anonymized": "спешу жить ‍ путешествую, наряжаюсь, танцую коллекционирую моменты, а не страны Алматы/Астана",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "f117d7151e6ed8837d72dabe987a3ad8a1723a64c590662f40cb3621a37c69e1"
+    },
+    {
+      "comment_id": "th_DaQpJYcglxJ_14",
+      "post_id": "DaQpJYcglxJ",
+      "text_anonymized": "эзотерик- практик, таролог- консультант в Алматы. помогу подобрать колоды на свой вкус и запрос.Красивая и свободная. против фемицида и эйджизма",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "611ed012b92054f0b1b1fe0d85068f8aba3b55f1f406c3cf215a04c9a9b5c702"
+    },
+    {
+      "comment_id": "th_DaQpJYcglxJ_24",
+      "post_id": "DaQpJYcglxJ",
+      "text_anonymized": "Педагог-модератор ‍ «Жас Бүркіт» әскери-патриоттық сыныбының жетекшісі",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "1d9838be86ecb0dea11f5f35edbcd0080a4c839857b0ee66fbd1c0554ebf567a"
+    },
+    {
+      "comment_id": "th_DaasmOgEkKm_6",
+      "post_id": "DaasmOgEkKm",
+      "text_anonymized": "Девочки, давайте соберем самые кринж варианты предложений. Я начну: - предложение пранк - предложение на чужой свадьбе",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "8276beedd58e3c2c3ae7ba3377866c372a9201e03145ef2d636f227a5054060d"
+    },
+    {
+      "comment_id": "th_DaasmOgEkKm_36",
+      "post_id": "DaasmOgEkKm",
+      "text_anonymized": "Кольцо в еде",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "4d1fa5f6e3b1a8186583a4e6c967ad14c330b4dbaa68054b3f7ec4fd7b94e969"
+    },
+    {
+      "comment_id": "th_DKG-eV5oKGn_27",
+      "post_id": "DKG-eV5oKGn",
+      "text_anonymized": "Напишите заявление в УСБ [PHONE]",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "e9df3b5455545fae56ca4ac19dde7359d7c52cd2d23aa08b9b70d2c21331dc00"
+    },
+    {
+      "comment_id": "th_DKG-eV5oKGn_28",
+      "post_id": "DKG-eV5oKGn",
+      "text_anonymized": "Қазақ тілді контентті қолдайық Инстаға да тіркеліп қойыңыздар",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "f192f5301e01eea6f22304c0bf214b16b5339c955dc74a111d79feb78c6a9b11"
+    },
+    {
+      "comment_id": "th_DKG-eV5oKGn_49",
+      "post_id": "DKG-eV5oKGn",
+      "text_anonymized": "Лайфстайл фото и видео Свадьбы •Love story • портреты Живые кадры без наигранных поз",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "a33c5be9a7a55fda32e9538ee4185974d66c600ec5ae7d978517f682b3ad4d0e"
+    },
+    {
+      "comment_id": "th_DaleGadjAG2_18",
+      "post_id": "DaleGadjAG2",
+      "text_anonymized": "• Совладелица кальян-баров «Сибирь» • Вкусные и качественные кальяны в центре Москвы • Забронировать столик⤵",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "e395dbf0b1289801534e467600ca8ed7abafa020ef89c1bad9a982c9b3869b87"
+    },
+    {
+      "comment_id": "th_DaleGadjAG2_21",
+      "post_id": "DaleGadjAG2",
+      "text_anonymized": "Пришла сюда писать несерьезные вещи",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "98fb51be18ed521dbb0541804a151cb00edb6c3e0fd1470d4421dc25119b3e30"
+    },
+    {
+      "comment_id": "th_DPuLsEpjbwA_5",
+      "post_id": "DPuLsEpjbwA",
+      "text_anonymized": "Лечу на неделю моды в Париже Образы, локации, рестораны",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "0969a6b4ba26a6ac83d1a18cfd967a3d076e91609086dafe5aa8541c3b428365"
+    },
+    {
+      "comment_id": "th_DPuLsEpjbwA_53",
+      "post_id": "DPuLsEpjbwA",
+      "text_anonymized": "Контент-мейкер на свадьбу Бронь 2027 открыта",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "c87972b938ad938aaf064f47a225336872a8929b780c536a17e0854872eb737a"
+    },
+    {
+      "comment_id": "th_DPuLsEpjbwA_55",
+      "post_id": "DPuLsEpjbwA",
+      "text_anonymized": "Одевайтесь на видео и рассказывайте сплетни",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "4c73168caea1a09470c7386106299ec38898c5994589361ae1b3f7de014d0233"
+    },
+    {
+      "comment_id": "th_4009360846291306104_68671311993",
+      "post_id": "4009360846291306104_68671311993",
+      "text_anonymized": "Покажите что-нибудь осеннее",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "b7de27dd2ee3579eaf1ac9fb2fa03b5566727072b95ef399760063129e99b678"
+    },
+    {
+      "comment_id": "th_Dfk87NBghFy_18",
+      "post_id": "Dfk87NBghFy",
+      "text_anonymized": "Armenia/MoscowПП рецепты | Завтраки Green Girl Простые рецепты food blogger О еде вкусно и красиво Моменты жизни Эстетика",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "cbcc5e2d19a13a530953bb49f3c1795654dabbaff9fd019eacf586e86d16b41e"
+    },
+    {
+      "comment_id": "th_Dfk87NBghFy_21",
+      "post_id": "Dfk87NBghFy",
+      "text_anonymized": "За осознанность без перегруза Устала от зоны комфорта и без дохода? ‍Мама 2 деток Переборем вместе страх и заработок",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "b0f0bcecd5f682fae873a830e8052c3355e1c394ab1498ef978caf16e0d72666"
+    },
+    {
+      "comment_id": "th_Dfot3epDSRS_8",
+      "post_id": "Dfot3epDSRS",
+      "text_anonymized": "Специалист в тепловизионный и классической оптике, руководитель отделов продаж. Произведен 23.12.1987 Котоотец",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "02f0ce6593871b0d28c398435078682eedcd58682ad87290db6f493f4d6ef71c"
+    },
+    {
+      "comment_id": "th_Dfot3epDSRS_17",
+      "post_id": "Dfot3epDSRS",
+      "text_anonymized": "Сайты на Тильда Лендинги Многостраничные сайты Интернет магазины Оформление соц. сетей",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "b492ebe00744c2b62f4c8a0ed36040987d4e1f053220fd76b0eef0b394780a32"
+    },
+    {
+      "comment_id": "th_Dfot3epDSRS_25",
+      "post_id": "Dfot3epDSRS",
+      "text_anonymized": "Тоже 11 дочке",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "aef1612280ec7396c16bfb1bcf5877c9fd3aba11021f86308f703f581c506c3f"
+    },
+    {
+      "comment_id": "th_4028950367944836459_63510198702",
+      "post_id": "4028950367944836459_63510198702",
+      "text_anonymized": "Расскажите новогодний вайб имеется ?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "92aee486917b27a6dae9bed9b1ff67c187beec5bacf5a49405dfb0c1ca0bfd3d"
+    },
+    {
+      "comment_id": "th_DfrJMoCDqjJ_6",
+      "post_id": "DfrJMoCDqjJ",
+      "text_anonymized": "Давай развивать блог вместе, залетай в тг-шку:",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "2164aa20ac3a3b499088a3b09fc2dcc75d959aeb516d7f51b4a69d860bdd5cab"
+    },
+    {
+      "comment_id": "th_DfrJMoCDqjJ_7",
+      "post_id": "DfrJMoCDqjJ",
+      "text_anonymized": "Предновогодний вайб уже начинает потиху проступить, чувствуюте?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "5db25d1126e10741f8c52799a6fb5a4ddf3c9b8caa817817e7b01ce1cd0b95e0"
+    },
+    {
+      "comment_id": "th_DfofGq6iqJj_27",
+      "post_id": "DfofGq6iqJj",
+      "text_anonymized": "1974 год рождения Скорпион 4 детей 2 кошки 1 муж (2-й брак) Рисую с детства, картины пишу 3,5 года. Акварель, акрил, масло, гуашь.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "e43f21994f2101964d6e45d409ce7f2f8da4fa1e948e5b4252e09edf46ee067b"
+    },
+    {
+      "comment_id": "th_4010064246456814618_74595250098",
+      "post_id": "4010064246456814618_74595250098",
+      "text_anonymized": "Ақтөбелікпін)",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "8c38a121e48ffff2b012dc532ca2f8109a0e851556d8e538e0ad138bc64a1b12"
+    },
+    {
+      "comment_id": "th_4013737052481911933_76756016159",
+      "post_id": "4013737052481911933_76756016159",
+      "text_anonymized": "1ши токсанды да тамамдап калдык)",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "fc0c01d0c014cdde4f29e469a0dedff7ccd632c0b25b121be6387d861016f677"
+    },
+    {
+      "comment_id": "th_4017972357078978335_15547096965",
+      "post_id": "4017972357078978335_15547096965",
+      "text_anonymized": "Арықтасаң болды екенғой Бетім жардайлығы аздай ерін істеткенім қай сасқаным",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "813e9da88c8e8cec95ec62c52e17252b2eccc5e097f78f54baff1c9b4bce849e"
+    },
+    {
+      "comment_id": "th_DfZZQ67DI9T_17",
+      "post_id": "DfZZQ67DI9T",
+      "text_anonymized": "Арыктағын келсе вп-ға өтси [PHONE]",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "6fa25e2aa879980898fe511a0a4696c56cc50105095c8a8259ff20e581f2d46a"
+    },
+    {
+      "comment_id": "th_DfZZQ67DI9T_23",
+      "post_id": "DfZZQ67DI9T",
+      "text_anonymized": "Кандайсыз кеттик шашлык ка",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "e946c3186eb299367ee52cf93e4575ad4c439597f95b5f08ba9e992315b933f4"
+    },
+    {
+      "comment_id": "th_DfZZQ67DI9T_32",
+      "post_id": "DfZZQ67DI9T",
+      "text_anonymized": "Жазыпкор балким нике каип атым Мейман 46 жаштамын родился город Фрунзе жыву горол Бишкек развелся лет9 как 0502200280",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "a2b07cfdf860d0d93ffecd616657d9edc53ee733ed2fcfe35afc44acf8ac0c22"
+    },
+    {
+      "comment_id": "th_Dfk4nKSjIaq_9",
+      "post_id": "Dfk4nKSjIaq",
+      "text_anonymized": "Мастер маникюра Мама. Взламываю код молодости Пробую, наблюдаю, делюсь честно. Кемерово",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "e186bb68c35bb4112962956a70bce6a2d5382e0650f96583a5b42021f61ef27c"
+    },
+    {
+      "comment_id": "th_Dfk4nKSjIaq_17",
+      "post_id": "Dfk4nKSjIaq",
+      "text_anonymized": "Современная одежда в стиле премиум минимализм",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "c6738ef9be2050c4efc698df1b37c856923f323a8dcb1fff76e5f1721a3978bf"
+    },
+    {
+      "comment_id": "th_Dfk4nKSjIaq_24",
+      "post_id": "Dfk4nKSjIaq",
+      "text_anonymized": "Анна| Блог о работе, творчестве,жизни Лидер компании Атоми Вдохновляю и помогаю стать успешной и независимой!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "87800b420ae922f7425199b6af3a86919f378674b011fc4c40e477fdaa47f952"
+    },
+    {
+      "comment_id": "th_DfqFhQAiEJx_40",
+      "post_id": "DfqFhQAiEJx",
+      "text_anonymized": "Сағынып жүрмін, бірақ жұмыстамын",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "3eb3b184bc72137e0b5517586a14b2d6c91174b3e5fbcf581d956a075b40dfe2"
+    },
+    {
+      "comment_id": "rev2gis_c_0",
+      "post_id": "rev2gis_0",
+      "text_anonymized": "Өте атмосфералық және дәмді",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "ec9adb057f79ff275e81e14c923c5a05eaef8c6008923f31396f172c07812bfd"
+    },
+    {
+      "comment_id": "rev2gis_c_1",
+      "post_id": "rev2gis_1",
+      "text_anonymized": "тамақтары өте дәмді күшті, Меруерт официант күшті, жақсы қызмет, кофе іші өте әдемі",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "1e0d10934d296cba624b2f2d8cef4011823d9b36cb692ab2e67449bccd26d54b"
+    },
+    {
+      "comment_id": "rev2gis_c_2",
+      "post_id": "rev2gis_2",
+      "text_anonymized": "Мерует официант өте керемет қызмет көрсетті бізге жылы көз қараспен қарап және өз қызметін жоғары денгейде істеді",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "f7152d9f9efc6d5eafaab900d9782e080f77f5f86193fa024c49a93d91c50e50"
+    },
+    {
+      "comment_id": "rev2gis_c_3",
+      "post_id": "rev2gis_3",
+      "text_anonymized": "Маған өте қатты ұнады екінші рет келуім. Тағамдары өте дәмді және тойымды. Ақерке сізге көп көп рахмет қызметіңізге",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "74dfff02093fbba6e89f7cd2678f6f9b5b64e60594990e48c5265ec4295eebf4"
+    },
+    {
+      "comment_id": "rev2gis_c_4",
+      "post_id": "rev2gis_4",
+      "text_anonymized": "Шашлыкофф өте жақсы екен, тамақтары жақсы екен. Алина өз ісінің маманы екен. Маған ұнады",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d4550e69b9adcc48ee9dbc61dacfaca7e05084c7567b780efb49825864920c72"
+    },
+    {
+      "comment_id": "rev2gis_c_5",
+      "post_id": "rev2gis_5",
+      "text_anonymized": "Тамақтары өте дәмді. Салаттары, ыстық тамағы да дәмді. Ресторанның іші жәйлі екен. Қызмет көрсетуі өте жоғары деңгейде. Рақмет, келесі тағы келемін.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "bce557c43b4ee87f08042101dd51337c8c27f0f342110e07cc111623adbf3fc7"
+    },
+    {
+      "comment_id": "rev2gis_c_6",
+      "post_id": "rev2gis_6",
+      "text_anonymized": "Бүгін алғаш келдім !! Тамақғы өтте дәмді келіңіздер осы жерге",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "1e13e03ae34d548248f48e2b53ccae2244a369535501e3a11612c11006910f60"
+    },
+    {
+      "comment_id": "rev2gis_c_7",
+      "post_id": "rev2gis_7",
+      "text_anonymized": "Бүгін бірінші рет келдім, тамақтары дәмді жылдам алып келді, Ғалымжанға алғыс білдіремін керемет жеңілдіктер мен тамақтар ұсынды. Дәмді, жылдам",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "bbc7f3e57ddd54b06c0e118b8cec575f2f512f867bca9a6c13f48a583861ace6"
+    },
+    {
+      "comment_id": "rev2gis_c_8",
+      "post_id": "rev2gis_8",
+      "text_anonymized": "Өте дәмді жер екен, барлық қызметкерлер сыпайы",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "c33d98f124d9b0b742da8716c86e842bef07560f5138dc8064a0b87860f2ce68"
+    },
+    {
+      "comment_id": "rev2gis_c_9",
+      "post_id": "rev2gis_9",
+      "text_anonymized": "Дәмді, өте керемет! Береке берсін, кәсіптеріңізге",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "32bd98064f7c0ab89854e4b2d16d7f14dce3835c07cabaad09cef65f00f619b5"
+    },
+    {
+      "comment_id": "rev2gis_c_10",
+      "post_id": "rev2gis_10",
+      "text_anonymized": "Донер дәмсіз. Дым ұнамады. Барлығы мақтағанға күшті деп ойлап едім үмітім ақталмады. Екінші бұл жерге бармаймын. Баруға да кеңес бермеймін.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "38b73ed13b995a2ff19c85c8a33386b4d9ba8d8a7b8125cc17c1656bc21ee8a9"
+    },
+    {
+      "comment_id": "rev2gis_c_11",
+      "post_id": "rev2gis_11",
+      "text_anonymized": "Лимонадтары өте жақсы, дайындып берген Руслан барменге рахмет, өте жоғары деңгейде әзірленген, Лимонадтарын ішіп көріңіздер күшті",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "c3e57bb0a10b31e0158750df024d4dcc0b20337165321110bc5dc4e58a3d21dc"
+    },
+    {
+      "comment_id": "rev2gis_c_12",
+      "post_id": "rev2gis_12",
+      "text_anonymized": "Лимонадтары өте жақсы , дайындып берген Руслан барменге рахмет ,өте жоғары деңгейде әзірленген,Лимонадтарын ішіп көріңіздер күшт",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "eae6fa533d76eb75ce741f40442103525b948bd7ca0fda6f223903335810a05e"
+    },
+    {
+      "comment_id": "rev2gis_c_14",
+      "post_id": "rev2gis_14",
+      "text_anonymized": "Директор Асем келген клиентпен сөйлесу білмейді дөрекі даусын көтеріп салғыласып тұр директор осындай болса білмеймін",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "55f26b37029196e90f8e3d082305247d5739597a2231d1f99dd37f4713c12684"
+    },
+    {
+      "comment_id": "rev2gis_c_15",
+      "post_id": "rev2gis_15",
+      "text_anonymized": "Бізге өте ұзақ уақыт күтуге тура келді. Оларға қызмет көрсету өте ұзақ уақытты алады. Мұндай үлкен мейрамханаға қызметкерлер тым аз. Мен оны ұсынбаймын.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "97cbc2167406f5a08495b7e163ea77c9d60f46dd57d02adb664f77be8a991750"
+    },
+    {
+      "comment_id": "rev2gis_c_16",
+      "post_id": "rev2gis_16",
+      "text_anonymized": "Қанаттар дәмді емес, кейбір жағымсыз иісі мен дәмі бар.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d541a5ac7c5145f379a1e214af6ca9a52bb7dec640e282619c2ce5e01dd0bc3e"
+    },
+    {
+      "comment_id": "rev2gis_c_17",
+      "post_id": "rev2gis_17",
+      "text_anonymized": "Өте нашар 1 сағатта әрең берді түк дәмі жоқ",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "0bc80c7ab9004e54b7596b44be69c78c714f13b7f6feee60400729f2df7861cf"
+    }
+  ]
+}

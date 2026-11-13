@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "batch_004",
+  "source_query": "disjoint_social_v2",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "verified": true,
+  "items": [
+    {
+      "comment_id": "rev2gis_c_71",
+      "post_id": "rev2gis_71",
+      "text_anonymized": "Өте керемет әрі таза",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "66a5e929bf49e8287ba5eb57cb0688cb644f938a4957fe7ac208778aebf488f1"
+    },
+    {
+      "comment_id": "rev2gis_c_72",
+      "post_id": "rev2gis_72",
+      "text_anonymized": "Өте жақсы баня екен баруға кеңес берем",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "ff3338b26be3e5ab09abc12e98d4ee5b39037c752ed29d173e069aa48421e636"
+    },
+    {
+      "comment_id": "rev2gis_c_73",
+      "post_id": "rev2gis_73",
+      "text_anonymized": "Көп рахмет супер әдемі демалдым",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "dbdc819d5053bd4833b938553ee15cef3655a56d586901902fc5277034b4e3fc"
+    },
+    {
+      "comment_id": "rev2gis_c_74",
+      "post_id": "rev2gis_74",
+      "text_anonymized": "Жақсы баня екен тап-таза",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "c4693531e1870a88124cf5faf0988a87d97f0e3a6fbdbb237f8f73e61e2ec1e4"
+    },
+    {
+      "comment_id": "rev2gis_c_75",
+      "post_id": "rev2gis_75",
+      "text_anonymized": "Лор Әсел Жумабаевна мықты маман екені көрсетті. Алғысым шексіз. Балам мұрынында проблема болып қаралғанбыз. Мардымды көмек болмады. Осы жерге келіп қараттық. Жылдам қимылдап тез арада рентген түсіріп. Қажетті шараларын алып, тез емделіп шықтық. Қазір тфай балам жақсы. Лор Әсел Жумабаевнаға мың алғыс.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "1f96d6e1b343893154f975a53c440bbb128a184f215991573ab0b5eb8544cd27"
+    },
+    {
+      "comment_id": "rev2gis_c_76",
+      "post_id": "rev2gis_76",
+      "text_anonymized": "Дәрігерлері кешігеді де жүреді 2 сағат күттім",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "b886827c0b8894e4ea9535bf7e2c86f66e8a44d7bb52f5ee3311941ea21d21d1"
+    },
+    {
+      "comment_id": "rev2gis_c_77",
+      "post_id": "rev2gis_77",
+      "text_anonymized": "Жедел жәрдем ұжымына,терапия,хирургия,травматология ұжымдарына алғыс айтамын!Дендері сау болсын!Халыққа қызмет көрсету деңгейі керемет!Аман жүріңіздер!Бақытты болыңыздар!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "5738d4ce3ea42f82a4616a6fa26d48501f4ac921afc693c32ae1675ad6213708"
+    },
+    {
+      "comment_id": "rev2gis_c_78",
+      "post_id": "rev2gis_78",
+      "text_anonymized": "Неге телефон көтермейсіздер? Тірісіз бе?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "f335bfd48ed042e8186550927c50fd7a5f683803c466cf478862fd9a073fa6ec"
+    },
+    {
+      "comment_id": "rev2gis_c_79",
+      "post_id": "rev2gis_79",
+      "text_anonymized": "Бізге орыс мектебі қажет емес. Орыс мектебі ол тек ғана тіл емес орыстың сасық мәдениетін де бірге баланың бойына сіңдңреді. Былайша айтқанда ұрпағымызды жоюдың төте жолы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "af21747d98309d2013effa25b5e8ac3ff2e8cb32d9d944a97b19315a13a5a835"
+    },
+    {
+      "comment_id": "rev2gis_c_80",
+      "post_id": "rev2gis_80",
+      "text_anonymized": "Бұрында оқыған мектебім шынымды айтсам сағындым",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "4b4112ce1899a10e0c25f07653d8b9376119aad66fcd87b953214851c66b31f3"
+    },
+    {
+      "comment_id": "rev2gis_c_81",
+      "post_id": "rev2gis_81",
+      "text_anonymized": "Қайта келмес қызықты сәттердің ұясы!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "6992d8d0e283158422e4a34e6fb15119cbfcb31e78f992cc200d0c43c7f9532a"
+    },
+    {
+      "comment_id": "rev2gis_c_82",
+      "post_id": "rev2gis_82",
+      "text_anonymized": "мынау мектеп емес түрме ғой",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "33cec567769bcc4e8e49f519197efd15e681cd34fee90b7aa236d7269edee44a"
+    },
+    {
+      "comment_id": "rev2gis_c_83",
+      "post_id": "rev2gis_83",
+      "text_anonymized": "Өте керемет оқу орны",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "14b1736d172311641d07ac39d53892cc6b6097a9d8f047762f120434bdcf20c2"
+    },
+    {
+      "comment_id": "rev2gis_c_84",
+      "post_id": "rev2gis_84",
+      "text_anonymized": "Өзім бітірген керемет оқу орным",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "2a99016a2a708e85e3391637ed7b1fc9c4453fc333a5b98955a5a3f736c62470"
+    },
+    {
+      "comment_id": "rev2gis_c_86",
+      "post_id": "rev2gis_86",
+      "text_anonymized": "Күшті мектеп",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "2cdcf847f7dde293976ebb6b4cbbf574147231560070b7e41c98997396bdbc91"
+    },
+    {
+      "comment_id": "rev2gis_c_87",
+      "post_id": "rev2gis_87",
+      "text_anonymized": "өте нашар мектеп, жолап керек емес мына мектепке",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "b85e1b544d174297202035d93e01e6000f41571587d9f1de8aa0d274268c6066"
+    },
+    {
+      "comment_id": "rev2gis_c_88",
+      "post_id": "rev2gis_88",
+      "text_anonymized": "Ыстық тамақ береді, бірақ тамақ суық, дәмі жоқ, су жоқ!!!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e921ffdeabdb352f682289f4999a048197ea6227c8c6c18aaf55f1afff43f497"
+    },
+    {
+      "comment_id": "rev2gis_c_89",
+      "post_id": "rev2gis_89",
+      "text_anonymized": "1 жұлдызғада лайықты емес! Мектердің ішінде ең әлсіз шығар! Субардинация жоқ, ремонт жасалмаған! Ара қатынасы жоқ Мектептің ішінде айқай салып жүрген адам Бұл мектепке балаларыңызды бермеңіздер!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "18528aece75ff020cebd4b114bc07c21f533de3112c8ddec41f1966e332786cd"
+    },
+    {
+      "comment_id": "rev2gis_c_90",
+      "post_id": "rev2gis_90",
+      "text_anonymized": "Тілектес апай Еңбек сабағынан көп нəрсе үйретті. Айгүл апай қазақ тілінен жақсы үйретіп қана қоймай, балалардың психологиясын терең ұғынған адам. Ол бізге ұрыспай-ақ біздің сынып жақсы сыйлады ол апайды. Ал біздің сынып ең құрыған еді",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "6f6f09189f3434101739331faf1bd0de8fa713007bc0ee3fd7f74c433b9f0af3"
+    },
+    {
+      "comment_id": "rev2gis_c_91",
+      "post_id": "rev2gis_91",
+      "text_anonymized": "Күшті мектеп апайлары өте күшті",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "53bb841780bbf76ddb63eff7c8d3d746ab24827ba423d1e79c5a91048c3cdda6"
+    },
+    {
+      "comment_id": "rev2gis_c_92",
+      "post_id": "rev2gis_92",
+      "text_anonymized": "2005-2013 аралығында оқып кеттім. Өрбісінова Гульмира Сайлаубекқызы алғашқы ұстазым болған еді. Екінші ұстазым Пильтан Жұмагүл апай, сіздерді жақсы көремін білімді жақсы бере алдыңыздар",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "577b1af24642026df4642b914be743e0ef977cc6245f027032d7201d89afd572"
+    },
+    {
+      "comment_id": "rev2gis_c_93",
+      "post_id": "rev2gis_93",
+      "text_anonymized": "Мұғалімдері қаталдау",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d99cf2121dc2678766a02b4bf002ff1734780f3f42c838e315ae78944781a01f"
+    },
+    {
+      "comment_id": "rev2gis_c_94",
+      "post_id": "rev2gis_94",
+      "text_anonymized": "Өте керемет мектеп екен, тек алға . Биіктерден көріне берін!!!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "dba22bf14823eaf3444bb1b577bde3dd3e8fdcb1b363f8352d4f8ab0ea3024ea"
+    },
+    {
+      "comment_id": "rev2gis_c_95",
+      "post_id": "rev2gis_95",
+      "text_anonymized": "Өте нашар мектеп ең кіші мәселені де іштен тәртіпке келтіру деңгейі өте төмен",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "8ba7eaba701021d42cf649c2a538a7b8d99b7d27afbeb6b3f8d3e1161a21e6f1"
+    },
+    {
+      "comment_id": "rev2gis_c_96",
+      "post_id": "rev2gis_96",
+      "text_anonymized": "Көршілер шулы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "ff36d666b1388e8e34dd95f7f7cf5371bc2dd613a54e6bf6444a6042b670eb19"
+    },
+    {
+      "comment_id": "rev2gis_c_97",
+      "post_id": "rev2gis_97",
+      "text_anonymized": "жұмысшылары азық түлікке дұрыс қарамайды. бағаларын дұрыс қоймайды. кассирлері дұрыс ақпарат бермейді толық жұмыс атқармайды. айтып отқаныма ренжімең, бірақ рас зат. халыққа жұмыс атқаруыңызды сұраймын",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e628c9a1455624b637082840457828a2630a2ff3a38491d11e11d3dfa0d333b6"
+    },
+    {
+      "comment_id": "rev2gis_c_98",
+      "post_id": "rev2gis_98",
+      "text_anonymized": "өте керемет ішіндегі сатушыларда өте керемет Айболат деген бала шашы бұйра",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d8a3ba1291b8c2152fd8824ed1bbe2194d932a81494e86b31e8a72a936806bb4"
+    },
+    {
+      "comment_id": "rev2gis_c_99",
+      "post_id": "rev2gis_99",
+      "text_anonymized": "Админнің жұмысына базар жоқ, бірақ жас мастердің жұмысына көңілім толмады шаш алғанына, өте баяу, мен түсінемін тәжірибелі болып жоғарғы баға айтса, бірақ енді бастап жатып орташадан жоғары баға сұрау қате, нақты бағаны да айтпайды, болғасын ұра салатын сияқты",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "db9cccbada8c41a075e37b19ae27998079a0de4051dac82bbcfea5c886fe0800"
+    },
+    {
+      "comment_id": "rev2gis_c_100",
+      "post_id": "rev2gis_100",
+      "text_anonymized": "Нуралы братан өз ісінің маманы Рахмет",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "2ec15d7c1a8a97fd65a1d2a52b9591052e2cdf2837a709418e87dee88e10c0da"
+    },
+    {
+      "comment_id": "rev2gis_c_101",
+      "post_id": "rev2gis_101",
+      "text_anonymized": "Бүгін осы барбершопта болдым. Іші енді керемет. Нұралы мырза бастаған барша мастерлер өз ісінің нағыз мамандары. Барлық процедуралары көңілімнен шықты. Бүгін маған қызмет көрсеткен мастер Мұстафаға 10/10!!! Өсіңіздер, өніңіздер!!! Өрлей беріңіздер!!! Істеріңізге береке берсін!!!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "07a514b43d77208d7b31f25416adcc4d6a76e2c1afc23d2b651ce319b9d6a956"
+    },
+    {
+      "comment_id": "rev2gis_c_102",
+      "post_id": "rev2gis_102",
+      "text_anonymized": "Кіргенде Англиядағы барбершопқа кіргендей болдым Шаштыда керемет алады екен Көңілімнен шықты! Бағасыда қол жетімді. Осыған дейін осылай жақсы шашты алғанды тек Астана, не Алматыда көргенмін",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "5c0c8860cc1be7039012c6aef7097d695d8215441ed25c63e3b2994d3e9d02fe"
+    },
+    {
+      "comment_id": "rev2gis_c_103",
+      "post_id": "rev2gis_103",
+      "text_anonymized": "Нұрдаулетке алғысым шексіз! Шеберлігі жоғары, қалаған стилімді дәл жасап берді. Клиентке деген қарым-қатынасы жылы әрі кәсіби. Міндетті түрде тағы да барамын!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "c900e3e5b07148cb654925bab68687c59824a9182c12c921ac3a850c8f239ef0"
+    },
+    {
+      "comment_id": "rev2gis_c_104",
+      "post_id": "rev2gis_104",
+      "text_anonymized": "Барлық мастерлер топ Қолдары алтын жігіттер",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e4d5f63d7c93dcd441ded225500a5008a8b980412e557b79395f9450efadfffd"
+    },
+    {
+      "comment_id": "rev2gis_c_105",
+      "post_id": "rev2gis_105",
+      "text_anonymized": "Серікке рақмет, балама қатты ұнады, енді тек сол мастерге барам дейді",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "170d5658db0d57f45baaffc4022ce430967d011371a13c68d75c5311aa59ff58"
+    },
+    {
+      "comment_id": "rev2gis_c_106",
+      "post_id": "rev2gis_106",
+      "text_anonymized": "Күшті қылып жасап берді! Қолы жеңіл",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e0f81b9a500276dfbc6e34c2314ffd9c71c9c19740fffcede65fe11e17cbc2e1"
+    },
+    {
+      "comment_id": "rev2gis_c_107",
+      "post_id": "rev2gis_107",
+      "text_anonymized": "Жұмыстары қатты ұнады",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e55bf7849b233b2bbf00e067547ec436609fffe9ec8d3dedf172fc1f6d63db34"
+    },
+    {
+      "comment_id": "rev2gis_c_108",
+      "post_id": "rev2gis_108",
+      "text_anonymized": "Көбі мақтағанға барып едім, өкіндім. Ақшам босқа кетті. Макияж жасаған мастерлер клиентті күткізіп кешігіп келіп, жасаған макияжды өзгерте аласызба десек бұлданып адам сыйлап сөйлесіп білмейді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "f290e342bc39d20882466cbef10a80627f6ec6d705c3e14d439c0ba2bd2e6588"
+    },
+    {
+      "comment_id": "rev2gis_c_109",
+      "post_id": "rev2gis_109",
+      "text_anonymized": "Шашты жаман алды жылайтындай",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "b4e6bcc544fc374767144a54ec7445c41dae19299330b3f62d5c712705cf9450"
+    },
+    {
+      "comment_id": "rev2gis_c_110",
+      "post_id": "rev2gis_110",
+      "text_anonymized": "Ортопед Құрманға барудың вообще қажеті жоқ! Сұраққа адам сияқты жауап бермейді. Діңкілдеп, міндетсініп отырады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d5f0cd5a315c08a6623976fa9989acede25fe9db08526ca66fa19ec6e906bf4a"
+    },
+    {
+      "comment_id": "rev2gis_c_111",
+      "post_id": "rev2gis_111",
+      "text_anonymized": "Барбершоп ұнамады, бір күн бұрын хабарласып жазылып қойып едім, ертесінде барлық жұмысымды сығырып барып едім мастер жолда келе жатыр 20 минут күте тұрыңыз деді, содан 50мин күттім, енді барып сұрасам қашан келеді деп, мастер ұйықтап қалыпты басқа уақыттқа жазайын дейді. Бұл не сұмдық ерігіп жүрген адам жоқ. Ешқандай жауапкершілік жоқ екен барберларында",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "5f7f9ca15b46e0d27b3c6e6532eeadc285e871e7e5b889b3772012e2f09e915a"
+    },
+    {
+      "comment_id": "rev2gis_c_112",
+      "post_id": "rev2gis_112",
+      "text_anonymized": "Макпал деген кірпік жасай алмайды екен!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "55c4e37f6619cc0acd852175ca7e84a477765a66a3ff8ca0e684b966ec2e2bd6"
+    },
+    {
+      "comment_id": "rev2gis_c_113",
+      "post_id": "rev2gis_113",
+      "text_anonymized": "Кеше педикюр-ға бардым. Гүлнұр деген мастер қабылдады. Педикюр жасағанда кино қарап отырды. Онысымен қоймай аяғымда тазалағышпен ойып жіберді. Дым болмады, қанап жатырған жоқ деген соң қатты мән бермедім, бірақ ауырып тұрды. Толық төлем ақы алды. Бірақ жараға лекопластерда бермеді . Үйге келгенше аяғым қансырап қан қан болып келдім.Жарамдыда үйге келгесің көрдім. Кәдімгідей ойып жіберген. Енді ақсаңдап сол жараны баса алмай жүрмін. Жағасан покрытиесі де аяғыма жағылып жатыр. Оны айтқанда маған жауабы сіздің жараңыздың қасында қазір тағы бақырасыз деген. Енді бармастай болып отырмын.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "9f814c35fb009dfa58a31dc1ca4daab303be5325ddd7d6b1ea0adf498e3e785a"
+    },
+    {
+      "comment_id": "rev2gis_c_114",
+      "post_id": "rev2gis_114",
+      "text_anonymized": "келесіде алып керек емес",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "99d0cda74423bbb3912060750acf7da14e1bda94a52e1baaa2436ec428e499a9"
+    },
+    {
+      "comment_id": "rev2gis_c_115",
+      "post_id": "rev2gis_115",
+      "text_anonymized": "Қатты қысқартат онша емес",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "6b37d16ebcb7af1f8c62f7a6c769785a31d23c71a58f9a4d810e6374d1dcba70"
+    },
+    {
+      "comment_id": "rev2gis_c_116",
+      "post_id": "rev2gis_116",
+      "text_anonymized": "Келген кезде жабық тұрады",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "bb4f88267830fdda793cc0d41b7ac19bf8dc7dad25df547132adace76f320f69"
+    },
+    {
+      "comment_id": "rev2gis_c_117",
+      "post_id": "rev2gis_117",
+      "text_anonymized": "Ағырыс салоны маған ұнады. Соның ішінде прическа жасайтын Жансая керемет жасайды. Неше рет бардым ,бәрінде көңілімнен шықты. Және шашты да бояйды, мен Жансаяның тұрақты клиентімін. Рахмет жаным қолың дерт көрмесін.Клиенттерің көп болсын. Жұмысыңа сәттілік",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "a0c9e8554a611c114ad9ff4928f2d004f6cbbfec08f467464e156d0c2a74967c"
+    },
+    {
+      "comment_id": "rev2gis_c_118",
+      "post_id": "rev2gis_118",
+      "text_anonymized": "Өте жақсы салон. Өзіме ұнады. Бұндай негатив айтып жазып отқан адамдарды түсінбедім. Салонның қыздары барлығыда жақсы",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "31709077de69dd2e2d9c7550aee3e71fa7fdfe5be3980d50da039206c27f9ce6"
+    },
+    {
+      "comment_id": "rev2gis_c_119",
+      "post_id": "rev2gis_119",
+      "text_anonymized": "Жұмыстарына өте жауапгершіліксіз!Өте өте нашар!! Ватсапқа жауап беретін адамдары ұйықтап жүреді. жауап бермейді. Әрқашан тапсырыс кешігеді. Кеше барлық адресімді жазғам жарты ай болды әлі жоқ жазсам жауап бермейді, мәлімдеме жазамын дегесін барып жауап берді. Барлығын толтырып жаздым толық 3 рет маған айтады адресі жоқ поштаның деп міндетті түрде орысша жазсаң ғана жауап береді Әлі міне 4ші күн тапсырысм әлі түспеді ПостКз-ға",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "ebd002877d59180d1e60cc9f453cfc46e7a2d5ee35f831053a1895b3e1c2b8a5"
+    },
+    {
+      "comment_id": "rev2gis_c_120",
+      "post_id": "rev2gis_120",
+      "text_anonymized": "Қапылып қияды. Шашты дұрыс кептірмей машинкамен алды, содан қапталдары қисық болып шықты. Жалпы қию әдістері дұрыс емес. Үйге келіп бір жуғаннан кейін шашымның қапталдарын көріп жағамды ұстадым. Кеңес бермеймін.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "be3f9ea44b9f55250141b1a7c64405f515502533e025d577a761627e9ffaf78e"
+    },
+    {
+      "comment_id": "rev2gis_c_121",
+      "post_id": "rev2gis_121",
+      "text_anonymized": "Комбо жасаттым тырнақ пен кірпік мега обем сұрадым ал олар стрелка жасады менің сұрағаныма көрсеткеніме сай емес. Тырнақ біреуі ұзын екіншісі қысқа енді бармаймын. Кірпігі түсіп қалды 1 ай болмай тырнақтары ашылып түсіп жатыр",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e073ad6d65243370410f15aee7b5b2ccbe3a7bbc99790ebf1b163f7d5356c21e"
+    }
+  ]
+}

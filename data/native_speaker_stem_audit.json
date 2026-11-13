@@ -1,0 +1,356 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-11-13T11:18:26.372035+00:00",
+  "lexicon_path": "data/discovered_lexicon.json",
+  "staged_dir": "data/threads_staged",
+  "total_stems": 10,
+  "single_post_fast_track_count": 7,
+  "multi_post_paradigm_count": 3,
+  "native_or_inflected_count": 8,
+  "genuine_loanword_count": 2,
+  "stems": [
+    {
+      "stem": "қайнат",
+      "promotion_rule": "voiceless_coda_assimilation",
+      "distinct_posts": 1,
+      "occurrences": 1,
+      "observed_affixes": [
+        "ты"
+      ],
+      "harmony": "hard",
+      "coda": "voiceless",
+      "single_post_fast_track": true,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": true,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Standard native Kazakh causative verb ('қайна-' + '-т'); single-post fast-tracked; blocked by hardened RESERVED_NATIVE_ROOTS.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4013820484109815700_80071362190",
+          "post_id": "4013820484109815700_80071362190",
+          "text": "Мана, TikTok-та бір эфирді көзім шалып қалды. Қазақ баламен қазақ қыздың мына әрекеті қанымды қайнатты. Қыз бала қазақша сөздің орысша аудармасын сұрап отыр. Өтірік «випка» болғысы келгені сырт көзге ап-анық көрініп тұр. Блэ, сондай жиіркенішті, мәнсіз тірлік жасамаңдаршы, қыздар! Одан «пиздец екен мынау» деп ойламайды ешкім. Блэ кәдімгідей жиіркенішті. Кешірім сұраймын"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "жиіркеніш",
+      "promotion_rule": "voiceless_coda_assimilation",
+      "distinct_posts": 1,
+      "occurrences": 1,
+      "observed_affixes": [
+        "ті"
+      ],
+      "harmony": "soft",
+      "coda": "voiceless",
+      "single_post_fast_track": true,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": false,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Standard native Kazakh lexicalized stem ('жиіркеніш'); single-post fast-tracked; blocked by hardened RESERVED_NATIVE_ROOTS.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4013820484109815700_80071362190",
+          "post_id": "4013820484109815700_80071362190",
+          "text": "Мана, TikTok-та бір эфирді көзім шалып қалды. Қазақ баламен қазақ қыздың мына әрекеті қанымды қайнатты. Қыз бала қазақша сөздің орысша аудармасын сұрап отыр. Өтірік «випка» болғысы келгені сырт көзге ап-анық көрініп тұр. Блэ, сондай жиіркенішті, мәнсіз тірлік жасамаңдаршы, қыздар! Одан «пиздец екен мынау» деп ойламайды ешкім. Блэ кәдімгідей жиіркенішті. Кешірім сұраймын"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "билет",
+      "promotion_rule": "voiceless_coda_assimilation",
+      "distinct_posts": 1,
+      "occurrences": 1,
+      "observed_affixes": [
+        "тер"
+      ],
+      "harmony": "soft",
+      "coda": "voiceless",
+      "single_post_fast_track": true,
+      "in_hardened_reserved_guard": false,
+      "inflected_native_variant": false,
+      "preliminary_classification": "genuine_loanword",
+      "linguistic_note": "Established Russian-origin loanword ('билет'); single-post fast-tracked via voiceless_coda_assimilation.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_DfNZ4ofFbg4_18",
+          "post_id": "DfNZ4ofFbg4",
+          "text": "ФРИДОМ промокод Авиа билеттері -5000₸ MO2ZPG Арбуз продукты -4000₸ TH3QGMQF"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "официант",
+      "promotion_rule": "voiceless_coda_assimilation",
+      "distinct_posts": 1,
+      "occurrences": 1,
+      "observed_affixes": [
+        "тан"
+      ],
+      "harmony": "hard",
+      "coda": "voiceless",
+      "single_post_fast_track": true,
+      "in_hardened_reserved_guard": false,
+      "inflected_native_variant": false,
+      "preliminary_classification": "genuine_loanword",
+      "linguistic_note": "Established Russian-origin loanword ('официант'); single-post fast-tracked via voiceless_coda_assimilation.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4015587581730241584_39904818213",
+          "post_id": "4015587581730241584_39904818213",
+          "text": "Giardino кафетерийіндегі қызмет көрсету мәдениетіне көңіліміз қалды. Кеше осы мекемеге барғанымызда, хостес қыздың қарым-қатынасы бізге өте жағымсыз әсер қалдырды. Қазақ тілінде қызмет көрсетпеді. Официанттан бос орын бар-жоғын сұраған кезде, хостес қыздың «Она что, не понимает? Я же сказала, все места забронированы» деген сөзін естідік. Біз қазақша сөйлеген кезде қарым-қатынасы суық әрі менсінбегендей болды. Ал орыс тілінде сөйлейтін қонақтармен әлдеқайда жылы, сыпайы сөйлескенін байқадық."
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "мазақ",
+      "promotion_rule": "voiceless_coda_assimilation",
+      "distinct_posts": 1,
+      "occurrences": 1,
+      "observed_affixes": [
+        "та"
+      ],
+      "harmony": "hard",
+      "coda": "voiceless",
+      "single_post_fast_track": true,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": false,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Standard native Kazakh stem ('мазақ'); single-post fast-tracked; blocked by hardened RESERVED_NATIVE_ROOTS.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_DfM9UGoCBpA_7",
+          "post_id": "DfM9UGoCBpA",
+          "text": "осы жаққа бронь қойып қыздар болып келгенбіз. Хостес бір де бір қазақша сөз білмейді, қазақша сөйлеп тұрсақ, орысша жауап қайтарып, кейін “с кудафеста пришли наверное” деп бізді мазақтап, қасындағы даяшы қызға айтып тұр. Бізді 4к тамақ жейтін бейшара және қазақша сөйлейтін мамбеттер деп көріп тұр ма сонда???"
+        },
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_DfM9UGoCBpA_8",
+          "post_id": "DfM9UGoCBpA",
+          "text": "@user_anon осы жаққа бронь қойып қыздар болып келгенбіз. Хостес бір де бір қазақша сөз білмейді, қазақша сөйлеп тұрсақ, орысша жауап қайтарып, кейін “с кудафеста пришли наверное” деп бізді мазақтап, қасындағы даяшы қызға айтып тұр. Бізді 4к тамақ жейтін бейшара және қазақша сөйлейтін мамбеттер деп көріп тұр ма сонда???"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "қонақ",
+      "promotion_rule": "voiceless_coda_assimilation",
+      "distinct_posts": 1,
+      "occurrences": 1,
+      "observed_affixes": [
+        "қа"
+      ],
+      "harmony": "hard",
+      "coda": "voiceless",
+      "single_post_fast_track": true,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": false,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Standard native Kazakh noun ('қонақ'); single-post fast-tracked; blocked by hardened RESERVED_NATIVE_ROOTS.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4015587581730241584_39904818213",
+          "post_id": "4015587581730241584_39904818213",
+          "text": "Giardino кафетерийіндегі қызмет көрсету мәдениетіне көңіліміз қалды. Кеше осы мекемеге барғанымызда, хостес қыздың қарым-қатынасы бізге өте жағымсыз әсер қалдырды. Қазақ тілінде қызмет көрсетпеді. Официанттан бос орын бар-жоғын сұраған кезде, хостес қыздың «Она что, не понимает? Я же сказала, все места забронированы» деген сөзін естідік. Біз қазақша сөйлеген кезде қарым-қатынасы суық әрі менсінбегендей болды. Ал орыс тілінде сөйлейтін қонақтармен әлдеқайда жылы, сыпайы сөйлескенін байқадық."
+        },
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_DfM9UGoCBpA_9",
+          "post_id": "DfM9UGoCBpA",
+          "text": "Сәлеметсіз бе! Пікіріңіз үшін рақмет. Giardino қызметкерлері қазақ тілін түсінеді және қазақ тілінде қызмет көрсете алады. Біз үшін әрбір қонаққа қай тілде сөйлесе де, бірдей құрмет пен ілтипат көрсету өте маңызды. Орын алған жағымсыз жағдай үшін шын жүректен кешірім сұраймыз. Пікіріңізді міндетті түрде назарға аламыз. Директіңізге жаздық Ізгі ниетпен, Giardino командасы"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "ниет",
+      "promotion_rule": "voiceless_coda_assimilation",
+      "distinct_posts": 1,
+      "occurrences": 1,
+      "observed_affixes": [
+        "пен"
+      ],
+      "harmony": "soft",
+      "coda": "voiceless",
+      "single_post_fast_track": true,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": false,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Standard lexicalized Kazakh noun ('ниет'); single-post fast-tracked; blocked by hardened RESERVED_NATIVE_ROOTS.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_DfM9UGoCBpA_9",
+          "post_id": "DfM9UGoCBpA",
+          "text": "Сәлеметсіз бе! Пікіріңіз үшін рақмет. Giardino қызметкерлері қазақ тілін түсінеді және қазақ тілінде қызмет көрсете алады. Біз үшін әрбір қонаққа қай тілде сөйлесе де, бірдей құрмет пен ілтипат көрсету өте маңызды. Орын алған жағымсыз жағдай үшін шын жүректен кешірім сұраймыз. Пікіріңізді міндетті түрде назарға аламыз. Директіңізге жаздық Ізгі ниетпен, Giardino командасы"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "сөйлеу",
+      "promotion_rule": "multi_post_paradigm",
+      "distinct_posts": 2,
+      "occurrences": 2,
+      "observed_affixes": [
+        "ге",
+        "ді"
+      ],
+      "harmony": "soft",
+      "coda": "voiced",
+      "single_post_fast_track": false,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": true,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Inflected verbal-noun ('сөйле' + '-у') of native verb 'сөйле'; blocked by RESERVED_NATIVE_ROOTS and is_inflected_native_variant().",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4003454774988669033_29069901315",
+          "post_id": "4003454774988669033_29069901315",
+          "text": "Шамамен бүгіннен бастап тредс желісі толықтай қазақша болып, тек қазақ тілді жазбалар оқып бастайтын секілдімін. Қазақтың таза қаріпі мен сөздеріне не жетсін. Таза қазақша жазамыз деп ойды қазақшалаймыз. Сосын ол ауызекі сөйлеуге көшеді. Солай \"шала\" қазақтық қалып, \"таза\" қазақтық болады. Ойлашы, өзге тілдің бір сөзін көрмейсің. Ай, ғажап болмақ."
+        },
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4009470100461427760_23484989870",
+          "post_id": "4009470100461427760_23484989870",
+          "text": "Қазақ тілін толықтай біле тұра, қазақша сөйлеуді ұятты санайтын, әдейі сөйлемейтін, және сауатсыз (әсіресе, Н мен Ң, И мен Й ді айыра алмайтын) адамдарды, бір бөлмеге тығып, 3 тонна дихлофос сеуіп тастау керек… Ерігіп қой сол)"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "сөйле",
+      "promotion_rule": "multi_post_paradigm",
+      "distinct_posts": 2,
+      "occurrences": 2,
+      "observed_affixes": [
+        "ген",
+        "йді"
+      ],
+      "harmony": "soft",
+      "coda": "voiced",
+      "single_post_fast_track": false,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": false,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Standard native Kazakh verb ('сөйле'); promoted via multi_post_paradigm; blocked by hardened RESERVED_NATIVE_ROOTS.",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4018631418820206257_29045704236",
+          "post_id": "4018631418820206257_29045704236",
+          "text": "- Типа қазақша түсінбейтін “қазақтар” кринж. - Бір бірімен орысша сөйлесетін “қазақтар” кринж. - Тілдің мәртебесін көтеруге жанталасып жатқанда орекеңдермен қосылып “елде басқа проблема жоқ па?” Деп жазатын “қазақтар” кринж. - Қала атауларын әдейі ескіше орысша айтатын “қазақтар” мен үшін Кринж"
+        },
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4003454774988669033_29069901315",
+          "post_id": "4003454774988669033_29069901315",
+          "text": "Шамамен бүгіннен бастап тредс желісі толықтай қазақша болып, тек қазақ тілді жазбалар оқып бастайтын секілдімін. Қазақтың таза қаріпі мен сөздеріне не жетсін. Таза қазақша жазамыз деп ойды қазақшалаймыз. Сосын ол ауызекі сөйлеуге көшеді. Солай \"шала\" қазақтық қалып, \"таза\" қазақтық болады. Ойлашы, өзге тілдің бір сөзін көрмейсің. Ай, ғажап болмақ."
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    },
+    {
+      "stem": "қалдыр",
+      "promotion_rule": "multi_post_paradigm",
+      "distinct_posts": 2,
+      "occurrences": 2,
+      "observed_affixes": [
+        "ды",
+        "ған"
+      ],
+      "harmony": "hard",
+      "coda": "voiced",
+      "single_post_fast_track": false,
+      "in_hardened_reserved_guard": true,
+      "inflected_native_variant": true,
+      "preliminary_classification": "native_standard_or_inflected",
+      "linguistic_note": "Standard native Kazakh causative verb ('қал-' + '-дыр'); blocked by RESERVED_NATIVE_ROOTS and is_inflected_native_variant().",
+      "context_snippets": [
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_4015587581730241584_39904818213",
+          "post_id": "4015587581730241584_39904818213",
+          "text": "Giardino кафетерийіндегі қызмет көрсету мәдениетіне көңіліміз қалды. Кеше осы мекемеге барғанымызда, хостес қыздың қарым-қатынасы бізге өте жағымсыз әсер қалдырды. Қазақ тілінде қызмет көрсетпеді. Официанттан бос орын бар-жоғын сұраған кезде, хостес қыздың «Она что, не понимает? Я же сказала, все места забронированы» деген сөзін естідік. Біз қазақша сөйлеген кезде қарым-қатынасы суық әрі менсінбегендей болды. Ал орыс тілінде сөйлейтін қонақтармен әлдеқайда жылы, сыпайы сөйлескенін байқадық."
+        },
+        {
+          "batch_id": "batch_20261102T141012Z",
+          "comment_id": "th_DfM9UGoCBpA_13",
+          "post_id": "DfM9UGoCBpA",
+          "text": "2 гисқа қалдырған отзывымды өшіріп тастаған"
+        }
+      ],
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "allowed_verdicts": [
+        "PENDING_NATIVE_REVIEW",
+        "CONFIRMED_NATIVE",
+        "CONFIRMED_LOANWORD"
+      ],
+      "reviewer_notes": ""
+    }
+  ]
+}

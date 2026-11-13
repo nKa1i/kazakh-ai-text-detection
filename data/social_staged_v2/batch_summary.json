@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "output_dir": "data/social_staged_v2",
+  "batch_files": [
+    "batch_001.json",
+    "batch_002.json",
+    "batch_003.json",
+    "batch_004.json",
+    "batch_005.json",
+    "batch_006.json",
+    "batch_007.json"
+  ],
+  "total_verified_comments": 342,
+  "excluded_leakage_matches": 275,
+  "excluded_duplicates": 627,
+  "source_breakdown": {
+    "threads_staged": 7,
+    "threads_live": 76,
+    "reviews_2gis": 130,
+    "mangi_nlp": 129
+  },
+  "live_threads_status": "fetched",
+  "live_threads_count": 76
+}

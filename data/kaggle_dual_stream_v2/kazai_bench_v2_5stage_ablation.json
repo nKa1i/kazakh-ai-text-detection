@@ -1,0 +1,73 @@
+{
+  "stages": {
+    "Stage 1: KazRoBERTa Pure": {
+      "test_roc_auc": 0.9788749999999999,
+      "test_f1": 0.8972972972972973,
+      "test_accuracy": 0.905,
+      "test_eer": 0.06999999999999998,
+      "cross_domain_roc_auc": 0.9560000000000001,
+      "cross_domain_f1": 0.8711111111111111,
+      "cross_domain_accuracy": 0.884,
+      "gate_mean": 1.0,
+      "gate_std": 0.0
+    },
+    "Stage 2: KazRoBERTa + Hybrid FST": {
+      "test_roc_auc": 0.7532249999999999,
+      "test_f1": 0.4647887323943662,
+      "test_accuracy": 0.62,
+      "test_eer": 0.3275,
+      "cross_domain_roc_auc": 0.7054560000000001,
+      "cross_domain_f1": 0.4228571428571429,
+      "cross_domain_accuracy": 0.596,
+      "gate_mean": 1.0,
+      "gate_std": 0.0
+    },
+    "Stage 3: Single-Stream KazRoBERTa + SupCon": {
+      "test_roc_auc": 0.9826,
+      "test_f1": 0.9326683291770573,
+      "test_accuracy": 0.9325,
+      "test_eer": 0.06999999999999998,
+      "cross_domain_roc_auc": 0.955504,
+      "cross_domain_f1": 0.9042769857433809,
+      "cross_domain_accuracy": 0.906,
+      "gate_mean": 1.0,
+      "gate_std": 0.0
+    },
+    "Stage 4: Dual-Stream KazRoBERTa + MorphemeEncoder (CE-Only)": {
+      "test_roc_auc": 0.9789,
+      "test_f1": 0.9333333333333333,
+      "test_accuracy": 0.935,
+      "test_eer": 0.06749999999999998,
+      "cross_domain_roc_auc": 0.963568,
+      "cross_domain_f1": 0.9033613445378151,
+      "cross_domain_accuracy": 0.908,
+      "gate_mean": 0.5240975022315979,
+      "gate_std": 0.11266060918569565
+    },
+    "Stage 5: Morpho-SupCon KazRoBERTa Full Dual-Stream": {
+      "test_roc_auc": 0.982325,
+      "test_f1": 0.9405684754521964,
+      "test_accuracy": 0.9425,
+      "test_eer": 0.06749999999999998,
+      "cross_domain_roc_auc": 0.952688,
+      "cross_domain_f1": 0.886021505376344,
+      "cross_domain_accuracy": 0.894,
+      "gate_mean": 0.5104642510414124,
+      "gate_std": 0.12383751571178436
+    }
+  },
+  "mcnemar_test": {
+    "s5_vs_s1": {
+      "statistic": 11.529411764705882,
+      "p_value": 0.0006850368653792266,
+      "b": 16,
+      "c": 1
+    },
+    "s5_vs_s4": {
+      "statistic": 0.4444444444444444,
+      "p_value": 0.5049850750938457,
+      "b": 6,
+      "c": 3
+    }
+  }
+}

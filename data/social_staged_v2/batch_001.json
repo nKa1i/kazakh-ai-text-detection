@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "batch_001",
+  "source_query": "disjoint_social_v2",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "verified": true,
+  "items": [
+    {
+      "comment_id": "th_post_unknown_18",
+      "post_id": "post_unknown",
+      "text_anonymized": "Бариста? Бариста ушын кандай оку диплом болуы кажет . Тусынем , если мемелекеттык жумыс , мугалым ,бухгалтер. Айтшник болса . Кофе кою га кандай резюме кажетттт",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_staged",
+      "sha256": "8b05f8dbfc23408b351025a6b351ef5b3e67ef738e8050354c882cfe8fb5e72e"
+    },
+    {
+      "comment_id": "th_post_unknown_22",
+      "post_id": "post_unknown",
+      "text_anonymized": "Отып кетты",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_staged",
+      "sha256": "2ba228dbc2f8cbcf0e3074958202095030a7964066f20031203e1f37a33fc498"
+    },
+    {
+      "comment_id": "th_DfNvDxnCAwv_7",
+      "post_id": "DfNvDxnCAwv",
+      "text_anonymized": "Керемет.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_staged",
+      "sha256": "e2c6f8db1e73ce7349a858bb98342d34be5407596e6f5a1065c11edacae40ffe"
+    },
+    {
+      "comment_id": "th_DfNvDxnCAwv_13",
+      "post_id": "DfNvDxnCAwv",
+      "text_anonymized": "Қандай сұлу қыз",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_staged",
+      "sha256": "80e0b942d5af00eee9a27491716adb2ed354f986a87ee093fb61e02c1479bde6"
+    },
+    {
+      "comment_id": "th_DfNZ4ofFbg4_12",
+      "post_id": "DfNZ4ofFbg4",
+      "text_anonymized": "шынымен кринге",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_staged",
+      "sha256": "3445c0b98eb97ba662ba8568566d2d7b2d6c8b8b0c41d232c6b7a3405e13e5a8"
+    },
+    {
+      "comment_id": "th_DfNZ4ofFbg4_14",
+      "post_id": "DfNZ4ofFbg4",
+      "text_anonymized": "Иәәә",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_staged",
+      "sha256": "38c2dba7a4eb9ce7df71efc5207aca87e299d2803fce33920410f3d6413621df"
+    },
+    {
+      "comment_id": "th_4004624443556541783_66997363462",
+      "post_id": "4004624443556541783_66997363462",
+      "text_anonymized": "Самый Волшебный летник и веранда в Алматы Сходите на этих выходных, пока погода ещё позволяет Giardino, Курмангазы 79",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_staged",
+      "sha256": "5f5dbff1ca5f5337989ac254fcf551ef6c73c0a5d32688146e2a81c839db15e4"
+    },
+    {
+      "comment_id": "th_DfrGvN8CDDw_6",
+      "post_id": "DfrGvN8CDDw",
+      "text_anonymized": "Жанна Рахмет",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "1a02322517d2afd99a42ca114b1c20ec6110bb509b28b7299296bf1dbf17618e"
+    },
+    {
+      "comment_id": "th_DfrGvN8CDDw_17",
+      "post_id": "DfrGvN8CDDw",
+      "text_anonymized": "Национальный Тренер,Амбассадор ICG(сайкл) Эксперт-тренер Презентер Конвенций Координатор ГП @user_anon Gym Тренер твоей мечты Влюбляю в фитнес ра",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "b7d85370b186ad437aef71513c1712ce88b618ae73bb46896fad404028eca42b"
+    },
+    {
+      "comment_id": "th_4028035108199487281_38193805196",
+      "post_id": "4028035108199487281_38193805196",
+      "text_anonymized": "Қытай адресімен заказ беру жоғалып кеткен жоқ екен Жана посттағы адресті Пиндуодуоға қосып, заказда соны таңдайсың. Доставкасын бұрынғыдай салмағына қарай төлейсің",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "12ba2f47dc76374c0c56bf1149573e69524cbe8327bce78cea8d805bc76c3efb"
+    },
+    {
+      "comment_id": "th_4021564081974413652_77725357944",
+      "post_id": "4021564081974413652_77725357944",
+      "text_anonymized": "Пиндоштан заказ бердім адрес осылай жазылып кетті бірақ бұл жерде Қытайдағы складтың адресі болу керек дейді. Енді не істеуге болады қалай отмена жасауға болады",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "ca6f5d09f5a1ecc8fb1422a5b00bcba59894fb261c829c14d306c9461d9f98be"
+    },
+    {
+      "comment_id": "th_4028022752157701009_63024279161",
+      "post_id": "4028022752157701009_63024279161",
+      "text_anonymized": "Маған бұрынғыдай заказ берген удобный. Товарды аласың, доставкасын салмағына қарай төлейсің Осы вариантпен әлі де алдыруға болады . Жаңа посттың Қытай адресін таңдау керек",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "669fb55b2cdeabda0eddf6051ba016f0185e7215706f68231e317e8749234045"
+    },
+    {
+      "comment_id": "th_DfpJZxfANqa_22",
+      "post_id": "DfpJZxfANqa",
+      "text_anonymized": "Здравствуйте можете блинница артикул дать",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "af217ee56a39ef32b1a70ca9ccbf2ecbf4bc95b7200e5523d9ad4a1abd22f9a2"
+    },
+    {
+      "comment_id": "th_DfpJZxfANqa_60",
+      "post_id": "DfpJZxfANqa",
+      "text_anonymized": "Провожу трансформационную игру \"Асанте\" г. Алматы и по всему миру Организатор девичников, дней рождений и бизнес мероприятий",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "1624eb6d590b4c87ed129b32ddb9e4847177f215456dcea6c9015d7be0e9d35c"
+    },
+    {
+      "comment_id": "th_Dfj3Jr_jOyx_8",
+      "post_id": "Dfj3Jr_jOyx",
+      "text_anonymized": "Мико болу керек #Царь",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "298fd323fc8a916bfa0533a8ee0a648ff31912bfbd2e1deb30e77abc63821f77"
+    },
+    {
+      "comment_id": "th_Dfj3Jr_jOyx_14",
+      "post_id": "Dfj3Jr_jOyx",
+      "text_anonymized": "Кадры | Подбор | Customer Support Закрываю 3 направления: +Кадровый учет +Поиск сотрудников +Работа с клиентами Удаленно. Любой бизнес. Вопросы ЛС",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "17e14d1a03c2f3ae2261d900f84c52d67aaa91f79b34602bcff52bbc57cc7df9"
+    },
+    {
+      "comment_id": "th_Dfj3Jr_jOyx_25",
+      "post_id": "Dfj3Jr_jOyx",
+      "text_anonymized": "Пижама және іш киім Ыңғайлы әрі табиғи маталардан Астана Қазақстан бойынша жеткізу Тапсырыс беру ↘",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "a7b7a5f10b01071512eb2b38a2d75b81a88f40d5112eb7d4d0064648b7a2bf7b"
+    },
+    {
+      "comment_id": "th_Dfj3Jr_jOyx_29",
+      "post_id": "Dfj3Jr_jOyx",
+      "text_anonymized": "30 жасар бойдақ",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "37748ffbb5e844b5f8c9a835cfab8888c38c42cb828d89dbea6ca0e64b83fe67"
+    },
+    {
+      "comment_id": "th_Dfj3Jr_jOyx_36",
+      "post_id": "Dfj3Jr_jOyx",
+      "text_anonymized": "Барлық сұрақтарыңызға жауапты Kaspi Гид сервисінен таба аласыз | Ответы на все ваши вопросы — в сервисе Kaspi Гид.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "01114429e0513093139302aa3412f5f00dbcb930c5bacf7a6efbe310266e1a8b"
+    },
+    {
+      "comment_id": "th_Dfj3Jr_jOyx_44",
+      "post_id": "Dfj3Jr_jOyx",
+      "text_anonymized": "Возвраты должны быть платными.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "882a275f7ba95ef22fa7ad4b3842a5f85c69ae8f95bfca29d850ece1ca38587a"
+    },
+    {
+      "comment_id": "th_Devz5i8DZN1_15",
+      "post_id": "Devz5i8DZN1",
+      "text_anonymized": "Делюсь выгодными покупками WB | Kaspi Лучшие цены и скидки",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "d1dee4a4d7b0b35c6670b78b77940a2bff9d813bdbb304917044742868af1187"
+    },
+    {
+      "comment_id": "th_4006929780163011040_31840996859",
+      "post_id": "4006929780163011040_31840996859",
+      "text_anonymized": "Ищу работу каспи менеджером. Полностью ведение магазина: Создание карточек, выгрузка товаров в магазин, ведение отчетов и запуск рекламы Опыт более 5 лет Ватсап [PHONE]",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "dc7a50951d0e31b870472a38e9e2edb600f1cfa75143e1796ee347e880312e44"
+    },
+    {
+      "comment_id": "th_DfhQ7zBDk_W_21",
+      "post_id": "DfhQ7zBDk_W",
+      "text_anonymized": "попробуйте продублировать на",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "1ecce386b333cf08714eed6a45076ce470e9bf3db242845e1895b30eee38e064"
+    },
+    {
+      "comment_id": "th_DfXe_iDDpkS_17",
+      "post_id": "DfXe_iDDpkS",
+      "text_anonymized": "Давайте обсудим",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "496eff5e0dabd7babfba93928c2c5756c8d9d4c0745171724345b9ce638c723e"
+    },
+    {
+      "comment_id": "th_DflYgx_DSqT_26",
+      "post_id": "DflYgx_DSqT",
+      "text_anonymized": "Еркінбек Ахмедияр Мышечная Дистрофия Дюшенна Нужна генная терапия Elevidys~ 2 900 000$ Kaspi/Halyk [PHONE] Fariza M (mama)",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "c6f783206f94203438c1c9f72f10ec98d516bf5053a82b93008d0d6b81d905a4"
+    },
+    {
+      "comment_id": "th_DflYgx_DSqT_29",
+      "post_id": "DflYgx_DSqT",
+      "text_anonymized": "Давайте поддержим",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "241792a3a58303b6287c091be7356c09dc37ef0873432f4956918ac82959f8f6"
+    },
+    {
+      "comment_id": "th_DflYgx_DSqT_36",
+      "post_id": "DflYgx_DSqT",
+      "text_anonymized": "Алла ешкімді баламен сынамасыншы",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "42821be087dba519ce663cfcbdeb05bf73063fb4ef9d5335a9ceede9af3a08ec"
+    },
+    {
+      "comment_id": "th_DflYgx_DSqT_40",
+      "post_id": "DflYgx_DSqT",
+      "text_anonymized": "Сауығып кетеді,Алла каласа",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "794aac51803ffcaa78686ed89aeb96a86780596e27679954e3585ce5262a2fee"
+    },
+    {
+      "comment_id": "th_DflYgx_DSqT_42",
+      "post_id": "DflYgx_DSqT",
+      "text_anonymized": "Аумин бәріміз көмек берейік",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "9082b64877201dba3595c4201af82276d6d3276a443eb43ddea2ce5307a60a2a"
+    },
+    {
+      "comment_id": "th_DcwpTwEApGS_18",
+      "post_id": "DcwpTwEApGS",
+      "text_anonymized": "Бухгалтер | 3 жыл тәжірибе",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "a7c666b057b11021a462d62288fe9660d33f073a8f1065d32dbdb98fb2a54894"
+    },
+    {
+      "comment_id": "th_4025140368693656074_75728128368",
+      "post_id": "4025140368693656074_75728128368",
+      "text_anonymized": "екі воздухан “желдетеміз” деп бір-бірімізге реально ғашық болып қалғанда:",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "8bbd9089cbb4dbf4ec6bbf924ccffac4fd64c922e50358a97ca7692fa28b4958"
+    },
+    {
+      "comment_id": "th_4017277930400680488_58838984051",
+      "post_id": "4017277930400680488_58838984051",
+      "text_anonymized": "Қиялдап отырып оның шын өмірде орындалмайтыны есіңе түсіп кеткенде:",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "3696296cef1770ecca843759c653a3f4051fbeee10e57aa40ddf8927ef2e2380"
+    },
+    {
+      "comment_id": "th_4010600769971298881_71581933180",
+      "post_id": "4010600769971298881_71581933180",
+      "text_anonymized": "Біреудің көңілінен шыққан жақсы ғо, бірақ өзіңнің көңіліңді тапқан дұрыс (ауру болғың келмесе)",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "b5c8dabde246085df28d1a5816875537ea092238dbcfd8c0cbf089c377cffdd6"
+    },
+    {
+      "comment_id": "th_4011599328207975494_17143631361",
+      "post_id": "4011599328207975494_17143631361",
+      "text_anonymized": "Құдай көріп тұр, шынымен ғашық болғым келеді, бірақ:",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "cd4f11a43de83c7f76e88748a5faa73e0b90515d03a5bc4276edee43f63e0ebe"
+    },
+    {
+      "comment_id": "th_4012646903178626666_63432414713",
+      "post_id": "4012646903178626666_63432414713",
+      "text_anonymized": "Сенің кесіріңнен бывшийың енді краш қыздарға подкат жасауға болады деп сенеді",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "3a6e64f22d9731d835ddb142b256cf59673277cd436d2a0d5f788ab2e4cb44b4"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_7",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Ең кринж өлең жолдары: Сенің күліп тұрып жылағаның әдемі",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "2bdfcffdbcf6e04edc2ae08964dfdede828f504c1c0629c006b9012b26771b70"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_9",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "бәрі өз бабымен",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "f32d122e78cbe01f409f87e327a3725e8b60b3332e791fd737a45c3843dc34bc"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_18",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Гений , миллиардер, плэйбой, филантроп.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "fb7d8231da422da308bc8af0014b496a214e76c85b97f7d41a866b1869e1459f"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_21",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Дәмді бургер Жақсы көңіл-күй Барханға қош келдіңіз! ‍",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "75934aa03417f3efeac0db392ef569307f0e4727573a106f5dd3ac28043adc9c"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_24",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Жылап тұрып кешірім сұрағаның әдемі ‍",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "fdb0b9feff485215893b5bb64066c61384957d1152f72eb62ce2c64792fbb907"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_26",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "“Келін болшы ауылға” деген де бар",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "470d605b17ce1235c4695b99a4ce9abe1dccf898f2614b5c2bd8463333f319fa"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_28",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "«мен сені алып қашып кетем ауылға” деген ше",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "38f7de7abe46f80c9ba536bb0c32ff1ff8ccfa6bbd9eea578e2119975c405ec4"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_29",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Келдiм қайдан? Қайтсем пайдам? Өлгеннен соң не болам?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "2998aff96c9490361579c570c65bfb5fc0a49513f692336bd60a8c789a571883"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_31",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Көп қызықпайтын анаған, мынаған.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "2926adaaf8c6d0f67fb5be457f1cd40087b091676160288bd1694d269307fb9d"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_33",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Сағынған, бағынған Келші деп жалынған Сол жанның қадірін біл Ол ару саған тек саған иіледі Себебі иек сені сүйіп еді Сен үшін сұлу боп боянады Ең ғажап көйлегін киінеді Сен басқа біреуге бармасын деп….. Басқаға ғашық боп қалмасын деп….",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "c8cfa26021a6eeb148d40397a78399a0cea0e8817c35459708310a2f377aad91"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_34",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Бұтақтарым өтіп жатса, неге тіркелмеске? Almaty",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "97464009215e897acd69a639812f329910112a4486f9096be04984e90170312e"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_36",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Көзіңе шөпті салсада, өзіңе қиын болсада төзбейсің неге?!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "642834a9eaedda80e62a8f976ee77ce18058572adf9bc06cb5a86474fff04467"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_37",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "Қарапайым жан-жақты Фельдшер‍ Без ЕНТ- ЖОО оқу орнына менімен бірге дайындал",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "e0bf1d6fcc554df86657a9bc2830865269bc4af20e2c78058c9b8ca2189f609f"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_39",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "келін болсаң ауылға жаным Фа Фа Фарида сиыр сауып жүн түту сенің мойныңда",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "8b545527914eec4f1c66d17c4e66d2c0797316ece482c858a67b4722fc3f3e04"
+    },
+    {
+      "comment_id": "th_DTuzUemCE14_44",
+      "post_id": "DTuzUemCE14",
+      "text_anonymized": "“Ұнап қалдың анама” - бар екен ғой тағы",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "threads_live",
+      "sha256": "376f13fc03be18997bcf0635d7eb0510d5657f54bdba88ef2255e54b33374eb6"
+    }
+  ]
+}

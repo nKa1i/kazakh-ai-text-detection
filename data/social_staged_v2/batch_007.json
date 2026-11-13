@@ -1,0 +1,429 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "batch_007",
+  "source_query": "disjoint_social_v2",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "verified": true,
+  "items": [
+    {
+      "comment_id": "mangi_c_200_0",
+      "post_id": "mangi_qa_00035",
+      "text_anonymized": "Қазақстан 1991 жылдың 16 желтоқсанында тәуелсіздік жариялады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "986e04c7a90c681019cb231505f391adc66f5f7b6bac5d1a63e44bbf912903da"
+    },
+    {
+      "comment_id": "mangi_c_203_0",
+      "post_id": "mangi_inst_00076",
+      "text_anonymized": "Қазақстан — аумағы 2,7 млн шаршы км, халқы 19 млн астам, астанасы Астана болатын Орталық Азия мемлекеті.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "04bcd8ecadae4e24583957448c2c0233c8771d49bb5d85c0c2ababd974bcb8aa"
+    },
+    {
+      "comment_id": "mangi_c_207_0",
+      "post_id": "mangi_qa_00031",
+      "text_anonymized": "Қазақстанның астанасы — Астана.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "aacb30f5a486246b8074934667d3af8a1e3014fb0f96d50227c6da9593487e7d"
+    },
+    {
+      "comment_id": "mangi_c_210_0",
+      "post_id": "mangi_inst_00086",
+      "text_anonymized": "Жер ана — бізге берген ырыс-ас, Гүл-жапырақ, мол табиғат, таза жаз. Оны сүй, аяла, бауырыңа бас, Болашаққа мирас болсын ата-жаз.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "07b354ef235a7a570fee75b5770a116e75b59c6beec2235979e45a759cfe14a2"
+    },
+    {
+      "comment_id": "mangi_c_213_0",
+      "post_id": "mangi_sent_00148",
+      "text_anonymized": "Жол апаттары саны өсуде.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "312e561f90336c7e6d81cc6820ebf5f992305d109d2682fd1307839354407dc6"
+    },
+    {
+      "comment_id": "mangi_c_215_0",
+      "post_id": "mangi_gram_00071",
+      "text_anonymized": "Зат есімнің табыс септігін жасаңыз: «кітап»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "ac4246504a9977a60c4c00b563aee01810f7776c7e2c1859105c865b980d6bdb"
+    },
+    {
+      "comment_id": "mangi_c_224_0",
+      "post_id": "mangi_trans_ru_kz_00118",
+      "text_anonymized": "Ол дәрігер болып жұмыс істейді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "1cc7a328c985071f12eb0160ddaee3ec58b7029378bd42fa54a191cc1809c45d"
+    },
+    {
+      "comment_id": "mangi_c_225_0",
+      "post_id": "mangi_trans_ru_kz_00110",
+      "text_anonymized": "Мен мектепте жұмыс істеймін.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "74c19f0e2d9adb3b654be63c30dd8b354dd1961d6a08d8433bbc0ad13abcd53c"
+    },
+    {
+      "comment_id": "mangi_c_232_0",
+      "post_id": "mangi_qa_00148",
+      "text_anonymized": "Мемлекеттік тіл — қазақ тілі. Орыс тілі ресми қарым-қатынасты жүзеге асыру тілі мәртебесіне ие.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "5495b651837b5881c9a8c3796b340e9b527290e47553509e25300d729c78bfc7"
+    },
+    {
+      "comment_id": "mangi_c_240_0",
+      "post_id": "mangi_trans_en_kz_00165",
+      "text_anonymized": "Бүгін сыртта суық.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "cd70f06bfbacc41139cc7238ae2b356dc146e86da9d1c529c335e142813d3c89"
+    },
+    {
+      "comment_id": "mangi_c_242_0",
+      "post_id": "mangi_inst_00039",
+      "text_anonymized": "Тақырып: ғылым / медицина / жаңалық.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d1126a0fc1ca00d8780bce28312eb448883c5c4f90f936dda76836785f958943"
+    },
+    {
+      "comment_id": "mangi_c_243_0",
+      "post_id": "mangi_inst_00090",
+      "text_anonymized": "Бауырсаққа қажетті өнімдер: • Ұн — 500 г • Жылы су — 250 мл • Тұз — 1 шай қасық • Қант — 1 ас қасық • Ашытқы — 10 г • Май (қуыруға) — 500 мл",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "332e7806322340d159420af8c3fd6e73524b38062a5d9389ada301b4d5fab005"
+    },
+    {
+      "comment_id": "mangi_c_245_0",
+      "post_id": "mangi_inst_00046",
+      "text_anonymized": "жылы — суық үлкен — кіші жақсы — жаман ертеңгі — кешкі",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "97a1a8a1f6a92b103ba558699c28ef17e1f057f312adce6e735ede774424935f"
+    },
+    {
+      "comment_id": "mangi_c_251_0",
+      "post_id": "mangi_gram_00121",
+      "text_anonymized": "Сөйлемді болымсыз түрге айналдырыңыз: «Ол мектепке барды.»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "c98029ffc8b38906d0bf8252f4096c8ae8e519c2226f13594cbb9d120cd8136a"
+    },
+    {
+      "comment_id": "mangi_c_255_0",
+      "post_id": "mangi_trans_ru_kz_00024",
+      "text_anonymized": "Бұл өте дәмді!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "dd024879cc118643638cd1031b1781790955118917442514cb7556a04931c653"
+    },
+    {
+      "comment_id": "mangi_c_260_0",
+      "post_id": "mangi_inst_00077",
+      "text_anonymized": "Қазақстанның астанасы — Астана қаласы, ел орталығында орналасқан.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "781eb04155e82ff550d65efd4e57fb873ce2944922da7a67d81cc69d143b44f4"
+    },
+    {
+      "comment_id": "mangi_c_261_0",
+      "post_id": "mangi_qa_00131",
+      "text_anonymized": "Бешбармақ — қазақтың ұлттық тағамы, теседе пісірілген ет пен жайма нанның қосындысы. «Бес саусақ» деген мағынаны білдіреді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "5686260788e61cb52897c5d6056ccbe8fb48781c2c00f8535efe2be1a6ba2fe8"
+    },
+    {
+      "comment_id": "mangi_c_266_0",
+      "post_id": "mangi_trans_en_kz_00170",
+      "text_anonymized": "Жаңа жылыңызбен!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "4ff58c27aa1f8e938900c0f49dded0c5372252c6d5339eef0a172f850af7398a"
+    },
+    {
+      "comment_id": "mangi_c_270_0",
+      "post_id": "mangi_qa_00015",
+      "text_anonymized": "Наурыз — Жаңа жыл мейрамы (21 наурыз), табиғаттың оянуын, жаңа өмірді, тазалықты символдайды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "4f3b775a32d8320ff547135734359cfc7855147e39411146d654bf0337a54b28"
+    },
+    {
+      "comment_id": "mangi_c_275_0",
+      "post_id": "mangi_qa_00022",
+      "text_anonymized": "Атақты университеттер: ҰАУ (Назарбаев Университеті), Әл-Фараби атындағы ҚазҰУ, Л.Н. Гумилев атындағы ЕҰУ.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "0807601b60235fff274ff5208840ba766e157dc56493703b839cf36f08715ad4"
+    },
+    {
+      "comment_id": "mangi_c_278_0",
+      "post_id": "mangi_trans_en_kz_00132",
+      "text_anonymized": "Үлкен рахмет.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "e3f6ff787761d0bf1f184daf0fd25557cf61d2726d182503c0bb1d44da117423"
+    },
+    {
+      "comment_id": "mangi_c_291_0",
+      "post_id": "mangi_inst_00094",
+      "text_anonymized": "— Сәлеметсіз бе! — Сәлеметсіз бе! Сізге не керек? — Маған бір кг алма мен екі кг қызанақ беріңізші. — Жақсы. Алма кг-ы 400 теңге, қызанақ 350 теңге. Жалпы 1450 теңге болады. — Міне, 1500 теңге. — Алыңыз, 50 теңге қайтарым. Рахмет! — Рахмет, сау болыңыз!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "0d3f2facffd5c7888f7ff90ced52263ea9356f781247e73be15e9954c6ede0b2"
+    },
+    {
+      "comment_id": "mangi_c_302_0",
+      "post_id": "mangi_inst_00058",
+      "text_anonymized": "Дұрыс нұсқа: «Бала мектепке барды.» — «бардың» орнына «барды» болуы керек, өйткені сөйлем үшінші жақта тұр.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b20a3965d8653387f228512f5f2f9a8fc9d0307d2df89fc00ac8650bc54c48f6"
+    },
+    {
+      "comment_id": "mangi_c_309_0",
+      "post_id": "mangi_trans_ru_kz_00068",
+      "text_anonymized": "Сіздің атыңыз кім?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "a16612e77116862e8a1a99d55e900291a8cdede3295114a26fcc2e0d2aee758a"
+    },
+    {
+      "comment_id": "mangi_c_311_0",
+      "post_id": "mangi_qa_00123",
+      "text_anonymized": "Қазақ тілі түркі тілдер отбасына, оның ішінде қыпшақ тобына жатады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "738f5e5f04a436cb54e4ba16966e66f752c3916bb4bf0ea135336070a4e7eead"
+    },
+    {
+      "comment_id": "mangi_c_314_0",
+      "post_id": "mangi_trans_en_kz_00156",
+      "text_anonymized": "Өтінемін, маған көмектесіңіз.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "06ad3d336ae25e08df4548f2da1c94c5b52d853f0db869418fdaded742688882"
+    },
+    {
+      "comment_id": "mangi_c_320_0",
+      "post_id": "mangi_qa_00029",
+      "text_anonymized": "Қазақстан БҰҰ, ШЫҰ, ЕАЭО, ТМД, ЕҚЫҰ және басқа ұйымдардың мүшесі.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "503ed9058b8eb6d8602b5627c7eeac18a0a1678d4b579374d79d1d9da7fcead2"
+    },
+    {
+      "comment_id": "mangi_c_340_0",
+      "post_id": "mangi_inst_00067",
+      "text_anonymized": "Екі мың жиырма бес",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "a39b4a943bfd0367516d0e35dae6992b7614d6f04ebf7e5da0b3e192dd499ccc"
+    },
+    {
+      "comment_id": "mangi_c_352_0",
+      "post_id": "mangi_trans_ru_kz_00172",
+      "text_anonymized": "Маған қазақ асханасы ұнайды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "3f88d6cb3bcf6d8d2eef98dc170f948f42ee07c77f030d3d863b777c11e7a34e"
+    },
+    {
+      "comment_id": "mangi_c_354_0",
+      "post_id": "mangi_trans_ru_kz_00120",
+      "text_anonymized": "Бүгін үлкен мейрам.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b0d6776544415e09494704e08726367d1c763dcf42c9fc928bb0d12f4d660a55"
+    },
+    {
+      "comment_id": "mangi_c_379_0",
+      "post_id": "mangi_trans_en_kz_00035",
+      "text_anonymized": "Бүгін күн жарқырап тұр.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "bd9c1d6df067d659a3597fc4c7e5f554e642f4c2d1136b735b4d612fb9482364"
+    },
+    {
+      "comment_id": "mangi_c_391_0",
+      "post_id": "mangi_trans_en_kz_00089",
+      "text_anonymized": "Денсаулық — байлық.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "45a7507c2ada23b4b373d5a8cdee5aca8cb56219e7eace24f73005364e67432c"
+    },
+    {
+      "comment_id": "mangi_c_395_0",
+      "post_id": "mangi_trans_en_kz_00044",
+      "text_anonymized": "Балалар мектепте.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "6dcd2d2582658317de3cc72b2d5c44a08eb8144604b3b79acb9facbaf75bbe2b"
+    },
+    {
+      "comment_id": "mangi_c_417_0",
+      "post_id": "mangi_inst_00060",
+      "text_anonymized": "Бүгін ауа райы өте жақсы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d7c3081f8e85f6116c92cd79118e3a7c7c3d16fa6c83f669259b627d1f150336"
+    },
+    {
+      "comment_id": "mangi_c_435_0",
+      "post_id": "mangi_inst_00055",
+      "text_anonymized": "Дұрыс тәртіп: 2) Ол кітапханаға барды. 4) Кітапхана есігін ашты. 1) Содан кейін кітапты оқыды. 3) Ол үйіне оралды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "69c7418e778e4d0e3871359bba679319a677b77f31a7b74021450790cf2fbc23"
+    },
+    {
+      "comment_id": "mangi_c_437_0",
+      "post_id": "mangi_qa_00068",
+      "text_anonymized": "Қазақстанда негізінен континенттік климат болады: жазы ыстық, қысы суық.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "0f97a499942759321c485c0603d290b93501da5e46faa738b1276fce012ab008"
+    },
+    {
+      "comment_id": "mangi_c_438_0",
+      "post_id": "mangi_trans_en_kz_00138",
+      "text_anonymized": "Ол талантты әнші.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "92acb43cae9d864468e78352db231e93f0f067dc0cd398f21149c81e016c3736"
+    },
+    {
+      "comment_id": "mangi_c_450_0",
+      "post_id": "mangi_trans_en_kz_00127",
+      "text_anonymized": "Бұл кітап өте қызықты.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "90f21739db95ca1afad990b349987c1a1ae4afa848e66b4ff143b5580cdcf633"
+    },
+    {
+      "comment_id": "mangi_c_467_0",
+      "post_id": "mangi_inst_00038",
+      "text_anonymized": "Құрметті әріптес! Сіздің компанияңызбен ынтымақтастықты нығайту мақсатында іскерлік кездесу ұйымдастыруды ұсынамыз. Ыңғайлы уақыт пен орынды белгілей аласыз ба? Жауабыңызды күтемін. Құрметпен, [Аты-жөні]",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "cd0421887b5b669f4bc3e63ca042982ccc2a02407df9a36095518398217d20a3"
+    },
+    {
+      "comment_id": "mangi_c_473_0",
+      "post_id": "mangi_trans_en_kz_00106",
+      "text_anonymized": "Мен өлең оқуды ұнатамын.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "9346b502b233c74087f928bad3211b208e2a8eb877a239754beb0feebd910d26"
+    },
+    {
+      "comment_id": "mangi_c_475_0",
+      "post_id": "mangi_inst_00018",
+      "text_anonymized": "1. Климаттың өзгеруіне не себеп болады? 2. Климат өзгерісінің адамзатқа тигізетін зардаптары қандай? 3. Парниктік газдар дегеніміз не? 4. Климат өзгерісін тоқтату үшін не істеу керек? 5. Париж келісімі не туралы?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "ac19fcfcae8f6b4a8d80996e809e100536c65dcbf2726ca65ce4b228b53edbc2"
+    },
+    {
+      "comment_id": "mangi_c_507_0",
+      "post_id": "mangi_inst_00059",
+      "text_anonymized": "Қайырлы күн! Сіздің атыңыз кім?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "aac523501cf22f52d717502a4fadfa57372de6bd07e37fead0e38f62bb4c0106"
+    }
+  ]
+}

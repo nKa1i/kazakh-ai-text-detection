@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "batch_003",
+  "source_query": "disjoint_social_v2",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "verified": true,
+  "items": [
+    {
+      "comment_id": "rev2gis_c_18",
+      "post_id": "rev2gis_18",
+      "text_anonymized": "Тапсырысты 1.5 сағат күттім. Ашты емес таңдаған болатынмын, оған қарамай ашты жасады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "fc4333302b4b87170a96b158f4824a826ca09d69ae8833f4ed238cffe12db733"
+    },
+    {
+      "comment_id": "rev2gis_c_19",
+      "post_id": "rev2gis_19",
+      "text_anonymized": "Өте баяу қызмет көрсету, тамақ дәмді емес.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "5ec0d441dec36b97ef7fd36b466e2bda2d92b555dc189ec662b72a781d9587d5"
+    },
+    {
+      "comment_id": "rev2gis_c_20",
+      "post_id": "rev2gis_20",
+      "text_anonymized": "Өте жақсы өте жақсы",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "2167aead7ac2ad7af40c45d660b7ca0fc99014bcbeaeaaa10d95708bcbb2df02"
+    },
+    {
+      "comment_id": "rev2gis_c_21",
+      "post_id": "rev2gis_21",
+      "text_anonymized": "Кофе қышқыл сүттен жасалған қорқынышты болды. Нан өнімдері кешегі күннен қалған.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "cd4e6faeb92c01c4045f24163a221ddc835482ed9f25984a9c4c83780c76e919"
+    },
+    {
+      "comment_id": "rev2gis_c_22",
+      "post_id": "rev2gis_22",
+      "text_anonymized": "Әкімші дөрекі! Ол клиенттермен сыпайы сөйлесуді үйренуі керек!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "3d466906183940bcabae703a34b8414f74d09e2454d44a874f981c0e12d631f2"
+    },
+    {
+      "comment_id": "rev2gis_c_23",
+      "post_id": "rev2gis_23",
+      "text_anonymized": "Олар барған сайын нашарлайды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "490eee40e76f3521581c63048283bb701b3c5657e728839d5ea6d921b6382a65"
+    },
+    {
+      "comment_id": "rev2gis_c_24",
+      "post_id": "rev2gis_24",
+      "text_anonymized": "Тәтті аларда абай болыңыздар. Бізге ашып кеткен тирамисуды әкелгенімен қоймай ақшасын да төлетті. Чизкейктер де тұрып қалған болып шықты. Көпке дейін жүректі айнытты. Сүйікті дәмханамыздың сапасының күн санап түсіп бара жатқаны өкінішті. Даяшыларды айғайлап жүріп әрең шақырамыз.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "39eb19167b74845120869651d58193a54e24676826f3dda6622c0e08da08f963"
+    },
+    {
+      "comment_id": "rev2gis_c_26",
+      "post_id": "rev2gis_26",
+      "text_anonymized": "Минустары: Іші масқара суық екен, официанттар қазақша білмейді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d0d227372fc9fec73e80751bff12b6f0efa8b519e5fd455beb18f7c5830dbd5a"
+    },
+    {
+      "comment_id": "rev2gis_c_27",
+      "post_id": "rev2gis_27",
+      "text_anonymized": "Тазаланбаған, лас, стейктер онша емес",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "6348a73f91ddf09f294e15574072b9756ac013cafdcbbfbad203b5e3aa50df7c"
+    },
+    {
+      "comment_id": "rev2gis_c_28",
+      "post_id": "rev2gis_28",
+      "text_anonymized": "Мұндай асхана үшін қымбат.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "303a586ae9f935dbe86adc8583b3911a464c5186bddbf19804a1973c1939442e"
+    },
+    {
+      "comment_id": "rev2gis_c_29",
+      "post_id": "rev2gis_29",
+      "text_anonymized": "Дәмді емес, қымбат, каспи жоқ",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "f39b02d08dbc9fc1ba4ac79c4964d8371b117b4ccbfee2e6d22fc3bed1bbcd65"
+    },
+    {
+      "comment_id": "rev2gis_c_30",
+      "post_id": "rev2gis_30",
+      "text_anonymized": "Тамақ жақсы, даяшының қызметі тамаша, бірақ кассадағы қызмет жиіркенішті. Олар қате сомаларды қағып алады, түбіртек сұрағанда – кассирдің жүзі несиеге ақша сұрап тұрғандай ренжіді, кассадағы дөрекі адамдар",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "825e4e0e9465dab0d4913f4d7ab6f8d65b43866d4faccf5a2780dc5bd34b7616"
+    },
+    {
+      "comment_id": "rev2gis_c_31",
+      "post_id": "rev2gis_31",
+      "text_anonymized": "Қорқынышты қызметкерлер, мен сонда тегін тамақтанып жатқандай үнемі айқайлайды! Менің мұнда келгім келмейді. Тамақтың дәмі қорқынышты, менің ойымша, СЭС шақыру керек",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "9c612165071fc9f5b4e211c83e3bde0b4915e0716a4ec847278e4bdbdc3210e8"
+    },
+    {
+      "comment_id": "rev2gis_c_32",
+      "post_id": "rev2gis_32",
+      "text_anonymized": "Астары күннен күнге дәмсіз:( Қызмет көрсету төмен- тамақ салып беретін адамнан бастап, кассадағы қыздарға дейін дөрекі сөйлейді. Ашылу уақыты таңғы 8де. Бірақ барсаң, бәрін шығарып үлгермейді - 10-15мин күту керек болады. Қара өрік қосылған етінің түрі фотода. Фарштары неден жасалғанын ойланудың өзі қорқынышты. Ғимаратта басқа асхана болмағасын асығыс бара қойған едік",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "2c59d8e2ba7a6da8f87281a34bbff6bb0e3cece1dc19bef4c1c5483db7b19588"
+    },
+    {
+      "comment_id": "rev2gis_c_33",
+      "post_id": "rev2gis_33",
+      "text_anonymized": "Қымбат, ұят, қантқа төлеу керек",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "57b4432341f99bc190ae653e182d237822560aaf5af2ea233142505cad57dcf9"
+    },
+    {
+      "comment_id": "rev2gis_c_34",
+      "post_id": "rev2gis_34",
+      "text_anonymized": "Шымкент қаласындағы ең тәтті дәмді суши. Заказ беріңіздер рақмет айтасыздар.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "4f4e7ff22595d88079cffb69a503bfa0efba312291e1b21d3c399f30b53601e7"
+    },
+    {
+      "comment_id": "rev2gis_c_36",
+      "post_id": "rev2gis_36",
+      "text_anonymized": "Ыңғайлы жерде орналасқан, іштегі сотрудниктері сыпайы, әрдайым жылы жүзбен қарсы алып шығарып салады. Бургер,чикен,лаваштары дәмді, қолжетімді бағада. Жиі осы жерден тамақтанып тұрамыз.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e93aa59c1d68530e6ccde1b772acbffc95912ef2b3ea6ec97b220c036e4e107c"
+    },
+    {
+      "comment_id": "rev2gis_c_37",
+      "post_id": "rev2gis_37",
+      "text_anonymized": "Лаваштары күшті қызмет көрсетуі жаксы әрбір қонақ маңызды",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "af3ea2255885cb1691aa54875fc79fa20dceb4e55cecd6600e923e96a75ecbf7"
+    },
+    {
+      "comment_id": "rev2gis_c_39",
+      "post_id": "rev2gis_39",
+      "text_anonymized": "Өте керемет тағамдары супер",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e191c6ca3503d426f2a98d1e728f9452e8ef153094778dd38a9d6f279bfc8a6e"
+    },
+    {
+      "comment_id": "rev2gis_c_40",
+      "post_id": "rev2gis_40",
+      "text_anonymized": "Керемет барлығы ұнайды клиенттеріңіз көп болсын. Табысты бола беріңіздер дами беріңіздер",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "f4aac70c1ab8aad0cfca46c6faba4355ac58a38fa322b6e7a62525ea167a6d2e"
+    },
+    {
+      "comment_id": "rev2gis_c_41",
+      "post_id": "rev2gis_41",
+      "text_anonymized": "Масқара чикендері адам жей алмайды қап қатты ақшасына тұрамайды алмаңыздар ұялмайсыңдарма қанша ақша аласыңдар осыған",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "b729e056cdd0d03be228443a5819ee848fb8bad126c2caf3fdb9ea4616e408c1"
+    },
+    {
+      "comment_id": "rev2gis_c_42",
+      "post_id": "rev2gis_42",
+      "text_anonymized": "Глово арқылы заказ бергенбіз, фри піспеген. шауырмалары бұрыңғыдай үлкен емес, нанның 4/1 бөлігінен істеген. Бұрын күшті еді. заказ бермейміз",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d2388bdfa959a4e6ddaa4a8800e444019f80ad23b433b2d27266aa761f223938"
+    },
+    {
+      "comment_id": "rev2gis_c_43",
+      "post_id": "rev2gis_43",
+      "text_anonymized": "бұзылған дәмі, лаваш и донер 2 фри алдық. Бұрын жақсы еді, қазір жей алмадық. Лаваш сырты шикі ғой аппақ қай оймен салып берді оны. Донерді айтпаяқ қояйын. Фридан сасыған майдын иісі шығады. Алдында келгеніміздеде май сасып жатқан күйдіріп, залға сасып. Бұл тамақ қой, обал емеспа? Қанша рет осы ТРЦ да жеп жүрмін. Бұрын жақсы болатын. Не мынау сұмдық қой. Тегін алып жатқан жоқпыз. Үйге барып ашып қойғасын тамақ болғасын қайтып әкелуге ұялдық. 1 ғана повар бұрын ЛС жақсы еді",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "44030cfdea1faa383ea10df7968936a173ec000d8e088c83edf855116766269f"
+    },
+    {
+      "comment_id": "rev2gis_c_44",
+      "post_id": "rev2gis_44",
+      "text_anonymized": "Заказды жарты сағат күттік,уақыт келгенде таусылып қалды деп тұр,неответсвенный былжыраған адамдар істейді,. Қанша уақытымыз күтумен кетті лаваш центр Уалиханова",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "06d709915d04653836a12c262196d90e57ca718eaf1d7a8380c4897b2cf50573"
+    },
+    {
+      "comment_id": "rev2gis_c_45",
+      "post_id": "rev2gis_45",
+      "text_anonymized": "Лаваштары суып қалған,кетчуптың орнына майонез салып жіберген,лаваштың ішіндегі ет піспеген",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "1e7081de32ab5f4ae499f2f59a5d7baa37f6a63cce10bf248cafa2fc5782bebc"
+    },
+    {
+      "comment_id": "rev2gis_c_46",
+      "post_id": "rev2gis_46",
+      "text_anonymized": "Тағамдары өте дәмді, официант қыз, админинстратор да өте сыпайы екен. Бізге ұнады",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "4df59dc3cdf6566c2642b2990c6bcfe8c51192ce485bb2c1df5579327559419b"
+    },
+    {
+      "comment_id": "rev2gis_c_47",
+      "post_id": "rev2gis_47",
+      "text_anonymized": "Бізге бәрі ұнады, бәрі өте дәмді болды. Кофе үшін рахмет. Енді жиі келеміз. Қызметіңіз үшін рахмет, Линда!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "45efd0d57d82019f604b17ccc129af837d0531cfb41315e2479cec6a62c2fa90"
+    },
+    {
+      "comment_id": "rev2gis_c_48",
+      "post_id": "rev2gis_48",
+      "text_anonymized": "Сыртқы бейне ештеңе шешпейді. 30 минут күттік тапсырыс беру үшін. Қашып жүрді қыздары.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "8ccf7c3344981cce945a7f6001f549eac4af47bfd700fb5e9170e77cb8d21060"
+    },
+    {
+      "comment_id": "rev2gis_c_49",
+      "post_id": "rev2gis_49",
+      "text_anonymized": "ең нашар кухня, өтірік мақтап жазып керек емес, ең нашар салат жей алмайсың, малға әкелген сияқты әкеліп тұр",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "0ebc167666e0be82cad47820e1267456223fe2b2889000d2f91369484866945d"
+    },
+    {
+      "comment_id": "rev2gis_c_50",
+      "post_id": "rev2gis_50",
+      "text_anonymized": "Артемге қонақжайлылық үшін рахмет өте ұқыпты әрі сапалы қызмет көрсетті.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "7cdb8529add02a4d09ce43cac301517dfb05c7ee8255a8416184e6d2f6271432"
+    },
+    {
+      "comment_id": "rev2gis_c_51",
+      "post_id": "rev2gis_51",
+      "text_anonymized": "Атмосферасы ұнады. Қызмет көрсетуі жоғары нәтижеде. Кухнясы маған ұнады, бірақ салаттың соусы аз болып, құрғақ болып қалды. Жолдасыма “цомян” тағамы ұнамады. Ішінде кинза бар екен. Балаларға ойын алаңы бар. Баламен барғанда ыңғайлы екен. Жалпы маған ұнады, әсіресе қызмет көрсету сапасы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "0e3c0c9852c61fa805e3892d9ae1ed23354462080eae952fb715d0f8cb294890"
+    },
+    {
+      "comment_id": "rev2gis_c_52",
+      "post_id": "rev2gis_52",
+      "text_anonymized": "Қазақ тілінде қызмет көрсетпейді",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "1ccc7c7d2cd05186a1c5e5e36ae8983b7030465a7673eff6d27a7f7a3514f48b"
+    },
+    {
+      "comment_id": "rev2gis_c_53",
+      "post_id": "rev2gis_53",
+      "text_anonymized": "Іші өте суық",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "4f0b46a601dcf2bc3ed59d67af80babd52d47e973610b84b00c030aa58f4b191"
+    },
+    {
+      "comment_id": "rev2gis_c_54",
+      "post_id": "rev2gis_54",
+      "text_anonymized": "Біз тапсырысты ұзақ күттік.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "696a7d7fea12ed86fa0bb657f03bc8427fa659d8883b32a08447a24e773d6d84"
+    },
+    {
+      "comment_id": "rev2gis_c_55",
+      "post_id": "rev2gis_55",
+      "text_anonymized": "Администратор қыз қазақша білмейді, дөрекі сөйлеседі. Мен орысша түсінбеймін, қазақша айтыңызшы десем де орысшалап өзіме ұрысып кетті. Тамақтары өте ұзақ, ең аз дегенде 40 минутта дайындалады. Әр тамақ әр уақытта келеді, зал бос болса да солай ұзақ болды. Мәзірдегі көп тамақ түрі жоқ. Пиццалары өте кішкентай мини-пицца, стандартқа мүлдем сәйкес келмейді. Қазақша мәзір жоқ. Бүгін бірінші және соңғы рет болдым бұл жерде. Отзывтардың барлығы өтірік жазылғандай екен",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "a00609082a50e67d22dab69e138cd24c9a2925be740b045fa0ec1a3db308d1b8"
+    },
+    {
+      "comment_id": "rev2gis_c_56",
+      "post_id": "rev2gis_56",
+      "text_anonymized": "Нашар үш сағат күтті мұздай суып қалған тамақты алып келді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "8f5a0a7db3cb68ead86230ca6f2c769e2191ca9b77874d49d884d9847d09b395"
+    },
+    {
+      "comment_id": "rev2gis_c_57",
+      "post_id": "rev2gis_57",
+      "text_anonymized": "Өте күшті жер екен қыздары молодец өте күшті қызымет көрсетті және бонустары бар екен риза болып қайттық сушилары да әдемі",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "52e1109c261edbaa68200ea0a9f489207816a4c088de7af93ce6f173a038f725"
+    },
+    {
+      "comment_id": "rev2gis_c_58",
+      "post_id": "rev2gis_58",
+      "text_anonymized": "Маған дерматолог мазь жазып берген болатын, барлық аптеканы шарладым, 10 аптекаға барып таба алмадым! Бірақ дәл сол дәрінің аты басқа, бірақ құрамы барлығы бірдей түрін мубопел деген мазьді осы Фарматекада Руфина есімді фармацевті тауып берді! Барлығын түсіндіріп, қалай қолданатыныма дейін айтып түсіндіріп жіберді. Үлкен рақмет Сізге қатты қуандым,көмегіңізге рақмет",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "6ca2fa82eb23fbe0a6a15056c2c2496c97d989e7c437618a340c85c99d25d53d"
+    },
+    {
+      "comment_id": "rev2gis_c_59",
+      "post_id": "rev2gis_59",
+      "text_anonymized": "Заттарыңыз қымбат екен",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d74b023b46df07c8e32f53e8b9e7fb94245eb4765c2f44ef50733b8df8783014"
+    },
+    {
+      "comment_id": "rev2gis_c_60",
+      "post_id": "rev2gis_60",
+      "text_anonymized": "Консультант Айнур білікті маман, рақмет",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "f4d33cb453a5927c0727910f85a7eaae5e4b41b4e76c4708a06ff73a9cf37052"
+    },
+    {
+      "comment_id": "rev2gis_c_61",
+      "post_id": "rev2gis_61",
+      "text_anonymized": "Сәлеметсіздер ме ! Көп атекаларда дәрігердің берген назначениесін оқи алмап еді осы аптекада Руфина деген қыз оқып рекомендациясы күшті көмектесті . Алдында өзімде ауырып Қызымда ауырып қалып еді. Осы қыздың берген дәрілерінен кейін Аллаға шүкір Қызымда өзімде жақсымыз",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "a0cb43be2b50a05cf5cf603f762e5621b00134bafa27095e31763e33acb643c5"
+    },
+    {
+      "comment_id": "rev2gis_c_62",
+      "post_id": "rev2gis_62",
+      "text_anonymized": "Ең жақсы аптека Іздегеніңді табасың.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "f7bf52f1104d92b4fffea2056a974f0e506f97d7fcf8a44f7dff0f6aa0710053"
+    },
+    {
+      "comment_id": "rev2gis_c_63",
+      "post_id": "rev2gis_63",
+      "text_anonymized": "Қымбат. Дюфастон 7500тг. Басқа аптекада 7100.Біз скидкамен сатамыз деп айтады өздері. Ешқандай скидка көрген жоқпын.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "0224d2bc6bb2fb0e9d8ee43a4a376d1b67d4cd73182cbcc247564431e5b342b2"
+    },
+    {
+      "comment_id": "rev2gis_c_64",
+      "post_id": "rev2gis_64",
+      "text_anonymized": "Не бар, не жоқ екенін білмейді, сатушыны үйрету керек. Басқа аптекада басқаша. Дұрыс жауап жоқ.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "9c64019b4ad8f830ad184cf743b95f6c6fe226a4b16b3b1eb64f7a908eef2d92"
+    },
+    {
+      "comment_id": "rev2gis_c_65",
+      "post_id": "rev2gis_65",
+      "text_anonymized": "Баратын жер емес екен",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "e2e2e6d8bb7f97c79c8b8498c4220443f1623acf21c37f4b474c70868c21edf7"
+    },
+    {
+      "comment_id": "rev2gis_c_66",
+      "post_id": "rev2gis_66",
+      "text_anonymized": "Өте шамалы жер! Қысқа нұсқа. Бармай-ақ қой",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "4b5cdf9e88e20be7ac6192792fc8242badcb16486be580437458cf12abb38818"
+    },
+    {
+      "comment_id": "rev2gis_c_67",
+      "post_id": "rev2gis_67",
+      "text_anonymized": "Мүлде ұнаған жоқ. Басқа баняларға қарағанда ең төмені.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "cc61859fbb19d244176cc058836bd64f7d29f8f2d869094ff9dc83134e125fe2"
+    },
+    {
+      "comment_id": "rev2gis_c_68",
+      "post_id": "rev2gis_68",
+      "text_anonymized": "Бастысы таза монша екен! Пары да жақсы. Демалатын бөлме, жуынатын бөлме, туалет, теледидар бәрі бәрі бар. Өз бағасына лайықты!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "dbadebf865ac6f260d585281542a8b2841164b3d9a76894887185836492ee357"
+    },
+    {
+      "comment_id": "rev2gis_c_69",
+      "post_id": "rev2gis_69",
+      "text_anonymized": "Жігіттермен вип алдық Кірсек су жоқ оны өздері хабары жоқ. Жарайд дедік. Кешірім сұрап шығарып салудың орнына Екі сыра іліп жіберді. Былай арамызда сыра ішетін адам жоқ. Басқа баратын баня қалмасада бармаң",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "5369795ba0795f82bab0971c77203e0362410320f52decc3e907162bb0d660ab"
+    },
+    {
+      "comment_id": "rev2gis_c_70",
+      "post_id": "rev2gis_70",
+      "text_anonymized": "Өте нашар випті алғанбыз мұздай",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "038d0b37dd922fbc897159aba725a77bf25728e2f34b8f7503122c3140290eb8"
+    }
+  ]
+}

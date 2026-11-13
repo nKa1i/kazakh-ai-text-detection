@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "batch_005",
+  "source_query": "disjoint_social_v2",
+  "generated_at": "2026-11-13T11:19:56.334181+00:00",
+  "verified": true,
+  "items": [
+    {
+      "comment_id": "rev2gis_c_122",
+      "post_id": "rev2gis_122",
+      "text_anonymized": "Керемет салон қыздары Жақсы қарапайым",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "58e3b0bf1dd8b177245838484c2f25afa892ec1435d1d41829de4426d7120439"
+    },
+    {
+      "comment_id": "rev2gis_c_123",
+      "post_id": "rev2gis_123",
+      "text_anonymized": "Тазалық жоқ нөл, орамалдары кір, жер шаш бір тазалық жоқ, тарақтары да лас,",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "8b5b1e9b4da63befcf5db3967bf26ccf92e099c2072c0fbdb8a017c6734c5d70"
+    },
+    {
+      "comment_id": "rev2gis_c_124",
+      "post_id": "rev2gis_124",
+      "text_anonymized": "Мастер Алия керемет қылып қиып берді. Бәріне осында баруға кеңес беремін. Ойымнан шықты",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "9c5e416b540be852ca8862f10bfb9e146c2045c130163e4947869d3c7ae297c7"
+    },
+    {
+      "comment_id": "rev2gis_c_125",
+      "post_id": "rev2gis_125",
+      "text_anonymized": "Шаш мастері Алия ханымға рахмет Кеше шашымды қидырған едім, жылдам әрі өзіме ұнайтындай етіп қиып берді бірінші рет шашымды каре қылып қидырып жатырмын, уайымдаған едім, өзіме қатты ұнады жұмыстарыңыздың жемісін көріңіздер",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "6941289b4a691476c05b447e605b37ef82091315454017e71a7735f91b0b1dbd"
+    },
+    {
+      "comment_id": "rev2gis_c_126",
+      "post_id": "rev2gis_126",
+      "text_anonymized": "Осы салондағы Дарияның макияж жасағаны қатты ұнайды!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "3f51f37ed6148fc173ab3b4f20d0623ce4c65712bd69fc45aa44c66be6093193"
+    },
+    {
+      "comment_id": "rev2gis_c_127",
+      "post_id": "rev2gis_127",
+      "text_anonymized": "Керемет салон, ішінде керемет мастерлер жұмыс жасайды, шашымды қиған мастер Аяжан өз ісінің шебері",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "456621267ab6b53d141d4f3ec1a6d370ddd7be4338a459232c710b8a09c9d960"
+    },
+    {
+      "comment_id": "rev2gis_c_128",
+      "post_id": "rev2gis_128",
+      "text_anonymized": "Шаш қидыртуға барғанмын, мастері жаңа бастаған ба, қызық-қызық қиды. Адам құсап бітірмеген жұмыстың ақшасын қайтарасыз ба десем, жоқ соңына дейін қиып береді деді, шашымды әрі қарай бүлдірткім келмеді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "04129d8dce600978ccc59c5e138a1dd023b65ba5cdda50bbc87ea94ae227c9fe"
+    },
+    {
+      "comment_id": "rev2gis_c_129",
+      "post_id": "rev2gis_129",
+      "text_anonymized": "Өте нашар 1 ай созды , әр уақытқа ауыстырып",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "b13faaf0c2fe72716dac159e7464001db93f0ef8c98295b903dc050d33658aa5"
+    },
+    {
+      "comment_id": "rev2gis_c_130",
+      "post_id": "rev2gis_130",
+      "text_anonymized": "Гүлжан деген мастерге барамын. Жұмысы өте керемет,маған ұнады. Бәріңізге кеңес беремін. Жұмысына тиянақты ұқыпты. Өз ісінің маманы. Жасаған маникюр өте ұзақ тұрады. Барыңыздар өкінбейсіздер",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "6db3d55405bcb43558619109ed4e9f74cdc7d91321dec91a3b255bef5659f718"
+    },
+    {
+      "comment_id": "rev2gis_c_131",
+      "post_id": "rev2gis_131",
+      "text_anonymized": "Шашты жақсы және әдемі қиады екен",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "d93fedc5e79a05d508c17c5d445abc4529b1a5a91c2fc0d5ca83f8f19e5303e2"
+    },
+    {
+      "comment_id": "rev2gis_c_132",
+      "post_id": "rev2gis_132",
+      "text_anonymized": "Бүгін шашымды алдырдым, нәтижесі қатты ұнады! Шаштараз өте ұқыпты және кәсіби жұмыс істейді. Барлығы таза, жылдам әрі сапалы жасалды. Шаш қию стилі де маған қатты ұнады. Өз ісінің шебері екені көрініп тұр! Барлығына кеңес беремін! Рахмет жігіттер",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "8f361129277d2fd6264a9459c2f304ac6ab5fe14b5b5094d807736eebe26ed3a"
+    },
+    {
+      "comment_id": "rev2gis_c_133",
+      "post_id": "rev2gis_133",
+      "text_anonymized": "Асем мастерге екінші рет келіп тұрмын. Маған Асемнің жұмысы ұнайды, дәл ойымдағыдай жасап береді. Және ұзақ тұрады. Бұрынғы жасатып жүрген мастерлерімдікі тек 10 күн тұратын еді. Асемге бірінші істеткенде таң қалдым, өзі сыпайы, сүйкімді. Әр келгенде жылы қарсалып, дәл ойымдағыны оқып қойғандай жасайды.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "1cbe6a7f04de61b11f266d7298bad53f6c5edee199a31734b05b8c45c4c2e8b9"
+    },
+    {
+      "comment_id": "rev2gis_c_134",
+      "post_id": "rev2gis_134",
+      "text_anonymized": "Жессика салонындағы Дильяра мастерге, Куляш мастерге, Бану мастерге үлкен рахмет. Үнемі осы салонға барамын. Клиентпен жұмыс жасауы қатты ұнайды Әлі де талай баратын боламын осы салонға.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "reviews_2gis",
+      "sha256": "3eb7464953676ee95bd3664f2dc470c3f7915b3a522e5c55171036c183b609d9"
+    },
+    {
+      "comment_id": "mangi_c_0_0",
+      "post_id": "mangi_trans_en_kz_00002",
+      "text_anonymized": "Менің атым Айбек.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "f836c372ba068ac2ae2e7d5872bd5809c6945000f1520c3b83989edcb20ff1e8"
+    },
+    {
+      "comment_id": "mangi_c_1_0",
+      "post_id": "mangi_qa_00024",
+      "text_anonymized": "Бұл есім менің дерекқорымда жоқ, бірақ бұл Қазақстандағы мемлекеттік немесе мәдени тұлға болуы мүмкін.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "77718c2522192e965c0da7f98c8c092e9c24f9a459080689ebab147633f81637"
+    },
+    {
+      "comment_id": "mangi_c_2_0",
+      "post_id": "mangi_inst_00049",
+      "text_anonymized": "Бизнес бастауға арналған жолдар: 1. Мемлекеттік гранттар мен бағдарламаларға өтініш беру 2. Банктен кәсіпкерлік несие алу 3. Краудфандинг платформаларын пайдалану 4. Инвесторларды іздеу 5. Шағын масштабта бизнесті бастау және пайданы қайта инвестициялау",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "034ab483e825a95b7ecfe5eba6d6f8949b46a22473095b341f61110c5791f74b"
+    },
+    {
+      "comment_id": "mangi_c_3_0",
+      "post_id": "mangi_trans_ru_kz_00021",
+      "text_anonymized": "Ертең жаңбыр жауады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "8bd3742b114f1bf486be91785e9799cb828ca060b63c04d021495a36e55057b2"
+    },
+    {
+      "comment_id": "mangi_c_5_0",
+      "post_id": "mangi_qa_00120",
+      "text_anonymized": "Бұл атауды дәл анықтай алмаймын, бірақ Тынышбаев — тарихи тұлға. Нақты ақпарат алу үшін қосымша дереккөздерді қараңыз.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "f82349998f96f0d99182adb7f5690765bd02b28c801ae6938954150b91259cdd"
+    },
+    {
+      "comment_id": "mangi_c_6_0",
+      "post_id": "mangi_trans_en_kz_00144",
+      "text_anonymized": "Еркіндік — қымбат нәрсе.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "00c38e91ac5b61539e8bd5bd53c44b1763f04e23ec9dcb9cb2d672be22865267"
+    },
+    {
+      "comment_id": "mangi_c_7_0",
+      "post_id": "mangi_trans_ru_kz_00011",
+      "text_anonymized": "Өтінемін, баяуырақ сөйлеңіз.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "f4c2f399aa96a89259f9effeeefaa4698c6df6029c78b95668572ce8ac9267d7"
+    },
+    {
+      "comment_id": "mangi_c_9_0",
+      "post_id": "mangi_trans_ru_kz_00039",
+      "text_anonymized": "Мен Алматыда бес жыл тұрып жатырмын.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "0bffc889435656a044967159fcae2f0ce68285ab65d5e7a8e006bd38160a8b8e"
+    },
+    {
+      "comment_id": "mangi_c_10_0",
+      "post_id": "mangi_trans_ru_kz_00139",
+      "text_anonymized": "Маған су берсеңіз?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "40973ec596c6ab5c3edb943328b2efa83450d7d70a0e5d28738febf2aefe1240"
+    },
+    {
+      "comment_id": "mangi_c_11_0",
+      "post_id": "mangi_gram_00143",
+      "text_anonymized": "Сын есімді шырайда айтыңыз (салыстырмалы): «жақсы»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "f8928db57da46f9fee1caebdccb97e78763465587dbedfb9e9096334a8962564"
+    },
+    {
+      "comment_id": "mangi_c_18_0",
+      "post_id": "mangi_inst_00091",
+      "text_anonymized": "Балалар таңертең мектепке барады.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b3fa7d6e3188d069b0440ac963ff0e444cc3dd1523bf3447640e5d3869b693f1"
+    },
+    {
+      "comment_id": "mangi_c_19_0",
+      "post_id": "mangi_gram_00064",
+      "text_anonymized": "Жіктік жалғауын қосыңыз (сен): «жазу»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "20d8272660f88fbe748fc8b329f2e716b563c1ba06442e0227d035b055c28b9e"
+    },
+    {
+      "comment_id": "mangi_c_21_0",
+      "post_id": "mangi_trans_ru_kz_00012",
+      "text_anonymized": "Бұл қанша тұрады?",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "1ff0b2329094866c941499130f4143e71faa27e9377d1baa10d529c5d5a3003a"
+    },
+    {
+      "comment_id": "mangi_c_23_0",
+      "post_id": "mangi_gram_00069",
+      "text_anonymized": "Буын бөліңіз: «мектеп»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "31861dfdd86651d77c4391c2108255aab1f492fa0249fba6216cf4c8067063fe"
+    },
+    {
+      "comment_id": "mangi_c_24_0",
+      "post_id": "mangi_qa_00016",
+      "text_anonymized": "Қазақ жазуы ескі түркі руникасынан басталып, соңыра араб, латын, кирилл алфавиттерін қолданды. Қазір латын әліпбиіне өту жүріп жатыр.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "52c4667380b5c0af0f9df083d045c215b4433e29490a96757dff7d0972985976"
+    },
+    {
+      "comment_id": "mangi_c_26_0",
+      "post_id": "mangi_trans_en_kz_00109",
+      "text_anonymized": "Серуенге шығайық.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "a00255448cbb11d6c47ffb29129bfa93d5d71f74b5e7be09cd49c0c04586d8c2"
+    },
+    {
+      "comment_id": "mangi_c_27_0",
+      "post_id": "mangi_qa_00147",
+      "text_anonymized": "Домбыра — екі ішекті қазақтың дәстүрлі музыкалық аспабы. Ұлттық мәдениеттің символы.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "ee152d8e681a0872ad6bc03233ac48c26276f59a95d9247d0ded5ee9626ca603"
+    },
+    {
+      "comment_id": "mangi_c_28_0",
+      "post_id": "mangi_gram_00085",
+      "text_anonymized": "Буын бөліңіз: «Алматы»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "654fe8cecb016ec82bc048a476b7cdc7c5bb324460131c924fc592db4632665d"
+    },
+    {
+      "comment_id": "mangi_c_29_0",
+      "post_id": "mangi_trans_ru_kz_00086",
+      "text_anonymized": "Қазақстанның табиғаты өте сұлу.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "529e814ad914d891c6081b41b598b2a7701c1618e0c88cac8e024cf706208413"
+    },
+    {
+      "comment_id": "mangi_c_31_0",
+      "post_id": "mangi_gram_00051",
+      "text_anonymized": "Сан есімнен реттік сан есім жасаңыз: «үш»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "1e37a74f0d52c96e60cbc81136e2577025b8dd4c13f2a2d95e1d9a26510d5db1"
+    },
+    {
+      "comment_id": "mangi_c_32_0",
+      "post_id": "mangi_trans_ru_kz_00037",
+      "text_anonymized": "Мен азық-түлік сатып алуым керек.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "34f4c5d0d8a013af9c9058a641fa8cd2b47bf07996e7afca17fe5c39b3575130"
+    },
+    {
+      "comment_id": "mangi_c_36_0",
+      "post_id": "mangi_gram_00058",
+      "text_anonymized": "Зат есімнің шығыс септігін жасаңыз: «қала»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "562afb02705284168672b26625254bce4ecb8a20ac97cfadd53a3e08e05e6698"
+    },
+    {
+      "comment_id": "mangi_c_38_0",
+      "post_id": "mangi_trans_en_kz_00060",
+      "text_anonymized": "Біз қоршаған ортамызды қорғауымыз керек.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "8a09a3a19b70e1512c74eb941ab6d457011baef3dbda243fa0da8d7b51ed863f"
+    },
+    {
+      "comment_id": "mangi_c_39_0",
+      "post_id": "mangi_gram_00108",
+      "text_anonymized": "Жіктік жалғауын қосыңыз (мен): «оқу»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "c107525b5d95266e78c4363af0fee40781a8e235c287eb360233ddb24dc60594"
+    },
+    {
+      "comment_id": "mangi_c_40_0",
+      "post_id": "mangi_trans_ru_kz_00018",
+      "text_anonymized": "Сау болыңыз!",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "005660cab9f7b0ca89269618abbcd09275ff020324ea40b78886d84ed27fe21f"
+    },
+    {
+      "comment_id": "mangi_c_42_0",
+      "post_id": "mangi_inst_00098",
+      "text_anonymized": "| Пән | Сағат/апта | |-------------|------------| | Математика | 5 | | Қазақ тілі | 4 | | Физика | 3 | | Тарих | 2 |",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "c22a942ba636a519cb1113d47de70aa465b3b60ccdeb02109e26b5c671b1f35d"
+    },
+    {
+      "comment_id": "mangi_c_43_0",
+      "post_id": "mangi_trans_ru_kz_00077",
+      "text_anonymized": "Мен студентпін.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "cd73bd7327dde891cb368c38c4c4ae30f613685bc67303c8afc93883fc1c337c"
+    },
+    {
+      "comment_id": "mangi_c_45_0",
+      "post_id": "mangi_qa_00141",
+      "text_anonymized": "Манас — қырғыз халқының эпосы. Қазақ эпостары арасында 'Қобыланды батыр', 'Алпамыс батыр', 'Ер Тарғын' атақты.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "a0b9063c93bb3724b2ba86882688a8ecf1b147cf603f5ab5057fa98bf37d23f9"
+    },
+    {
+      "comment_id": "mangi_c_47_0",
+      "post_id": "mangi_trans_en_kz_00071",
+      "text_anonymized": "Маған бір кесе шай беріңізші.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "413a393d123ed76f681ba88bca3a93c8da23179cb4165a587e5e7677d9b6494d"
+    },
+    {
+      "comment_id": "mangi_c_48_0",
+      "post_id": "mangi_qa_00012",
+      "text_anonymized": "Қазақстанның ең биік шыңы — Хан Тәңірі, биіктігі 6995 метр.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b7493255f8b69a85a6a8b646a17a48cfae623add94d7033777fa5f0621c9db46"
+    },
+    {
+      "comment_id": "mangi_c_49_0",
+      "post_id": "mangi_trans_ru_kz_00010",
+      "text_anonymized": "Бұл фильм өте қызықты.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "552ce39898dc8e244f3063fa1d93ceaa2cbb73921826753d7213a4184f6697e2"
+    },
+    {
+      "comment_id": "mangi_c_51_0",
+      "post_id": "mangi_gram_00097",
+      "text_anonymized": "Сын есімді шырайда айтыңыз (ең жоғары): «биік»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "8767ddee9fb3a2995a96a80762e45d6ad067f058f9ef43230626a83cb4ecfc01"
+    },
+    {
+      "comment_id": "mangi_c_52_0",
+      "post_id": "mangi_trans_en_kz_00154",
+      "text_anonymized": "Мен Алматыға барғым келеді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "9e4ad8d9934bde85a57eecd4b438c031c5e9ec73a7e57b48616067dfb2783e0a"
+    },
+    {
+      "comment_id": "mangi_c_53_0",
+      "post_id": "mangi_gram_00074",
+      "text_anonymized": "Сөйлемнің баяндауышын табыңыз: «Бала кітап оқыды.»",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "d9114ba4429c9a7364f2fa13533f9b2812f728152a9b693f79370cdb59de328e"
+    },
+    {
+      "comment_id": "mangi_c_54_0",
+      "post_id": "mangi_qa_00146",
+      "text_anonymized": "Қазақстанның ұлттық валютасы — теңге 1993 жылы 15 қарашада айналымға енгізілді.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "6a6fa6d8b2ba712746e8a5c379c1c8e5d15d8d3e20e8a7171548cb73e7768fac"
+    },
+    {
+      "comment_id": "mangi_c_56_0",
+      "post_id": "mangi_trans_ru_kz_00065",
+      "text_anonymized": "Көмегіңіз үшін үлкен рахмет.",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "1f40cefa8a2acf320c82a3c032b42e0fe18f3598e1c7ce9a20491568ea4aee9b"
+    },
+    {
+      "comment_id": "mangi_c_58_0",
+      "post_id": "mangi_inst_00031",
+      "text_anonymized": "Мейрамхана — дайын тамақ сататын, тұтынушыларға ас ішуге арналған орын (мысалы, ресторан немесе кафе).",
+      "lang": "kk",
+      "verified": true,
+      "discarded": false,
+      "source": "mangi_nlp",
+      "sha256": "b4c79c996d466809ecf88b3cd394d91ee3c69d5b205162a734c55ac5ff0b4598"
+    }
+  ]
+}

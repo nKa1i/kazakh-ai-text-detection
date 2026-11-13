@@ -1,0 +1,512 @@
+{
+  "benchmark_version": "kazai_bench_v2",
+  "inference_backend": "onnx",
+  "calibrated_threshold": 0.25,
+  "attribution_accuracy": null,
+  "dry_run": false,
+  "total_evaluated": 500,
+  "per_domain": {
+    "news": {
+      "domain": "news",
+      "roc_auc": 0.7844,
+      "fpr_at_95_tpr": 0.98,
+      "f1_score": 0.719,
+      "accuracy": 0.72,
+      "fpr_at_calibrated_tau": 0.22,
+      "tpr_at_calibrated_tau": 0.66,
+      "recommended_threshold": 0.25,
+      "is_threshold_safe": false,
+      "genre_label": "News / Journalism",
+      "num_records": 100,
+      "attribution_accuracy": null,
+      "unseen_ood_recall": 0.0,
+      "transfer_gap_auc": 0.0,
+      "threshold_stability_curve": [
+        {
+          "threshold": 0.1,
+          "fpr": 0.22,
+          "tpr": 0.66,
+          "f1_score": 0.719
+        },
+        {
+          "threshold": 0.2,
+          "fpr": 0.22,
+          "tpr": 0.66,
+          "f1_score": 0.719
+        },
+        {
+          "threshold": 0.25,
+          "fpr": 0.22,
+          "tpr": 0.66,
+          "f1_score": 0.719
+        },
+        {
+          "threshold": 0.35,
+          "fpr": 0.2,
+          "tpr": 0.66,
+          "f1_score": 0.7287
+        },
+        {
+          "threshold": 0.5,
+          "fpr": 0.2,
+          "tpr": 0.66,
+          "f1_score": 0.7287
+        },
+        {
+          "threshold": 0.65,
+          "fpr": 0.2,
+          "tpr": 0.62,
+          "f1_score": 0.7076
+        },
+        {
+          "threshold": 0.8,
+          "fpr": 0.16,
+          "tpr": 0.58,
+          "f1_score": 0.705
+        },
+        {
+          "threshold": 0.9,
+          "fpr": 0.14,
+          "tpr": 0.58,
+          "f1_score": 0.7144
+        }
+      ]
+    },
+    "academic": {
+      "domain": "academic",
+      "roc_auc": 0.998,
+      "fpr_at_95_tpr": 0.02,
+      "f1_score": 0.97,
+      "accuracy": 0.97,
+      "fpr_at_calibrated_tau": 0.02,
+      "tpr_at_calibrated_tau": 0.96,
+      "recommended_threshold": 0.25,
+      "is_threshold_safe": true,
+      "genre_label": "Academic / Technical",
+      "num_records": 100,
+      "attribution_accuracy": null,
+      "unseen_ood_recall": 0.0,
+      "transfer_gap_auc": -0.2136,
+      "threshold_stability_curve": [
+        {
+          "threshold": 0.1,
+          "fpr": 0.02,
+          "tpr": 1.0,
+          "f1_score": 0.99
+        },
+        {
+          "threshold": 0.2,
+          "fpr": 0.02,
+          "tpr": 0.96,
+          "f1_score": 0.97
+        },
+        {
+          "threshold": 0.25,
+          "fpr": 0.02,
+          "tpr": 0.96,
+          "f1_score": 0.97
+        },
+        {
+          "threshold": 0.35,
+          "fpr": 0.02,
+          "tpr": 0.96,
+          "f1_score": 0.97
+        },
+        {
+          "threshold": 0.5,
+          "fpr": 0.02,
+          "tpr": 0.96,
+          "f1_score": 0.97
+        },
+        {
+          "threshold": 0.65,
+          "fpr": 0.02,
+          "tpr": 0.92,
+          "f1_score": 0.95
+        },
+        {
+          "threshold": 0.8,
+          "fpr": 0.02,
+          "tpr": 0.92,
+          "f1_score": 0.95
+        },
+        {
+          "threshold": 0.9,
+          "fpr": 0.0,
+          "tpr": 0.9,
+          "f1_score": 0.9499
+        }
+      ]
+    },
+    "official_legal": {
+      "domain": "official_legal",
+      "roc_auc": 0.7908,
+      "fpr_at_95_tpr": 0.66,
+      "f1_score": 0.6862,
+      "accuracy": 0.69,
+      "fpr_at_calibrated_tau": 0.2,
+      "tpr_at_calibrated_tau": 0.58,
+      "recommended_threshold": 0.25,
+      "is_threshold_safe": false,
+      "genre_label": "Government / Legal",
+      "num_records": 100,
+      "attribution_accuracy": null,
+      "unseen_ood_recall": 0.0,
+      "transfer_gap_auc": -0.0064,
+      "threshold_stability_curve": [
+        {
+          "threshold": 0.1,
+          "fpr": 0.22,
+          "tpr": 0.6,
+          "f1_score": 0.6875
+        },
+        {
+          "threshold": 0.2,
+          "fpr": 0.2,
+          "tpr": 0.58,
+          "f1_score": 0.6862
+        },
+        {
+          "threshold": 0.25,
+          "fpr": 0.2,
+          "tpr": 0.58,
+          "f1_score": 0.6862
+        },
+        {
+          "threshold": 0.35,
+          "fpr": 0.2,
+          "tpr": 0.58,
+          "f1_score": 0.6862
+        },
+        {
+          "threshold": 0.5,
+          "fpr": 0.2,
+          "tpr": 0.58,
+          "f1_score": 0.6862
+        },
+        {
+          "threshold": 0.65,
+          "fpr": 0.2,
+          "tpr": 0.56,
+          "f1_score": 0.6753
+        },
+        {
+          "threshold": 0.8,
+          "fpr": 0.16,
+          "tpr": 0.52,
+          "f1_score": 0.6716
+        },
+        {
+          "threshold": 0.9,
+          "fpr": 0.12,
+          "tpr": 0.44,
+          "f1_score": 0.6427
+        }
+      ]
+    },
+    "fiction_literature": {
+      "domain": "fiction_literature",
+      "roc_auc": 0.9112,
+      "fpr_at_95_tpr": 0.52,
+      "f1_score": 0.83,
+      "accuracy": 0.83,
+      "fpr_at_calibrated_tau": 0.18,
+      "tpr_at_calibrated_tau": 0.84,
+      "recommended_threshold": 0.25,
+      "is_threshold_safe": false,
+      "genre_label": "Literary / Fiction",
+      "num_records": 100,
+      "attribution_accuracy": null,
+      "unseen_ood_recall": 0.0,
+      "transfer_gap_auc": -0.1268,
+      "threshold_stability_curve": [
+        {
+          "threshold": 0.1,
+          "fpr": 0.22,
+          "tpr": 0.86,
+          "f1_score": 0.8197
+        },
+        {
+          "threshold": 0.2,
+          "fpr": 0.2,
+          "tpr": 0.86,
+          "f1_score": 0.8298
+        },
+        {
+          "threshold": 0.25,
+          "fpr": 0.18,
+          "tpr": 0.84,
+          "f1_score": 0.83
+        },
+        {
+          "threshold": 0.35,
+          "fpr": 0.18,
+          "tpr": 0.84,
+          "f1_score": 0.83
+        },
+        {
+          "threshold": 0.5,
+          "fpr": 0.16,
+          "tpr": 0.82,
+          "f1_score": 0.83
+        },
+        {
+          "threshold": 0.65,
+          "fpr": 0.14,
+          "tpr": 0.82,
+          "f1_score": 0.8399
+        },
+        {
+          "threshold": 0.8,
+          "fpr": 0.12,
+          "tpr": 0.76,
+          "f1_score": 0.8193
+        },
+        {
+          "threshold": 0.9,
+          "fpr": 0.08,
+          "tpr": 0.72,
+          "f1_score": 0.8182
+        }
+      ]
+    },
+    "social_casual": {
+      "domain": "social_casual",
+      "roc_auc": 0.8772,
+      "fpr_at_95_tpr": 0.44,
+      "f1_score": 0.8174,
+      "accuracy": 0.82,
+      "fpr_at_calibrated_tau": 0.3,
+      "tpr_at_calibrated_tau": 0.94,
+      "recommended_threshold": 0.25,
+      "is_threshold_safe": false,
+      "genre_label": "Casual / Social Media",
+      "num_records": 100,
+      "attribution_accuracy": null,
+      "unseen_ood_recall": 0.0,
+      "transfer_gap_auc": -0.0928,
+      "threshold_stability_curve": [
+        {
+          "threshold": 0.1,
+          "fpr": 0.4,
+          "tpr": 0.94,
+          "f1_score": 0.7632
+        },
+        {
+          "threshold": 0.2,
+          "fpr": 0.34,
+          "tpr": 0.94,
+          "f1_score": 0.796
+        },
+        {
+          "threshold": 0.25,
+          "fpr": 0.3,
+          "tpr": 0.94,
+          "f1_score": 0.8174
+        },
+        {
+          "threshold": 0.35,
+          "fpr": 0.28,
+          "tpr": 0.94,
+          "f1_score": 0.8279
+        },
+        {
+          "threshold": 0.5,
+          "fpr": 0.24,
+          "tpr": 0.9,
+          "f1_score": 0.8292
+        },
+        {
+          "threshold": 0.65,
+          "fpr": 0.24,
+          "tpr": 0.9,
+          "f1_score": 0.8292
+        },
+        {
+          "threshold": 0.8,
+          "fpr": 0.24,
+          "tpr": 0.86,
+          "f1_score": 0.8095
+        },
+        {
+          "threshold": 0.9,
+          "fpr": 0.24,
+          "tpr": 0.84,
+          "f1_score": 0.7997
+        }
+      ]
+    }
+  },
+  "aggregate": {
+    "domain": "aggregate",
+    "roc_auc": 0.8803,
+    "fpr_at_95_tpr": 0.544,
+    "f1_score": 0.806,
+    "accuracy": 0.806,
+    "fpr_at_calibrated_tau": 0.184,
+    "tpr_at_calibrated_tau": 0.796,
+    "recommended_threshold": 0.25,
+    "is_threshold_safe": false,
+    "attribution_accuracy": null,
+    "unseen_ood_recall": 0.0,
+    "known_generator_samples": 0,
+    "unseen_ai_samples": 250,
+    "max_transfer_gap_auc": 0.2136,
+    "threshold_stability_curve": [
+      {
+        "threshold": 0.1,
+        "fpr": 0.216,
+        "tpr": 0.812,
+        "f1_score": 0.798
+      },
+      {
+        "threshold": 0.2,
+        "fpr": 0.196,
+        "tpr": 0.8,
+        "f1_score": 0.802
+      },
+      {
+        "threshold": 0.25,
+        "fpr": 0.184,
+        "tpr": 0.796,
+        "f1_score": 0.806
+      },
+      {
+        "threshold": 0.35,
+        "fpr": 0.176,
+        "tpr": 0.796,
+        "f1_score": 0.81
+      },
+      {
+        "threshold": 0.5,
+        "fpr": 0.164,
+        "tpr": 0.784,
+        "f1_score": 0.8099
+      },
+      {
+        "threshold": 0.65,
+        "fpr": 0.16,
+        "tpr": 0.764,
+        "f1_score": 0.8017
+      },
+      {
+        "threshold": 0.8,
+        "fpr": 0.14,
+        "tpr": 0.728,
+        "f1_score": 0.7931
+      },
+      {
+        "threshold": 0.9,
+        "fpr": 0.116,
+        "tpr": 0.696,
+        "f1_score": 0.7881
+      }
+    ]
+  },
+  "threshold_stability_curve": [
+    {
+      "threshold": 0.1,
+      "fpr": 0.216,
+      "tpr": 0.812,
+      "f1_score": 0.798
+    },
+    {
+      "threshold": 0.2,
+      "fpr": 0.196,
+      "tpr": 0.8,
+      "f1_score": 0.802
+    },
+    {
+      "threshold": 0.25,
+      "fpr": 0.184,
+      "tpr": 0.796,
+      "f1_score": 0.806
+    },
+    {
+      "threshold": 0.35,
+      "fpr": 0.176,
+      "tpr": 0.796,
+      "f1_score": 0.81
+    },
+    {
+      "threshold": 0.5,
+      "fpr": 0.164,
+      "tpr": 0.784,
+      "f1_score": 0.8099
+    },
+    {
+      "threshold": 0.65,
+      "fpr": 0.16,
+      "tpr": 0.764,
+      "f1_score": 0.8017
+    },
+    {
+      "threshold": 0.8,
+      "fpr": 0.14,
+      "tpr": 0.728,
+      "f1_score": 0.7931
+    },
+    {
+      "threshold": 0.9,
+      "fpr": 0.116,
+      "tpr": 0.696,
+      "f1_score": 0.7881
+    }
+  ],
+  "unseen_generator_breakdown": {
+    "Adaption-LLM-Kazakh": {
+      "count": 100,
+      "is_ai": true,
+      "in_known_profiler_families": false,
+      "mean_ai_probability": 0.5921,
+      "predicted_ai_rate": 0.62,
+      "ood_flag_rate": 0.0,
+      "predicted_family_counts": {
+        "Authentic Human": 38,
+        "GPT-4o": 59,
+        "Qwen-2.5-72B": 1,
+        "Sherkala-8B": 2
+      }
+    },
+    "Alpaca-Kazakh-LLM": {
+      "count": 100,
+      "is_ai": true,
+      "in_known_profiler_families": false,
+      "mean_ai_probability": 0.8769,
+      "predicted_ai_rate": 0.9,
+      "ood_flag_rate": 0.0,
+      "predicted_family_counts": {
+        "Authentic Human": 10,
+        "GPT-4o": 85,
+        "Sherkala-8B": 5
+      }
+    },
+    "Qwen-2.5-7B-Instruct": {
+      "count": 50,
+      "is_ai": true,
+      "in_known_profiler_families": false,
+      "mean_ai_probability": 0.8949,
+      "predicted_ai_rate": 0.94,
+      "ood_flag_rate": 0.0,
+      "predicted_family_counts": {
+        "Authentic Human": 3,
+        "GPT-4o": 46,
+        "Sherkala-8B": 1
+      }
+    },
+    "human": {
+      "count": 250,
+      "is_ai": false,
+      "in_known_profiler_families": false,
+      "mean_ai_probability": 0.168,
+      "predicted_ai_rate": 0.184,
+      "ood_flag_rate": 0.004,
+      "predicted_family_counts": {
+        "Authentic Human": 204,
+        "GPT-4o": 44,
+        "ISSAI-KazLLM-70B": 1,
+        "Unseen / Out-of-Distribution LLM": 1
+      }
+    }
+  }
+}
