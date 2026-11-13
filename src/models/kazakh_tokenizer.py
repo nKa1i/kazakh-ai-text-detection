@@ -40,8 +40,7 @@ class DeterministicKazakhTokenizer:
 
     Extracts:
       1. Lowercased lexical words and punctuation tokens.
-      2. Agglutinative 3-gram and 4-gram word suffixes (`{w[-3:]}$`, `{w[-4:]}$`)
-         and 3-gram prefixes (`^{w[:3]}`).
+      2. Agglutinative 3-gram and 4-gram word suffixes (`{w[-3:]}$`, `{w[-4:]}$`).
       3. Adjacent lexical bigrams (`{w_i}_{w_{i+1}}`).
       4. Deterministic `zlib.crc32` bucket IDs in `[4, vocab_size - 1]` for unseen words.
     """
@@ -65,22 +64,6 @@ class DeterministicKazakhTokenizer:
         self.sep_token_id = self.vocab.get("<SEP>", 2)
         self.unk_token_id = self.vocab.get("<UNK>", 3)
 
-    def _extract_features_from_text(self, text: str) -> List[str]:
-        if not text or not isinstance(text, str):
-            return []
-        norm = unicodedata.normalize("NFC", text).lower()
-        words = _TOKEN_RE.findall(norm)
-        features: List[str] = []
-        for idx, w in enumerate(words):
-            features.append(w)
-            if len(w) >= 3 and w.isalpha():
-                features.append(f"{w[-3:]}$")
-            if len(w) >= 4 and w.isalpha():
-                features.append(f"{w[-4:]}$")
-            if idx + 1 < len(words):
-                features.append(f"{w}_{words[idx + 1]}")
-        return features
-
     def fit_on_texts(self, texts: Iterable[str]) -> "DeterministicKazakhTokenizer":
         """
         Builds deterministic vocabulary strictly from the provided training texts.
@@ -96,7 +79,6 @@ class DeterministicKazakhTokenizer:
                 counter[w] += 1
                 if len(w) >= 3 and w.isalpha():
                     counter[f"{w[-3:]}$"] += 1
-                    counter[f"^{w[:3]}"] += 1
                 if len(w) >= 4 and w.isalpha():
                     counter[f"{w[-4:]}$"] += 1
                 if idx + 1 < len(words):

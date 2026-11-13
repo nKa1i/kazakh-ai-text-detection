@@ -7,16 +7,14 @@ depthwise contextual 1D convolution, and attention + masked mean pooling.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
+from typing import NamedTuple, Optional
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 
-@dataclass
-class BackboneOutput:
+class BackboneOutput(NamedTuple):
     """HuggingFace-compatible output wrapper exposing .last_hidden_state."""
     last_hidden_state: torch.Tensor
 

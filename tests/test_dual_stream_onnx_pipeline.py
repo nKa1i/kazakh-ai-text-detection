@@ -20,6 +20,7 @@ from src.models.kazakh_tokenizer import DeterministicKazakhTokenizer
 from src.models.contextual_backbone import ContextualSemanticBackbone
 from models.morpho_contrastive_detector import MorphoContrastiveDetector, MorphemeEncoder
 from models.document_detector import ONNXDualStreamDetector
+from models.export_onnx import export_to_onnx
 
 
 def test_deterministic_kazakh_tokenizer_is_crc32_stable_and_fits_train_texts(tmp_path):
@@ -38,6 +39,9 @@ def test_deterministic_kazakh_tokenizer_is_crc32_stable_and_fits_train_texts(tmp
     tok_loaded = DeterministicKazakhTokenizer.load(str(vocab_path))
     assert tok_loaded.vocab_size == tok.vocab_size
     assert tok_loaded.vocab == tok.vocab
+
+    # Ensure no dead prefix tokens (starting with '^') exist in vocabulary
+    assert not any(k.startswith("^") for k in tok_loaded.vocab.keys())
 
     # Encode known and unseen Kazakh words deterministically
     query = "Қазақстанның ғарыштық бағдарламасы мен беймәлімсөз123 дамуда."
@@ -107,6 +111,49 @@ def test_contextual_semantic_backbone_integrates_with_morpho_contrastive_detecto
     assert len(grad_norms) > 0 and any(g > 0.0 for g in grad_norms)
 
 
+def test_contextual_semantic_backbone_onnx_export_and_inference(tmp_path):
+    vocab_size = 128
+    morph_vocab_size = 64
+    embed_dim = 64
+    seq_len = 32
+
+    backbone = ContextualSemanticBackbone(
+        vocab_size=vocab_size,
+        embed_dim=embed_dim,
+        max_pos=64,
+        dropout=0.0,
+    )
+    detector = MorphoContrastiveDetector(
+        roberta_model=backbone,
+        morpheme_vocab_size=morph_vocab_size,
+        embed_dim=embed_dim,
+        proj_dim=32,
+    )
+    detector.morph_encoder = MorphemeEncoder(
+        vocab_size=morph_vocab_size,
+        embed_dim=embed_dim,
+        num_layers=1,
+        nhead=2,
+        dim_feedforward=128,
+        max_pos=64,
+    )
+    detector.eval()
+
+    onnx_path = tmp_path / "model_contextual.onnx"
+    export_to_onnx(detector, str(onnx_path), seq_len=seq_len, opset_version=18)
+    assert onnx_path.is_file()
+
+    det = ONNXDualStreamDetector(
+        model_path=str(onnx_path),
+        vocab_size=vocab_size,
+        morpheme_vocab_size=morph_vocab_size,
+        max_seq_len=seq_len,
+    )
+    assert det.is_onnx_active
+    res = det.predict_document("Қазақ тіліндегі тексеру мәтіні.")
+    assert 0.0 <= res.document_ai_probability <= 1.0
+
+
 def test_onnx_dual_stream_detector_fallback_tokenization_is_deterministic():
     det = ONNXDualStreamDetector(model_path="non_existent.onnx", max_seq_len=16, vocab_size=500)
     texts = ["Қазақ тіліндегі сынақ сөйлем.", "Екінші сөйлем тексеру үшін."]
@@ -115,6 +162,13 @@ def test_onnx_dual_stream_detector_fallback_tokenization_is_deterministic():
     assert np.array_equal(ids_1, ids_2)
     assert np.array_equal(mask_1, mask_2)
     assert ids_1.shape == (2, 16)
+
+    # Verify None/non-string elements do not raise AttributeError
+    ids_none, mask_none = det._tokenize_text(["қазақ", None])
+    assert ids_none.shape == (2, 16)
+    assert mask_none.shape == (2, 16)
+    assert mask_none[0].sum() > 0
+    assert mask_none[1].sum() == 0
 
 
 def test_onnx_dual_stream_detector_auto_config_and_explicit_override(tmp_path):

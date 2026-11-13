@@ -540,7 +540,7 @@ class ONNXDualStreamDetector:
         attention_mask = np.zeros((b, self.max_seq_len), dtype=np.int64)
         mod_base = max(10, (self.vocab_size - 4) if self.vocab_size is not None else 1000)
         for i, text in enumerate(texts):
-            words = text.split()[: self.max_seq_len]
+            words = (text.split() if isinstance(text, str) else [])[: self.max_seq_len]
             for j, w in enumerate(words):
                 crc = zlib.crc32(w.lower().encode("utf-8")) & 0xFFFFFFFF
                 input_ids[i, j] = int(crc % mod_base) + 1
