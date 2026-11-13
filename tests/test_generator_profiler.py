@@ -108,6 +108,72 @@ class TestMultiModelGeneratorProfiler(unittest.TestCase):
         self.assertEqual(res_empty.predicted_family, "Awaiting Input")
         self.assertFalse(res_empty.is_unseen_generator)
 
+    def test_calibrated_phase2_flags_non_calque_real_ai_as_ood_over_gpt4o_attractor(self):
+        # Natural Kazakh instruction-tuned / review prose lacking Phase 2 synthetic calque/reasoning markers
+        # should no longer be swallowed into the GPT-4o centroid.
+        real_like_kazakh = (
+            "Бұл өнімнің сапасы көңілімнен шықты. Бағасы да қолжетімді екен, "
+            "ал жеткізу қызметі бір күн ішінде үйге дейін әкеліп берді. Өте ризамын."
+        )
+        res = self.profiler.profile_document(real_like_kazakh, ai_probability=0.90, verdict="Machine-Generated")
+        self.assertTrue(res.is_unseen_generator)
+        self.assertEqual(res.predicted_family, "Unseen / Out-of-Distribution LLM")
+        self.assertAlmostEqual(res.ood_threshold, 1.40, places=4)
+        self.assertEqual(res.profile_mode, "phase2_archetypes")
+
+    def test_extract_empirical_profile_returns_25_dimensions_and_finite_values(self):
+        from models.generator_profiler import EMPIRICAL_FEATURE_NAMES
+
+        sample = (
+            "Қалалық әкімдік биыл аулаларды абаттандыру жоспарын жариялады, мердігерлер жұмысты бастады. "
+            "Тұрғындар жаңа ойын алаңдары мен жарықтандыру жүйесіне оң баға беріп отыр."
+        )
+        feats = self.profiler.extract_empirical_profile(sample)
+        self.assertEqual(tuple(feats.keys()), EMPIRICAL_FEATURE_NAMES)
+        self.assertEqual(len(feats), 25)
+        for k, v in feats.items():
+            self.assertIsInstance(v, float, msg=f"{k} must be float")
+
+    def test_pure_python_matrix_inversion_and_pooled_moments(self):
+        from models.generator_profiler import (
+            _compute_pooled_subset_moments,
+            _invert_matrix_pure_python,
+        )
+
+        mat = [
+            [4.0, 1.0, 0.0],
+            [1.0, 3.0, 0.5],
+            [0.0, 0.5, 2.0],
+        ]
+        inv = _invert_matrix_pure_python(mat)
+        for i in range(3):
+            for j in range(3):
+                dot = sum(mat[i][k] * inv[k][j] for k in range(3))
+                self.assertAlmostEqual(dot, 1.0 if i == j else 0.0, places=6)
+
+        toy_stats = {
+            "A": {
+                "count": 4,
+                "mean": (1.0, 2.0),
+                "cov": ((0.5, 0.1), (0.1, 0.4)),
+            },
+            "B": {
+                "count": 4,
+                "mean": (3.0, 4.0),
+                "cov": ((0.5, -0.1), (-0.1, 0.6)),
+            },
+        }
+        stds, reg_cov = _compute_pooled_subset_moments(["A", "B"], toy_stats, shrinkage=0.20, ridge=1e-3)
+        self.assertEqual(len(stds), 2)
+        self.assertEqual(len(reg_cov), 2)
+        for s in stds:
+            self.assertGreater(s, 0.5)
+
+    def test_invalid_profile_mode_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            MultiModelGeneratorProfiler(profile_mode="unknown_mode")
+
+
 
 if __name__ == "__main__":
     unittest.main()
