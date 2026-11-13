@@ -14,6 +14,7 @@ from src.bench.multi_llm_builder import (
 from src.bench.text_hygiene import (
     compute_normalized_sha256,
     deduplicate_records,
+    fetch_cached_range_file,
     is_valid_kazakh_text,
     strip_emojis_and_control_chars,
 )
@@ -23,6 +24,7 @@ __all__ = [
     "build_neutral_genre_prompt",
     "compute_normalized_sha256",
     "deduplicate_records",
+    "fetch_cached_range_file",
     "generate_kaggle_t4_kernel_files",
     "harvest_human_corpora",
     "is_valid_kazakh_text",

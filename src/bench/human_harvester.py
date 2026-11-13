@@ -8,12 +8,11 @@ import csv
 import json
 import os
 import re
-import sys
-import urllib.request
 from typing import Any, Dict, List, Set
 
 from src.bench.text_hygiene import (
     deduplicate_records,
+    fetch_cached_range_file,
     is_valid_kazakh_text,
     strip_emojis_and_control_chars,
 )
@@ -79,35 +78,6 @@ _FICTION_KEYWORDS_RE = re.compile(
 )
 
 
-def _ensure_cached_file(cache_dir: str, filename: str, url: str, max_bytes: int, offline: bool) -> str:
-    os.makedirs(cache_dir, exist_ok=True)
-    target_path = os.path.join(cache_dir, filename)
-    if os.path.isfile(target_path) and os.path.getsize(target_path) > 100:
-        return target_path
-    if offline:
-        return target_path
-
-    try:
-        req = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": "KazAIBench/2.0",
-                "Range": f"bytes=0-{max_bytes}",
-            },
-        )
-        raw_bytes = urllib.request.urlopen(req, timeout=25).read()
-        text_data = raw_bytes.decode("utf-8", errors="ignore")
-        # Drop potentially truncated final line from Range byte slice
-        lines = text_data.splitlines()
-        if len(lines) > 2:
-            text_data = "\n".join(lines[:-1]) + "\n"
-        with open(target_path, "w", encoding="utf-8") as f:
-            f.write(text_data)
-    except Exception:
-        pass
-    return target_path
-
-
 def _split_into_clean_passages(raw_text: str, min_chars: int = 55, max_chars: int = 450) -> List[str]:
     cleaned = strip_emojis_and_control_chars(raw_text)
     if not cleaned:
@@ -148,7 +118,7 @@ def harvest_human_corpora(root_dir: str, offline: bool = False) -> Dict[str, Lis
     """
     cache_dir = os.path.join(root_dir, "data", "raw_corpora_cache")
     for fname, (url, max_b) in PUBLIC_HUMAN_SOURCES.items():
-        _ensure_cached_file(cache_dir, fname, url, max_b, offline=offline)
+        fetch_cached_range_file(cache_dir, fname, url, max_b, offline=offline)
 
     pools: Dict[str, List[Dict[str, Any]]] = {
         "news": [],
@@ -400,9 +370,5 @@ def harvest_human_corpora(root_dir: str, offline: bool = False) -> Dict[str, Lis
     deduped_pools: Dict[str, List[Dict[str, Any]]] = {}
     for genre in priority_order:
         deduped_pools[genre] = deduplicate_records(pools[genre], seen_hashes=global_seen)
-
-    # Aliases for 6-genre compatibility across different naming conventions
-    deduped_pools["news_journalism"] = deduped_pools["news"]
-    deduped_pools["academic_educational"] = deduped_pools["academic"]
 
     return deduped_pools

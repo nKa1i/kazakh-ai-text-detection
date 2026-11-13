@@ -5,8 +5,10 @@ script purity validation, and cryptographic SHA-256 deduplication.
 """
 
 import hashlib
+import os
 import re
 import unicodedata
+import urllib.request
 from typing import Any, Dict, List, Optional, Set
 
 # Matches Supplementary Multilingual Plane emojis, dingbats, variation selectors, and box symbols
@@ -121,3 +123,44 @@ def deduplicate_records(
         unique_out.append(new_rec)
 
     return unique_out
+
+
+def fetch_cached_range_file(
+    cache_dir: str,
+    filename: str,
+    url: str,
+    max_bytes: int,
+    offline: bool = False,
+    timeout: int = 25,
+) -> str:
+    """
+    Ensures a remote dataset slice is cached locally using an HTTP Range request.
+    Handles truncated trailing lines from range slicing and preserves UTF-8 data.
+    """
+    os.makedirs(cache_dir, exist_ok=True)
+    target_path = os.path.join(cache_dir, filename)
+    if os.path.isfile(target_path) and os.path.getsize(target_path) > 100:
+        return target_path
+    if offline:
+        return target_path
+
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "KazAIBench/2.0",
+                "Range": f"bytes=0-{max_bytes}",
+            },
+        )
+        raw_bytes = urllib.request.urlopen(req, timeout=timeout).read()
+        text_data = raw_bytes.decode("utf-8", errors="ignore")
+        # Drop potentially truncated final line from Range byte slice
+        lines = text_data.splitlines()
+        if len(lines) > 2:
+            text_data = "\n".join(lines[:-1]) + "\n"
+        with open(target_path, "w", encoding="utf-8") as f:
+            f.write(text_data)
+    except Exception:
+        pass
+    return target_path
+

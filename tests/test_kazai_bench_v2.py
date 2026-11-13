@@ -161,35 +161,30 @@ def test_build_neutral_genre_prompt_contains_zero_heuristic_markers():
 
 def test_human_harvester_builds_disjoint_authentic_pools():
     human_pools = harvest_human_corpora(REPO_ROOT, offline=False)
-    target_genres = [
+    expected_genres = {
         "news",
         "academic",
         "official_legal",
         "fiction_literature",
         "social_casual",
         "consumer_reviews",
-        "news_journalism",
-        "academic_educational",
-    ]
-    for genre in target_genres:
-        assert genre in human_pools, f"Genre {genre} missing from human pools"
-        assert len(human_pools[genre]) >= 60, (
-            f"Insufficient human samples for {genre}: {len(human_pools[genre])}"
-        )
-        for item in human_pools[genre]:
+    }
+    assert set(human_pools.keys()) == expected_genres
+
+    seen_hashes = {}
+    for genre, items in human_pools.items():
+        assert len(items) >= 60, f"Insufficient human samples for {genre}: {len(items)}"
+        for item in items:
             assert item["label"] == 0
             assert is_valid_kazakh_text(item["text"], min_chars=20)
-
-    # Disjointness check across core 6 genres: verify no cross-genre duplicate text hashes
-    core_genres = ["news", "academic", "official_legal", "fiction_literature", "social_casual", "consumer_reviews"]
-    seen_hashes = {}
-    for genre in core_genres:
-        for item in human_pools[genre]:
             h = compute_normalized_sha256(item["text"])
             assert h not in seen_hashes, (
                 f"Overlap detected between genre {genre} and {seen_hashes[h]}"
             )
             seen_hashes[h] = genre
+
+    # Verify 100% SHA-256 disjointness across all returned keys
+    assert len(seen_hashes) == sum(len(v) for v in human_pools.values())
 
 
 def test_multi_llm_builder_prompts_and_kaggle_kernel_generation(tmp_path):
@@ -200,6 +195,7 @@ def test_multi_llm_builder_prompts_and_kaggle_kernel_generation(tmp_path):
         "official_legal",
         "fiction_literature",
         "social_casual",
+        "consumer_reviews",
         "news_journalism",
         "academic_educational",
     ):
@@ -219,28 +215,34 @@ def test_multi_llm_builder_prompts_and_kaggle_kernel_generation(tmp_path):
 
     # 2. AI pool assembly: >= 60 per genre, zero marker leakage, unique 4-grams
     ai_pools = assemble_non_template_ai_pool(REPO_ROOT, offline=False)
-    target_genres = [
+    expected_genres = {
         "news",
         "academic",
         "official_legal",
         "fiction_literature",
         "social_casual",
         "consumer_reviews",
-        "news_journalism",
-        "academic_educational",
-    ]
-    for genre in target_genres:
-        assert genre in ai_pools, f"Genre {genre} missing from AI pools"
-        assert len(ai_pools[genre]) >= 60, (
-            f"Insufficient AI samples for {genre}: {len(ai_pools[genre])}"
-        )
-        for item in ai_pools[genre]:
+    }
+    assert set(ai_pools.keys()) == expected_genres
+
+    seen_ai_hashes = {}
+    for genre, items in ai_pools.items():
+        assert len(items) >= 60, f"Insufficient AI samples for {genre}: {len(items)}"
+        for item in items:
             assert item["label"] == 1
             assert is_valid_kazakh_text(item["text"], min_chars=20)
+            h = compute_normalized_sha256(item["text"])
+            assert h not in seen_ai_hashes, (
+                f"Overlap detected between genre {genre} and {seen_ai_hashes[h]}"
+            )
+            seen_ai_hashes[h] = genre
+
+    # Verify 100% SHA-256 disjointness across all returned keys
+    assert len(seen_ai_hashes) == sum(len(v) for v in ai_pools.values())
 
     # Validate split hygiene on core genres
     core_ai_records = []
-    for g in ["news", "academic", "official_legal", "fiction_literature", "social_casual", "consumer_reviews"]:
+    for g in expected_genres:
         core_ai_records.extend(ai_pools[g][:60])
     gate_res = validate_benchmark_split(core_ai_records)
     assert gate_res["ai_text_ai_marker_hit_rate"] < 0.25

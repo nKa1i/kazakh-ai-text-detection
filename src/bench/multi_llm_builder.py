@@ -8,12 +8,12 @@ the Kaggle T4 4-bit multi-LLM generation kernel.
 import json
 import os
 import re
-import urllib.request
 from typing import Any, Dict, List, Set
 
 from models.heuristic_detector import OfflineHeuristicDetector
 from src.bench.text_hygiene import (
     deduplicate_records,
+    fetch_cached_range_file,
     is_valid_kazakh_text,
     strip_emojis_and_control_chars,
 )
@@ -93,26 +93,6 @@ def build_neutral_genre_prompt(
     }
 
 
-def _cache_llm_source(cache_dir: str, filename: str, url: str, max_bytes: int, offline: bool) -> str:
-    os.makedirs(cache_dir, exist_ok=True)
-    target = os.path.join(cache_dir, filename)
-    if os.path.isfile(target) and os.path.getsize(target) > 100:
-        return target
-    if offline:
-        return target
-    try:
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": "KazAIBench/2.0", "Range": f"bytes=0-{max_bytes}"},
-        )
-        raw = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", errors="ignore")
-        with open(target, "w", encoding="utf-8") as f:
-            f.write(raw)
-    except Exception:
-        pass
-    return target
-
-
 def assemble_non_template_ai_pool(root_dir: str, offline: bool = False) -> Dict[str, List[Dict[str, Any]]]:
     """
     Assembles 100% unique, non-template machine-generated Kazakh texts across:
@@ -125,7 +105,7 @@ def assemble_non_template_ai_pool(root_dir: str, offline: bool = False) -> Dict[
     """
     cache_dir = os.path.join(root_dir, "data", "raw_corpora_cache")
     for fname, (url, max_b) in PUBLIC_LLM_SOURCES.items():
-        _cache_llm_source(cache_dir, fname, url, max_b, offline=offline)
+        fetch_cached_range_file(cache_dir, fname, url, max_b, offline=offline)
 
     ai_patterns = [
         re.compile(pat, re.IGNORECASE | re.UNICODE)
@@ -282,10 +262,6 @@ def assemble_non_template_ai_pool(root_dir: str, offline: bool = False) -> Dict[
     for genre in priority_order:
         deduped_pools[genre] = deduplicate_records(pools[genre], seen_hashes=global_seen)
 
-    # Aliases for 6-genre compatibility across different naming conventions
-    deduped_pools["news_journalism"] = deduped_pools["news"]
-    deduped_pools["academic_educational"] = deduped_pools["academic"]
-
     return deduped_pools
 
 
@@ -399,5 +375,6 @@ if __name__ == "__main__":
         f.write(script_content)
     with open(kernel_meta, "w", encoding="utf-8") as f:
         json.dump(meta_content, f, indent=2)
+        f.write("\n")
 
     return {"kernel_py": kernel_py, "kernel_metadata_json": kernel_meta}
