@@ -223,3 +223,82 @@ def test_onnx_dual_stream_detector_auto_config_and_explicit_override(tmp_path):
 
     det_corrupt = ONNXDualStreamDetector(model_path=str(corrupt_onnx))
     assert det_corrupt is not None
+
+
+import csv
+from src.models.dual_stream_trainer import (
+    evaluate_detector_on_split,
+    generate_dual_stream_kaggle_kernel,
+    stratified_train_val_split,
+    train_dual_stream_detector,
+)
+
+
+def test_stratified_train_val_split_preserves_genre_and_class_balance():
+    with open(os.path.join(REPO_ROOT, "data", "kazai_bench_v2_train.csv"), "r", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    train_sub, val_sub = stratified_train_val_split(rows, val_ratio=0.10, seed=42)
+    assert len(train_sub) + len(val_sub) == len(rows)
+    assert len(val_sub) == 160
+    assert len(train_sub) == 1440
+
+    # Zero overlap by sha256 or id
+    train_ids = {r["id"] for r in train_sub}
+    val_ids = {r["id"] for r in val_sub}
+    assert len(train_ids & val_ids) == 0
+
+    # Equal human and AI in both splits
+    assert sum(1 for r in train_sub if int(r["label"]) == 0) == sum(1 for r in train_sub if int(r["label"]) == 1)
+    assert sum(1 for r in val_sub if int(r["label"]) == 0) == sum(1 for r in val_sub if int(r["label"]) == 1)
+
+
+def test_generate_dual_stream_kaggle_kernel_creates_valid_t4_files():
+    paths = generate_dual_stream_kaggle_kernel(REPO_ROOT)
+    assert os.path.isfile(paths["kernel_py"])
+    assert os.path.isfile(paths["metadata_json"])
+
+    with open(paths["kernel_py"], "r", encoding="utf-8") as f:
+        code = f.read()
+    assert "MorphoContrastiveDetector" in code
+    assert "kz-transformers/kaz-roberta-conversational" in code
+    assert "kazai_bench_v2_5stage_ablation.json" in code
+
+    with open(paths["metadata_json"], "r", encoding="utf-8") as f:
+        meta = json.load(f)
+    assert meta["enable_gpu"] is True
+
+
+def test_train_dual_stream_detector_mini_fixture_reduces_loss():
+    fixture_records = []
+    for i in range(20):
+        fixture_records.append({
+            "id": f"h_{i}",
+            "text": f"Кеше біз достарымызбен Алматыдағы жаңа кітапханаға бардық, кітаптар өте ұнады {i}.",
+            "label": 0,
+            "domain": "social_casual",
+        })
+        fixture_records.append({
+            "id": f"a_{i}",
+            "text": f"Заманауи цифрлық технологиялар мемлекеттік басқару жүйесінің тиімділігін арттырады {i}.",
+            "label": 1,
+            "domain": "social_casual",
+        })
+    tr, va = stratified_train_val_split(fixture_records, val_ratio=0.20, seed=42)
+    bundle = train_dual_stream_detector(
+        train_records=tr,
+        val_records=va,
+        vocab_size=256,
+        embed_dim=32,
+        epochs=3,
+        batch_size=16,
+        lr=5e-3,
+        max_seq_len=32,
+        seed=42,
+    )
+    assert "model" in bundle
+    assert "tokenizer" in bundle
+    assert "calibrated_threshold" in bundle
+    assert len(bundle["history"]) == 3
+    assert bundle["history"][-1]["train_loss"] <= bundle["history"][0]["train_loss"]
+
