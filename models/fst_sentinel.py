@@ -75,24 +75,31 @@ def passes_morphophonological_promotion(
     min_distinct_posts: int = 3,
     min_distinct_affixes: int = 2,
     allow_end_of_batch_paradigm: bool = False,
+    fast_track_min_posts: int = 2,
+    fast_track_min_occurrences: int = 2,
 ) -> Tuple[bool, str]:
     """
     Evaluates whether a buffered candidate stem satisfies promotion criteria:
       1. Cross-post paradigm threshold: distinct_posts >= min_distinct_posts and distinct_affixes >= min_distinct_affixes.
-      2. Strict voiceless coda assimilation: stem length >= 4, voiceless consonant coda, and at least one suffix
-         starting with a voiceless stop onset ('т', 'қ', 'к', 'п') satisfying bilateral assimilation.
+      2. Strict voiceless coda assimilation: distinct_posts >= fast_track_min_posts,
+         occurrences >= fast_track_min_occurrences, stem length >= 4, voiceless consonant coda,
+         and at least one suffix starting with a voiceless stop onset ('т', 'қ', 'к', 'п')
+         satisfying bilateral assimilation.
       3. End-of-batch multi-post paradigm: distinct_posts >= 2, distinct_affixes >= 2, stem length >= 4,
          and all observed suffixes satisfy coda assimilation.
     """
     posts: Set[str] = set(entry.get("posts", set()))
     affixes: Set[str] = set(entry.get("affixes", set()))
     coda: str = str(entry.get("coda", "voiced"))
+    occurrences: int = int(entry.get("count", len(posts)))
 
     if len(posts) >= min_distinct_posts and len(affixes) >= min_distinct_affixes:
         return True, "cross_post_recurrence"
 
     if (
-        coda == "voiceless"
+        len(posts) >= fast_track_min_posts
+        and occurrences >= fast_track_min_occurrences
+        and coda == "voiceless"
         and len(stem) >= 4
         and affixes
         and all(passes_coda_assimilation(stem, sfx) for sfx in affixes)
@@ -163,10 +170,14 @@ class AutoFSTSentinel:
         audit_path: str = "data/sentinel_audit.json",
         buffer_path: Optional[str] = None,
         enable_morphophonological_promotion: bool = True,
+        fast_track_min_posts: int = 2,
+        fast_track_min_occurrences: int = 2,
         dry_run: bool = False,
     ) -> None:
         self.min_distinct_posts = int(min_distinct_posts)
         self.min_distinct_affixes = int(min_distinct_affixes)
+        self.fast_track_min_posts = int(fast_track_min_posts)
+        self.fast_track_min_occurrences = int(fast_track_min_occurrences)
         self.lexicon_path = lexicon_path
         self.audit_path = audit_path
         self.enable_morphophonological_promotion = bool(enable_morphophonological_promotion)
@@ -237,7 +248,11 @@ class AutoFSTSentinel:
             if not isinstance(stem, str) or not isinstance(meta, dict):
                 continue
             canon_stem = stem.strip().lower()
-            if not canon_stem or canon_stem in RESERVED_NATIVE_ROOTS:
+            if (
+                not canon_stem
+                or canon_stem in RESERVED_NATIVE_ROOTS
+                or self.guard.is_inflected_native_variant(canon_stem)
+            ):
                 continue
             if canon_stem in self.overlay.custom_lexicon:
                 continue
@@ -312,6 +327,8 @@ class AutoFSTSentinel:
                 min_distinct_posts=self.min_distinct_posts,
                 min_distinct_affixes=self.min_distinct_affixes,
                 allow_end_of_batch_paradigm=allow_end_of_batch_paradigm,
+                fast_track_min_posts=self.fast_track_min_posts,
+                fast_track_min_occurrences=self.fast_track_min_occurrences,
             )
         else:
             should_promote = (
@@ -407,7 +424,11 @@ class AutoFSTSentinel:
                 # 5. Restore Canonical Stem
                 known_custom = set(self.overlay.custom_lexicon.keys())
                 canon_stem = self.restorer.restore_stem(cand.stem.lower(), first_sfx, known_custom)
-                if len(canon_stem) < 3 or canon_stem in RESERVED_NATIVE_ROOTS:
+                if (
+                    len(canon_stem) < 3
+                    or canon_stem in RESERVED_NATIVE_ROOTS
+                    or self.guard.is_inflected_native_variant(canon_stem)
+                ):
                     continue
                 if canon_stem in self.overlay.custom_lexicon:
                     continue

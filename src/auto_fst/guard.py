@@ -47,8 +47,17 @@ RESERVED_NATIVE_ROOTS = {
     "галым", "мемлекет", "курылыс", "билим", "гылым", "когам", "алем", "онер",
     "багдарлама", "адебиет", "тарих", "урпак", "жаналык", "укимет",
     # Proper nouns & unassimilated surface forms protected against false suffix peeling
-    "қазақстан", "казакстан", "қазақс", "казакс", "продук", "продукт", "продукты"
+    "қазақстан", "казакстан", "қазақс", "казакс", "продук", "продукт", "продукты",
+    # Standard native/lexicalized roots audited in Sub-Project 1
+    "қайнат", "қайна", "жиіркеніш", "жиіркен", "мазақ", "ниет", "қонақ",
+    "сөйле", "сөйлеу", "қалдыр", "қал", "кешір", "жағым", "әдей", "тас",
 }
+
+_NATIVE_DERIVATION_SUFFIXES = (
+    "дыр", "дір", "тыр", "тір",
+    "ыс", "іс", "ық", "ік",
+    "у", "т",
+)
 
 
 class RegressionGuard:
@@ -56,13 +65,28 @@ class RegressionGuard:
         self.baseline_overlay = DynamicFSTOverlay(auto_load_discovered=False)
         self.golden_parses = [self.baseline_overlay.analyze_and_segment(s) for s in GOLDEN_SENTENCES]
 
+    def is_inflected_native_variant(self, candidate_root: str) -> bool:
+        """Return True if stripping common verbal-noun, causative, or derivational suffixes lands in RESERVED_NATIVE_ROOTS."""
+        c_clean = (candidate_root or "").strip().lower()
+        if len(c_clean) < 3:
+            return False
+        for suffix in _NATIVE_DERIVATION_SUFFIXES:
+            if c_clean.endswith(suffix) and (len(c_clean) - len(suffix)) >= 2:
+                base = c_clean[: -len(suffix)]
+                if base in RESERVED_NATIVE_ROOTS:
+                    return True
+        return False
+
     def validate_candidate(self, candidate_root: str) -> Tuple[bool, str]:
         c_clean = candidate_root.strip().lower()
         if len(c_clean) < 3:
             return False, f"Candidate '{c_clean}' does not meet minimum length requirement (>= 3 chars)."
 
-        if c_clean in RESERVED_NATIVE_ROOTS:
-            return False, f"Reserved native root collision: '{c_clean}' is a protected grammatical word."
+        if c_clean in RESERVED_NATIVE_ROOTS or self.is_inflected_native_variant(c_clean):
+            return (
+                False,
+                f"Reserved native root or inflected native variant collision: '{c_clean}' blocked from autonomous lexicon.",
+            )
 
         # Sandbox testing with isolated overlay
         sandbox_overlay = DynamicFSTOverlay(auto_load_discovered=False)

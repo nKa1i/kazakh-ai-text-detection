@@ -159,12 +159,27 @@ class TestTask2SentinelBufferAndPromotion(unittest.TestCase):
         self.assertEqual(sentinel.buffer, {})
 
     def test_morphophonological_promotion_and_batch_replay(self):
-        ok_voiceless, rule_name = passes_morphophonological_promotion(
+        ok_single, rule_single = passes_morphophonological_promotion(
             "официант",
             {
                 "posts": {"p1"},
                 "affixes": {"тан"},
                 "count": 1,
+                "harmony": "hard",
+                "coda": "voiceless",
+            },
+            min_distinct_posts=3,
+            min_distinct_affixes=2,
+        )
+        self.assertFalse(ok_single)
+        self.assertEqual(rule_single, "")
+
+        ok_voiceless, rule_name = passes_morphophonological_promotion(
+            "официант",
+            {
+                "posts": {"p1", "p2"},
+                "affixes": {"тан"},
+                "count": 2,
                 "harmony": "hard",
                 "coda": "voiceless",
             },
@@ -187,10 +202,17 @@ class TestTask2SentinelBufferAndPromotion(unittest.TestCase):
                         {
                             "comment_id": "c1",
                             "post_id": "p1",
-                            "text_anonymized": "Официанттан бос орын сұрап, бізді мазақтап күлді.",
+                            "text_anonymized": "Официанттан бос орын сұрап, достармен вайбтадық.",
                             "verified": True,
                             "discarded": False,
-                        }
+                        },
+                        {
+                            "comment_id": "c2",
+                            "post_id": "p2",
+                            "text_anonymized": "Официанттан мәзір алып, кринжден шаршадық.",
+                            "verified": True,
+                            "discarded": False,
+                        },
                     ],
                 },
                 f,
@@ -204,16 +226,16 @@ class TestTask2SentinelBufferAndPromotion(unittest.TestCase):
                     "sentinel_processed": False,
                     "items": [
                         {
-                            "comment_id": "c2",
-                            "post_id": "p2",
-                            "text_anonymized": "Кеше қазақша сөйлеген қонақтарға жақсы қызмет көрсетті.",
+                            "comment_id": "c3",
+                            "post_id": "p3",
+                            "text_anonymized": "Кеше қазақша сөйлеген қонақтар кринжді түсінбей, броньды тексерді.",
                             "verified": True,
                             "discarded": False,
                         },
                         {
-                            "comment_id": "c3",
-                            "post_id": "p3",
-                            "text_anonymized": "Ол қазақша күшті сөйлейді екен.",
+                            "comment_id": "c4",
+                            "post_id": "p4",
+                            "text_anonymized": "Бүгін вайбтан кейін достармен кринжге күліп, броньға хабарласып, қазақша сөйлейді.",
                             "verified": True,
                             "discarded": False,
                         },
@@ -230,11 +252,17 @@ class TestTask2SentinelBufferAndPromotion(unittest.TestCase):
         )
         stats = sentinel.replay_staged_batches(staged_dir=self.staged_dir, force_replay=True)
         self.assertEqual(stats.batches_processed, 2)
-        self.assertEqual(stats.comments_scored, 3)
+        self.assertEqual(stats.comments_scored, 4)
         self.assertIn("официант", stats.promoted_stems)
-        self.assertIn("сөйле", stats.promoted_stems)
+        self.assertIn("кринж", stats.promoted_stems)
+        self.assertIn("вайб", stats.promoted_stems)
+        self.assertIn("бронь", stats.promoted_stems)
+        self.assertNotIn("сөйле", stats.promoted_stems)
         self.assertIn("официант", sentinel.overlay.custom_lexicon)
-        self.assertIn("сөйле", sentinel.overlay.custom_lexicon)
+        self.assertIn("кринж", sentinel.overlay.custom_lexicon)
+        self.assertIn("вайб", sentinel.overlay.custom_lexicon)
+        self.assertIn("бронь", sentinel.overlay.custom_lexicon)
+        self.assertNotIn("сөйле", sentinel.overlay.custom_lexicon)
 
     def test_zero_emojis_in_fst_sentinel(self):
         sentinel_path = os.path.join(PROJECT_ROOT, "models", "fst_sentinel.py")
