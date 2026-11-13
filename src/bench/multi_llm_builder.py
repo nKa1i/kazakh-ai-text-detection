@@ -77,7 +77,7 @@ def build_neutral_genre_prompt(
     referencing any phrase from `OfflineHeuristicDetector.AI_MARKERS`.
     """
     genre_desc = GENRE_DESCRIPTIONS_KK.get(genre, GENRE_DESCRIPTIONS_KK["news"])
-    clean_topic = strip_emojis_and_control_chars(topic_seed)[:120]
+    clean_topic = strip_emojis_and_control_chars(topic_seed)[:120].strip("«»\"'“”").strip()
     prompt = (
         f"Тақырып: «{clean_topic}».\n"
         f"Жанр: {genre_desc}.\n"
@@ -196,7 +196,8 @@ def assemble_non_template_ai_pool(root_dir: str, offline: bool = False) -> Dict[
     # 4. Instruction-tuned Kazakh LLM outputs (`kaz_instructions.json`)
     inst_path = os.path.join(cache_dir, "kaz_instructions.json")
     if os.path.isfile(inst_path):
-        raw_inst = open(inst_path, "r", encoding="utf-8", errors="ignore").read()
+        with open(inst_path, "r", encoding="utf-8", errors="ignore") as f:
+            raw_inst = f.read()
         items: List[Dict[str, Any]] = []
         last_brace = raw_inst.rfind("}")
         if last_brace != -1:
@@ -314,11 +315,17 @@ def run_generation(prompts_path: str, output_path: str) -> None:
         model_prompts = [p for p in prompts if p.get("generator_id") == model_id]
         if not model_prompts:
             continue
-        tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        hf_token = os.environ.get("HF_TOKEN") or None
+        tokenizer = AutoTokenizer.from_pretrained(
+            model_id,
+            token=hf_token,
+            trust_remote_code=True,
+        )
         model = AutoModelForCausalLM.from_pretrained(
             model_id,
             quantization_config=bnb_config,
             device_map="auto",
+            token=hf_token,
             trust_remote_code=True,
         )
         for item in model_prompts:

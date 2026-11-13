@@ -350,6 +350,37 @@ def test_kazai_bench_v2_generated_files_exist_and_conform_to_schema():
     from src.bench.text_hygiene import _EMOJI_AND_SYMBOL_RE
     assert _EMOJI_AND_SYMBOL_RE.search(report_text) is None
 
+    # Verify zero domain confounding: for every genre present, human_count == ai_count
+    # and all 6 canonical genres are represented in both splits
+    train_genre_human = {}
+    train_genre_ai = {}
+    for r in train_rows:
+        g = r["domain"]
+        if r["label"] == "0":
+            train_genre_human[g] = train_genre_human.get(g, 0) + 1
+        else:
+            train_genre_ai[g] = train_genre_ai.get(g, 0) + 1
+
+    assert len(train_genre_human) == 6
+    assert set(train_genre_human.keys()) == set(train_genre_ai.keys())
+    for g in train_genre_human:
+        assert train_genre_human[g] == train_genre_ai[g], f"Domain confounding in train for {g}"
+
+    test_genre_human = {}
+    test_genre_ai = {}
+    for r in test_rows:
+        g = r["domain"]
+        if r["label"] == "0":
+            test_genre_human[g] = test_genre_human.get(g, 0) + 1
+        else:
+            test_genre_ai[g] = test_genre_ai.get(g, 0) + 1
+
+    assert len(test_genre_human) == 6
+    assert set(test_genre_human.keys()) == set(test_genre_ai.keys())
+    for g in test_genre_human:
+        assert test_genre_human[g] == test_genre_ai[g], f"Domain confounding in test for {g}"
+
+
 
 
 

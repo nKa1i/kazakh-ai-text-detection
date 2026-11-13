@@ -195,7 +195,8 @@ def harvest_human_corpora(root_dir: str, offline: bool = False) -> Dict[str, Lis
                     continue
                 fpath = os.path.join(dpath, fname)
                 try:
-                    data = json.load(open(fpath, "r", encoding="utf-8"))
+                    with open(fpath, "r", encoding="utf-8") as f:
+                        data = json.load(f)
                     items = (
                         data
                         if isinstance(data, list)

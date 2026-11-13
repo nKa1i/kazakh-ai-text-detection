@@ -36,11 +36,17 @@ def run_generation(prompts_path: str, output_path: str) -> None:
         model_prompts = [p for p in prompts if p.get("generator_id") == model_id]
         if not model_prompts:
             continue
-        tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        hf_token = os.environ.get("HF_TOKEN") or None
+        tokenizer = AutoTokenizer.from_pretrained(
+            model_id,
+            token=hf_token,
+            trust_remote_code=True,
+        )
         model = AutoModelForCausalLM.from_pretrained(
             model_id,
             quantization_config=bnb_config,
             device_map="auto",
+            token=hf_token,
             trust_remote_code=True,
         )
         for item in model_prompts:
