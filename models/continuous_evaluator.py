@@ -4,13 +4,13 @@ models/continuous_evaluator.py: Before-vs-After Continuous Learning Evaluator an
 Shadow Benchmark Regression Quarantine Engine.
 
 Evaluates:
-  1. Verified Human Social Media Comments (data/threads_staged/*.json):
+  1. Verified Human Social Media Comments (data/social_staged_v2/*.json):
      - OOV stem reduction (count and percentage)
      - Newly segmented / lexicon-recognized token occurrences
-     - False-Positive Rate (FPR) at calibrated threshold tau = 0.9980
+     - False-Positive Rate (FPR) at the active calibrated threshold
      - Mean dynamic morphology gate shift (Delta g = g_after - g_before)
-  2. Phase 4 500-Document Cross-Domain Benchmark (data/cross_domain_benchmark.json):
-     - Asserts zero regression on aggregate ROC-AUC (1.0000) and FPR@95%TPR (0.0000)
+  2. Phase 4 Cross-Domain Benchmark (data/kazai_bench_v2_cross_domain.json):
+     - Asserts zero regression on aggregate ROC-AUC and FPR@95%TPR
      - Automatically quarantines any induced stem that causes a benchmark regression
 """
 
@@ -24,7 +24,7 @@ import re
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 _PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _PROJECT_ROOT not in sys.path:
@@ -33,8 +33,11 @@ if _PROJECT_ROOT not in sys.path:
 from fst_analyzer import COMMON_LOANWORD_ROOTS
 from src.auto_fst.guard import RESERVED_NATIVE_ROOTS
 from src.auto_fst.overlay import DynamicFSTOverlay, TWO_LETTER_NATIVE_ROOTS, UNINFLECTED_BASE_WORDS
+from models.document_detector import ONNXDualStreamDetector
 from models.domain_calibrator import DOMAIN_DISPLAY_LABELS, SUPPORTED_DOMAINS, DomainCalibrator, DomainMetrics
 from models.heuristic_detector import OfflineHeuristicDetector
+
+DEFAULT_MODEL_CONFIG_PATH = os.path.join(_PROJECT_ROOT, "models", "weights", "model_config.json")
 
 
 _TOKEN_CLEAN_RE = re.compile(r"^[а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺa-zA-Z]+$", re.UNICODE)
@@ -42,7 +45,7 @@ _TOKEN_CLEAN_RE = re.compile(r"^[а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚ�
 
 @dataclass
 class SocialAdaptationMetrics:
-    """Before-vs-After adaptation metrics on verified human Threads comments."""
+    """Before-vs-After adaptation metrics on verified human social comments."""
     batches_evaluated: int
     comments_evaluated: int
     total_root_tokens: int
@@ -61,6 +64,8 @@ class SocialAdaptationMetrics:
     delta_gate: float
     mean_morph_weight_before: float
     mean_morph_weight_after: float
+    inference_backend: str = "onnx"
+    calibrated_threshold: float = 0.25
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -82,6 +87,8 @@ class SocialAdaptationMetrics:
             "delta_gate": round(float(self.delta_gate), 4),
             "mean_morph_weight_before": round(float(self.mean_morph_weight_before), 4),
             "mean_morph_weight_after": round(float(self.mean_morph_weight_after), 4),
+            "inference_backend": self.inference_backend,
+            "calibrated_threshold": round(float(self.calibrated_threshold), 4),
         }
 
 
@@ -100,6 +107,8 @@ class ShadowBenchmarkMetrics:
     zero_regression_verified: bool
     quarantined_stems: List[Dict[str, Any]] = field(default_factory=list)
     per_domain_after: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    inference_backend: str = "onnx"
+    calibrated_threshold: float = 0.25
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -115,7 +124,25 @@ class ShadowBenchmarkMetrics:
             "zero_regression_verified": bool(self.zero_regression_verified),
             "quarantined_stems": list(self.quarantined_stems),
             "per_domain_after": dict(self.per_domain_after),
+            "inference_backend": self.inference_backend,
+            "calibrated_threshold": round(float(self.calibrated_threshold), 4),
         }
+
+
+def _load_calibrated_threshold_from_config(
+    config_path: Optional[str] = None,
+    fallback: float = 0.25,
+) -> float:
+    path = config_path or DEFAULT_MODEL_CONFIG_PATH
+    if path and os.path.isfile(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            if "calibrated_threshold" in cfg:
+                return float(cfg["calibrated_threshold"])
+        except Exception:
+            pass
+    return float(fallback)
 
 
 class ContinuousLearningEvaluator:
@@ -126,13 +153,16 @@ class ContinuousLearningEvaluator:
 
     def __init__(
         self,
-        staged_dir: str = "data/threads_staged",
-        benchmark_path: str = "data/cross_domain_benchmark.json",
-        lexicon_path: str = "data/discovered_lexicon.json",
-        buffer_path: str = "data/sentinel_buffer.json",
-        eval_output_path: str = "data/continuous_learning_eval.json",
-        report_output_path: str = "docs/reports/2026-11-05-continuous-learning-evaluation-report.md",
-        calibrated_threshold: float = 0.9980,
+        staged_dir: str = "data/social_staged_v2",
+        benchmark_path: str = "data/kazai_bench_v2_cross_domain.json",
+        lexicon_path: str = "data/discovered_lexicon_v2.json",
+        buffer_path: str = "data/sentinel_buffer_v2.json",
+        eval_output_path: str = "data/continuous_learning_eval_v2.json",
+        report_output_path: str = "docs/reports/2026-11-13-track1-continuous-learning-v2-report.md",
+        calibrated_threshold: Optional[float] = None,
+        use_onnx: bool = True,
+        model_config_path: Optional[str] = None,
+        onnx_model_path: Optional[str] = None,
     ) -> None:
         self.staged_dir = staged_dir
         self.benchmark_path = benchmark_path
@@ -140,7 +170,22 @@ class ContinuousLearningEvaluator:
         self.buffer_path = buffer_path
         self.eval_output_path = eval_output_path
         self.report_output_path = report_output_path
-        self.calibrated_threshold = float(calibrated_threshold)
+        self.use_onnx = bool(use_onnx)
+        self.model_config_path = model_config_path or DEFAULT_MODEL_CONFIG_PATH
+        self.onnx_model_path = onnx_model_path
+        self.inference_backend = "onnx" if self.use_onnx else "heuristic"
+
+        if calibrated_threshold is None:
+            if self.use_onnx:
+                resolved_threshold = _load_calibrated_threshold_from_config(
+                    self.model_config_path, fallback=0.25
+                )
+            else:
+                resolved_threshold = 0.9980
+        else:
+            resolved_threshold = float(calibrated_threshold)
+
+        self.calibrated_threshold = float(resolved_threshold)
         self.calibrator = DomainCalibrator(default_threshold=self.calibrated_threshold, max_safe_fpr=0.05)
 
         self.base_known_roots: Set[str] = (
@@ -149,6 +194,50 @@ class ContinuousLearningEvaluator:
             | {r.lower() for r in UNINFLECTED_BASE_WORDS}
             | {r.lower() for r in TWO_LETTER_NATIVE_ROOTS}
         )
+
+    def _make_detector(
+        self, overlay: DynamicFSTOverlay
+    ) -> Union[ONNXDualStreamDetector, OfflineHeuristicDetector]:
+        """
+        Instantiates the configured detector and hot-attaches a fresh DynamicFSTOverlay
+        so newly promoted or quarantined roots take effect immediately.
+        """
+        if not self.use_onnx:
+            return OfflineHeuristicDetector(
+                calibrated_threshold=self.calibrated_threshold,
+                fst_overlay=overlay,
+            )
+
+        det = ONNXDualStreamDetector(
+            model_path=self.onnx_model_path,
+            calibrated_threshold=self.calibrated_threshold,
+        )
+        if not getattr(det, "is_onnx_active", False):
+            err = getattr(det, "_last_inference_error", "ONNX Runtime session inactive")
+            raise RuntimeError(
+                f"ContinuousLearningEvaluator expected active ONNXDualStreamDetector, got inactive session: {err}"
+            )
+
+        det.calibrated_threshold = self.calibrated_threshold
+        if hasattr(det, "aggregator") and det.aggregator is not None:
+            det.aggregator.calibrated_threshold = self.calibrated_threshold
+        if hasattr(det, "morpheme_tokenizer") and det.morpheme_tokenizer is not None:
+            det.morpheme_tokenizer.fst = overlay
+        if hasattr(det, "fallback_detector") and det.fallback_detector is not None:
+            det.fallback_detector.fst = overlay
+            if hasattr(det.fallback_detector, "_sync_loanword_set"):
+                det.fallback_detector._sync_loanword_set()
+        if hasattr(det, "profiler") and det.profiler is not None:
+            det.profiler.fst = overlay
+        return det
+
+    @staticmethod
+    def _extract_record_label(record: Dict[str, Any]) -> int:
+        if "label" in record and record["label"] is not None:
+            return int(record["label"])
+        if "is_ai" in record and record["is_ai"] is not None:
+            return 1 if bool(record["is_ai"]) else 0
+        raise KeyError("Benchmark record missing 'label' or 'is_ai' ground truth.")
 
     def _load_verified_comments(self) -> Tuple[int, List[Dict[str, Any]]]:
         if not os.path.isdir(self.staged_dir):
@@ -215,16 +304,12 @@ class ContinuousLearningEvaluator:
                 delta_gate=0.0,
                 mean_morph_weight_before=0.5,
                 mean_morph_weight_after=0.5,
+                inference_backend=self.inference_backend,
+                calibrated_threshold=self.calibrated_threshold,
             )
 
-        det_before = OfflineHeuristicDetector(
-            calibrated_threshold=self.calibrated_threshold,
-            fst_overlay=overlay_before,
-        )
-        det_after = OfflineHeuristicDetector(
-            calibrated_threshold=self.calibrated_threshold,
-            fst_overlay=overlay_after,
-        )
+        det_before = self._make_detector(overlay_before)
+        det_after = self._make_detector(overlay_after)
 
         known_before = self.base_known_roots | {r.lower() for r in overlay_before.custom_lexicon.keys()}
         known_after = self.base_known_roots | {r.lower() for r in overlay_after.custom_lexicon.keys()}
@@ -272,8 +357,32 @@ class ContinuousLearningEvaluator:
             probs_before.append(float(res_b.document_ai_probability))
             probs_after.append(float(res_a.document_ai_probability))
 
-            gates_before.append(float(det_before.compute_dynamic_gate(txt, segmented_text=seg_b)))
-            gates_after.append(float(det_after.compute_dynamic_gate(txt, segmented_text=seg_a)))
+            if self.use_onnx:
+                if (
+                    getattr(det_before, "_last_inference_backend", None) != "onnx"
+                    or getattr(det_after, "_last_inference_backend", None) != "onnx"
+                ):
+                    raise RuntimeError(
+                        "Expected active ONNX inference backend during social evaluation, got "
+                        f"before={getattr(det_before, '_last_inference_backend', None)}, "
+                        f"after={getattr(det_after, '_last_inference_backend', None)}"
+                    )
+                gate_b = (
+                    sum(float(c.gate_value) for c in res_b.chunks) / len(res_b.chunks)
+                    if res_b.chunks
+                    else 0.5
+                )
+                gate_a = (
+                    sum(float(c.gate_value) for c in res_a.chunks) / len(res_a.chunks)
+                    if res_a.chunks
+                    else 0.5
+                )
+            else:
+                gate_b = float(det_before.compute_dynamic_gate(txt, segmented_text=seg_b))
+                gate_a = float(det_after.compute_dynamic_gate(txt, segmented_text=seg_a))
+
+            gates_before.append(gate_b)
+            gates_after.append(gate_a)
 
         n_comm = float(len(comments))
         fp_b = sum(1 for p in probs_before if p >= self.calibrated_threshold)
@@ -304,6 +413,8 @@ class ContinuousLearningEvaluator:
             delta_gate=delta_g,
             mean_morph_weight_before=1.0 - mean_g_b,
             mean_morph_weight_after=1.0 - mean_g_a,
+            inference_backend=self.inference_backend,
+            calibrated_threshold=self.calibrated_threshold,
         )
 
     def _score_benchmark_records(
@@ -311,15 +422,18 @@ class ContinuousLearningEvaluator:
         overlay: DynamicFSTOverlay,
         records: Sequence[Dict[str, Any]],
     ) -> Tuple[List[int], List[float]]:
-        det = OfflineHeuristicDetector(
-            calibrated_threshold=self.calibrated_threshold,
-            fst_overlay=overlay,
-        )
+        det = self._make_detector(overlay)
         y_true: List[int] = []
         y_scores: List[float] = []
         for rec in records:
-            y_true.append(int(rec["label"]))
-            y_scores.append(float(det.predict_document(rec["text"]).document_ai_probability))
+            y_true.append(self._extract_record_label(rec))
+            res = det.predict_document(rec["text"])
+            if self.use_onnx and getattr(det, "_last_inference_backend", None) != "onnx":
+                raise RuntimeError(
+                    "Expected active ONNX inference backend during benchmark scoring, got "
+                    f"{getattr(det, '_last_inference_backend', None)}"
+                )
+            y_scores.append(float(res.document_ai_probability))
         return y_true, y_scores
 
     def quarantine_regressing_stems(
@@ -401,8 +515,8 @@ class ContinuousLearningEvaluator:
             eval_records: List[Dict[str, Any]] = []
             for dom in SUPPORTED_DOMAINS:
                 dom_recs = [r for r in all_records if r.get("domain") == dom]
-                h_rec = next((r for r in dom_recs if int(r.get("label", 0)) == 0), None)
-                ai_rec = next((r for r in dom_recs if int(r.get("label", 0)) == 1), None)
+                h_rec = next((r for r in dom_recs if self._extract_record_label(r) == 0), None)
+                ai_rec = next((r for r in dom_recs if self._extract_record_label(r) == 1), None)
                 if h_rec:
                     eval_records.append(h_rec)
                 if ai_rec:
@@ -425,18 +539,25 @@ class ContinuousLearningEvaluator:
             if persist_quarantine and not dry_run:
                 overlay_after.save_to_json(self.lexicon_path)
 
-        det_after = OfflineHeuristicDetector(
-            calibrated_threshold=self.calibrated_threshold,
-            fst_overlay=overlay_after,
-        )
+        det_after = self._make_detector(overlay_after)
         per_domain_after: Dict[str, Dict[str, Any]] = {}
         all_yt: List[int] = []
         all_ys: List[float] = []
 
         for dom in SUPPORTED_DOMAINS:
             dom_recs = [r for r in eval_records if r.get("domain") == dom]
-            yt = [int(r["label"]) for r in dom_recs]
-            ys = [float(det_after.predict_document(r["text"]).document_ai_probability) for r in dom_recs]
+            if not dom_recs:
+                continue
+            yt = [self._extract_record_label(r) for r in dom_recs]
+            ys: List[float] = []
+            for r in dom_recs:
+                res = det_after.predict_document(r["text"])
+                if self.use_onnx and getattr(det_after, "_last_inference_backend", None) != "onnx":
+                    raise RuntimeError(
+                        "Expected active ONNX inference backend during domain evaluation, got "
+                        f"{getattr(det_after, '_last_inference_backend', None)}"
+                    )
+                ys.append(float(res.document_ai_probability))
             all_yt.extend(yt)
             all_ys.extend(ys)
             dm = self.calibrator.evaluate_domain_predictions(dom, yt, ys).to_dict()
@@ -464,6 +585,8 @@ class ContinuousLearningEvaluator:
             zero_regression_verified=zero_reg,
             quarantined_stems=quarantined,
             per_domain_after=per_domain_after,
+            inference_backend=self.inference_backend,
+            calibrated_threshold=self.calibrated_threshold,
         )
 
     def render_markdown_report(self, eval_payload: Dict[str, Any]) -> str:
@@ -473,7 +596,8 @@ class ContinuousLearningEvaluator:
         social = eval_payload["social_adaptation"]
         bench = eval_payload["shadow_benchmark"]
         lex_summary = eval_payload["lexicon_summary"]
-        tau = eval_payload["calibrated_threshold"]
+        tau = float(eval_payload["calibrated_threshold"])
+        backend = str(eval_payload.get("inference_backend", self.inference_backend))
 
         lines = [
             "# Track 1: Continuous Learning & Dynamic FST Lexicon Adaptation Report",
@@ -481,12 +605,13 @@ class ContinuousLearningEvaluator:
             "## 1. Executive Summary",
             "",
             f"- **Evaluation Timestamp:** `{eval_payload['evaluated_at']}`",
+            f"- **Inference Backend:** `{backend}` (`calibrated_threshold = {tau:.4f}`)",
             f"- **Verified Social Batches Evaluated:** `{social['batches_evaluated']}` (`{social['comments_evaluated']}` verified human comments)",
             f"- **Promoted Novel Stems Active in Overlay:** `{lex_summary['promoted_roots_count']}` (`{', '.join(lex_summary['promoted_roots'])}`)",
             f"- **Pending Persistent Buffer Candidates:** `{lex_summary['pending_buffer_count']}`",
             f"- **Social OOV Stem Occurrences (Before -> After):** `{social['oov_stems_before']} -> {social['oov_stems_after']}` (`-{social['oov_reduction_count']}` stems, `{social['oov_reduction_rate'] * 100.0:.2f}%` reduction)",
             f"- **Dynamic Morphology Gate Shift (Delta g):** `{social['mean_gate_before']:.4f} -> {social['mean_gate_after']:.4f}` (`{social['delta_gate']:+.4f}`, increasing morphological stream weight $1 - g$ from `{social['mean_morph_weight_before']:.4f}` to `{social['mean_morph_weight_after']:.4f}`)",
-            f"- **Phase 4 500-Doc Shadow Benchmark Guard:** `ROC-AUC = {bench['roc_auc_after']:.4f}`, `FPR@95%TPR = {bench['fpr_at_95_tpr_after']:.4f}`, `Zero Regression Verified = {bench['zero_regression_verified']}`",
+            f"- **Phase 4 Cross-Domain Shadow Benchmark Guard (`{bench['documents_evaluated']}` Docs):** `ROC-AUC = {bench['roc_auc_after']:.4f}`, `FPR@95%TPR = {bench['fpr_at_95_tpr_after']:.4f}`, `Zero Regression Verified = {bench['zero_regression_verified']}`",
             "",
             "---",
             "",
@@ -551,7 +676,7 @@ class ContinuousLearningEvaluator:
                 "```latex",
                 "\\begin{table}[htbp]",
                 "\\centering",
-                "\\caption{Before-vs-After Continuous FST Lexicon Adaptation on Live Kazakh Threads Comments and 500-Document Shadow Benchmark ($\\tau = 0.9980$).}",
+                f"\\caption{{Before-vs-After Continuous FST Lexicon Adaptation on Verified Kazakh Social Comments and {bench['documents_evaluated']}-Document Shadow Benchmark ($\\tau = {tau:.4f}$, backend={backend}).}}",
                 "\\label{tab:continuous_learning_before_after}",
                 "\\begin{tabular}{lccc}",
                 "\\hline",
@@ -633,6 +758,7 @@ class ContinuousLearningEvaluator:
 
         payload: Dict[str, Any] = {
             "evaluated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "inference_backend": self.inference_backend,
             "calibrated_threshold": round(self.calibrated_threshold, 4),
             "lexicon_summary": {
                 "promoted_roots_count": len(overlay_after.custom_lexicon),

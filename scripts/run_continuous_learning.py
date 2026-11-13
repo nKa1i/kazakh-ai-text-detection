@@ -3,11 +3,11 @@
 scripts/run_continuous_learning.py: Unified CLI runner for Track 1 Continuous Learning Loop.
 
 Consolidates:
-  1. Verified staged batch replay (data/threads_staged/batch_*.json)
-  2. Persistent candidate root buffer serialization (data/sentinel_buffer.json)
-  3. High-confidence morphophonological root promotion (data/discovered_lexicon.json)
-  4. Before-vs-After social media evaluation & Phase 4 500-doc shadow benchmark regression guard
-  5. Audit JSON (data/continuous_learning_eval.json) and LaTeX/Markdown report generation
+  1. Verified staged batch replay (data/social_staged_v2/batch_*.json)
+  2. Persistent candidate root buffer serialization (data/sentinel_buffer_v2.json)
+  3. High-confidence morphophonological root promotion (data/discovered_lexicon_v2.json)
+  4. Before-vs-After social media evaluation & Phase 4 cross-domain shadow benchmark regression guard
+  5. Audit JSON (data/continuous_learning_eval_v2.json) and LaTeX/Markdown report generation
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ if _PROJECT_ROOT not in sys.path:
 
 from models.continuous_evaluator import ContinuousLearningEvaluator
 from models.fst_sentinel import AutoFSTSentinel
+from models.heuristic_detector import OfflineHeuristicDetector
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
@@ -32,43 +33,43 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--staged-dir",
         type=str,
-        default="data/threads_staged",
-        help="Directory containing verified staged Threads batches (default: data/threads_staged).",
+        default="data/social_staged_v2",
+        help="Directory containing verified staged social batches (default: data/social_staged_v2).",
     )
     parser.add_argument(
         "--benchmark-path",
         type=str,
-        default="data/cross_domain_benchmark.json",
-        help="Path to Phase 4 500-doc cross-domain benchmark JSON.",
+        default="data/kazai_bench_v2_cross_domain.json",
+        help="Path to Phase 4 cross-domain benchmark JSON (default: data/kazai_bench_v2_cross_domain.json).",
     )
     parser.add_argument(
         "--lexicon-path",
         type=str,
-        default="data/discovered_lexicon.json",
-        help="Path to discovered FST lexicon JSON (default: data/discovered_lexicon.json).",
+        default="data/discovered_lexicon_v2.json",
+        help="Path to discovered FST lexicon JSON (default: data/discovered_lexicon_v2.json).",
     )
     parser.add_argument(
         "--buffer-path",
         type=str,
-        default="data/sentinel_buffer.json",
-        help="Path to persistent candidate buffer JSON (default: data/sentinel_buffer.json).",
+        default="data/sentinel_buffer_v2.json",
+        help="Path to persistent candidate buffer JSON (default: data/sentinel_buffer_v2.json).",
     )
     parser.add_argument(
         "--audit-path",
         type=str,
-        default="data/sentinel_audit.json",
-        help="Path to sentinel audit log JSON (default: data/sentinel_audit.json).",
+        default="data/sentinel_audit_v2.json",
+        help="Path to sentinel audit log JSON (default: data/sentinel_audit_v2.json).",
     )
     parser.add_argument(
         "--eval-output",
         type=str,
-        default="data/continuous_learning_eval.json",
-        help="Destination path for Before-vs-After evaluation JSON.",
+        default="data/continuous_learning_eval_v2.json",
+        help="Destination path for Before-vs-After evaluation JSON (default: data/continuous_learning_eval_v2.json).",
     )
     parser.add_argument(
         "--report-output",
         type=str,
-        default="docs/reports/2026-11-05-continuous-learning-evaluation-report.md",
+        default="docs/reports/2026-11-13-track1-continuous-learning-v2-report.md",
         help="Destination path for publication Markdown/LaTeX report.",
     )
     parser.add_argument(
@@ -84,6 +85,25 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         help="Minimum distinct affixes for standard cross-post promotion (default: 2).",
     )
     parser.add_argument(
+        "--fast-track-min-posts",
+        type=int,
+        default=2,
+        help="Minimum distinct posts for strict voiceless assimilation fast-track (default: 2).",
+    )
+    parser.add_argument(
+        "--fast-track-min-occurrences",
+        type=int,
+        default=2,
+        help="Minimum total occurrences for strict voiceless assimilation fast-track (default: 2).",
+    )
+    parser.add_argument(
+        "--no-onnx",
+        dest="use_onnx",
+        action="store_false",
+        default=True,
+        help="Use OfflineHeuristicDetector instead of active ONNXDualStreamDetector.",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Run pipeline in dry-run mode without mutating disk files.",
@@ -92,15 +112,18 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 
 def run_continuous_learning_pipeline(
-    staged_dir: str = "data/threads_staged",
-    benchmark_path: str = "data/cross_domain_benchmark.json",
-    lexicon_path: str = "data/discovered_lexicon.json",
-    buffer_path: str = "data/sentinel_buffer.json",
-    audit_path: str = "data/sentinel_audit.json",
-    eval_output_path: str = "data/continuous_learning_eval.json",
-    report_output_path: str = "docs/reports/2026-11-05-continuous-learning-evaluation-report.md",
+    staged_dir: str = "data/social_staged_v2",
+    benchmark_path: str = "data/kazai_bench_v2_cross_domain.json",
+    lexicon_path: str = "data/discovered_lexicon_v2.json",
+    buffer_path: str = "data/sentinel_buffer_v2.json",
+    audit_path: str = "data/sentinel_audit_v2.json",
+    eval_output_path: str = "data/continuous_learning_eval_v2.json",
+    report_output_path: str = "docs/reports/2026-11-13-track1-continuous-learning-v2-report.md",
     min_posts: int = 3,
     min_affixes: int = 2,
+    fast_track_min_posts: int = 2,
+    fast_track_min_occurrences: int = 2,
+    use_onnx: bool = True,
     dry_run: bool = False,
     dry_run_benchmark: bool = False,
 ) -> Dict[str, Any]:
@@ -108,14 +131,18 @@ def run_continuous_learning_pipeline(
     Executes the complete continuous learning loop:
       1. Replays verified batches in staged_dir through AutoFSTSentinel.
       2. Persists candidate buffer and promoted roots.
-      3. Runs Before-vs-After social evaluation and 500-doc shadow benchmark verification.
+      3. Runs Before-vs-After social evaluation and shadow benchmark verification.
     """
+    sentinel_detector = None if use_onnx else OfflineHeuristicDetector(calibrated_threshold=0.9980)
     sentinel = AutoFSTSentinel(
+        detector=sentinel_detector,
         lexicon_path=lexicon_path,
         audit_path=audit_path,
         buffer_path=buffer_path,
         min_distinct_posts=min_posts,
         min_distinct_affixes=min_affixes,
+        fast_track_min_posts=fast_track_min_posts,
+        fast_track_min_occurrences=fast_track_min_occurrences,
         dry_run=dry_run,
     )
     sentinel_stats = sentinel.replay_staged_batches(staged_dir=staged_dir, force_replay=True)
@@ -127,6 +154,7 @@ def run_continuous_learning_pipeline(
         buffer_path=buffer_path,
         eval_output_path=eval_output_path,
         report_output_path=report_output_path,
+        use_onnx=use_onnx,
     )
     eval_payload = evaluator.run_evaluation(
         dry_run_benchmark=dry_run or dry_run_benchmark,
@@ -151,6 +179,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         report_output_path=args.report_output,
         min_posts=args.min_posts,
         min_affixes=args.min_affixes,
+        fast_track_min_posts=args.fast_track_min_posts,
+        fast_track_min_occurrences=args.fast_track_min_occurrences,
+        use_onnx=args.use_onnx,
         dry_run=args.dry_run,
     )
     st = result["sentinel_stats"]
@@ -160,6 +191,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print("=" * 68)
     print("       TRACK 1: AUTOMATED CONTINUOUS LEARNING LOOP SUMMARY")
     print("=" * 68)
+    print(f"Inference Backend:            {result['evaluation'].get('inference_backend', 'onnx')}")
     print(f"Batches Replayed:             {st['batches_processed']}")
     print(f"Verified Comments Scored:     {st['comments_scored']}")
     print(f"AI Spam Rejected:             {st['ai_spam_rejected']}")

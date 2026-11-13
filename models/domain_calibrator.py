@@ -64,6 +64,17 @@ DEFAULT_STABILITY_THRESHOLDS: Tuple[float, ...] = (
     0.999,
 )
 
+ONNX_STABILITY_THRESHOLDS: Tuple[float, ...] = (
+    0.10,
+    0.20,
+    0.25,
+    0.35,
+    0.50,
+    0.65,
+    0.80,
+    0.90,
+)
+
 _DOMAIN_KEYWORD_PATTERNS: Dict[str, Tuple[re.Pattern, ...]] = {
     "official_legal": (
         re.compile(r"\b(?:бұйрық\w*|қаулы\w*|кодекс\w*|заңнама\w*|мәслихат\w*|бап\w*|акті\w*|шарт\w*|прокуратура\w*|лицензия\w*|сот\w*|міндетті|енгізіледі|жариялансын)\b", re.IGNORECASE | re.UNICODE),
@@ -139,9 +150,15 @@ class DomainCalibrator:
         self,
         default_threshold: float = 0.9980,
         max_safe_fpr: float = 0.05,
+        stability_thresholds: Optional[Sequence[float]] = None,
     ) -> None:
         self.default_threshold = float(default_threshold)
         self.max_safe_fpr = float(max_safe_fpr)
+        self.stability_thresholds: Tuple[float, ...] = (
+            tuple(float(t) for t in stability_thresholds)
+            if stability_thresholds is not None
+            else DEFAULT_STABILITY_THRESHOLDS
+        )
 
     @staticmethod
     def compute_roc_auc(y_true: Sequence[int], y_scores: Sequence[float]) -> float:
@@ -246,9 +263,9 @@ class DomainCalibrator:
         thresholds: Optional[Sequence[float]] = None,
     ) -> List[ThresholdPoint]:
         """
-        Computes (threshold, fpr, tpr, f1_score) points over tau in [0.90, 0.999].
+        Computes (threshold, fpr, tpr, f1_score) points over the configured threshold grid.
         """
-        active_thresholds = thresholds if thresholds is not None else DEFAULT_STABILITY_THRESHOLDS
+        active_thresholds = thresholds if thresholds is not None else self.stability_thresholds
         points: List[ThresholdPoint] = []
         for tau in sorted(active_thresholds):
             f1_val, _, fpr_val, tpr_val = self.compute_f1_and_accuracy(y_true, y_scores, threshold=float(tau))
