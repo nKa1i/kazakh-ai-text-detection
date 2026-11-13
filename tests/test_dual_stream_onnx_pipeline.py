@@ -398,3 +398,47 @@ def test_end_to_end_dual_stream_onnx_export_and_active_inference():
     assert "# Sub-Project 3: Dual-Stream Model Training & True ONNX Export Report" in md
 
 
+def test_distillation_teacher_resolution_and_ab_artifact(tmp_path):
+    from scripts.train_and_export_dual_stream_onnx import (
+        parse_args,
+        resolve_teacher_logits_path,
+    )
+
+    # Default resolution prefers data/kaggle_dual_stream_v2/teacher_logits_v2.json if present
+    resolved_repo = resolve_teacher_logits_path(REPO_ROOT)
+    expected_repo = os.path.join(REPO_ROOT, "data", "kaggle_dual_stream_v2", "teacher_logits_v2.json")
+    assert os.path.isfile(expected_repo)
+    assert os.path.samefile(resolved_repo, expected_repo)
+
+    # Missing explicit path raises FileNotFoundError cleanly
+    with pytest.raises(FileNotFoundError):
+        resolve_teacher_logits_path(str(tmp_path), explicit_path="nonexistent_logits.json")
+
+    # Fallback resolution in isolated root directory returns None when absent
+    assert resolve_teacher_logits_path(str(tmp_path)) is None
+
+    # CLI flag parsing for isolated distillation A/B trial
+    args = parse_args([
+        "--distill-ab",
+        "--teacher-logits", expected_repo,
+        "--distill-ab-output", "data/distillation_ablation_v2.json",
+    ])
+    assert args.distill_ab is True
+    assert args.teacher_logits == expected_repo
+    assert args.distill_ab_output == "data/distillation_ablation_v2.json"
+
+    # Archived A/B artifact verification if generated on disk
+    ab_path = os.path.join(REPO_ROOT, "data", "distillation_ablation_v2.json")
+    if os.path.isfile(ab_path):
+        with open(ab_path, "r", encoding="utf-8") as f:
+            ab = json.load(f)
+        assert ab["isolated_scratch_trial"] is True
+        assert ab["retained_weights_modified"] is False
+        assert ab["held_out_leakage_count"] == 0
+        assert ab["decision"] == "RETAINED_SP3_BASELINE"
+        assert "distilled_scratch_trial" in ab
+        assert "held_out_test" in ab["distilled_scratch_trial"]
+        assert "cross_domain_5genre" in ab["distilled_scratch_trial"]
+
+
+

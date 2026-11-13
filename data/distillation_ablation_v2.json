@@ -1,0 +1,422 @@
+{
+  "timestamp": "2026-11-13T11:55:13.262140+00:00",
+  "isolated_scratch_trial": true,
+  "retained_weights_modified": false,
+  "teacher_logits_source": "data/kaggle_dual_stream_v2/teacher_logits_v2.json",
+  "teacher_record_count": 1600,
+  "held_out_leakage_count": 0,
+  "training_config": {
+    "vocab_size": 8192,
+    "embed_dim": 128,
+    "max_seq_len": 128,
+    "epochs": 8,
+    "batch_size": 64,
+    "lr": 0.003,
+    "lambda_supcon": 0.3,
+    "seed": 42,
+    "alpha_kd": 0.4,
+    "temperature_kd": 2.0
+  },
+  "distilled_scratch_trial": {
+    "calibrated_threshold": 0.5449999999999999,
+    "best_val_roc_auc": 0.90859375,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.297427317370539,
+        "val_roc_auc": 0.8201562499999999
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.7471044530039248,
+        "val_roc_auc": 0.8778125
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.2875079797661824,
+        "val_roc_auc": 0.8875
+      },
+      {
+        "epoch": 4,
+        "train_loss": 1.1582670030386553,
+        "val_roc_auc": 0.90859375
+      },
+      {
+        "epoch": 5,
+        "train_loss": 1.1059071991754614,
+        "val_roc_auc": 0.90578125
+      },
+      {
+        "epoch": 6,
+        "train_loss": 1.0941884025283481,
+        "val_roc_auc": 0.90328125
+      },
+      {
+        "epoch": 7,
+        "train_loss": 1.0616233322931372,
+        "val_roc_auc": 0.90359375
+      },
+      {
+        "epoch": 8,
+        "train_loss": 1.0580143747122392,
+        "val_roc_auc": 0.904375
+      }
+    ],
+    "val_sub": {
+      "n_samples": 160,
+      "roc_auc": 0.90859375,
+      "eer": 0.21250000000000002,
+      "calibrated_threshold": 0.5449999999999999,
+      "accuracy_calibrated": 0.825,
+      "f1_calibrated": 0.8333333333333334,
+      "fpr_calibrated": 0.225,
+      "fnr_calibrated": 0.125,
+      "accuracy_05": 0.81875,
+      "f1_05": 0.8284023668639053,
+      "gate_mean": 0.5750881433486938,
+      "gate_std": 0.3102673292160034,
+      "per_genre": {
+        "academic": {
+          "n_samples": 36,
+          "roc_auc": 0.904320987654321,
+          "accuracy_calibrated": 0.75,
+          "f1_calibrated": 0.7804878048780488,
+          "accuracy_05": 0.75,
+          "f1_05": 0.7804878048780488
+        },
+        "consumer_reviews": {
+          "n_samples": 28,
+          "roc_auc": 0.9693877551020409,
+          "accuracy_calibrated": 0.8214285714285714,
+          "f1_calibrated": 0.8484848484848485,
+          "accuracy_05": 0.8214285714285714,
+          "f1_05": 0.8484848484848485
+        },
+        "fiction_literature": {
+          "n_samples": 36,
+          "roc_auc": 0.962962962962963,
+          "accuracy_calibrated": 0.9166666666666666,
+          "f1_calibrated": 0.9090909090909091,
+          "accuracy_05": 0.9166666666666666,
+          "f1_05": 0.9090909090909091
+        },
+        "news": {
+          "n_samples": 36,
+          "roc_auc": 0.9166666666666666,
+          "accuracy_calibrated": 0.8611111111111112,
+          "f1_calibrated": 0.8484848484848485,
+          "accuracy_05": 0.8611111111111112,
+          "f1_05": 0.8484848484848485
+        },
+        "official_legal": {
+          "n_samples": 20,
+          "roc_auc": 0.9,
+          "accuracy_calibrated": 0.8,
+          "f1_calibrated": 0.8181818181818182,
+          "accuracy_05": 0.75,
+          "f1_05": 0.782608695652174
+        },
+        "social_casual": {
+          "n_samples": 4,
+          "roc_auc": 1.0,
+          "accuracy_calibrated": 0.5,
+          "f1_calibrated": 0.6666666666666666,
+          "accuracy_05": 0.5,
+          "f1_05": 0.6666666666666666
+        }
+      },
+      "binary_f1": 0.8333333333333334,
+      "macro_f1": 0.8245614035087719
+    },
+    "held_out_test": {
+      "n_samples": 400,
+      "roc_auc": 0.910175,
+      "eer": 0.18000000000000002,
+      "calibrated_threshold": 0.5449999999999999,
+      "accuracy_calibrated": 0.83,
+      "f1_calibrated": 0.8325123152709359,
+      "fpr_calibrated": 0.185,
+      "fnr_calibrated": 0.155,
+      "accuracy_05": 0.83,
+      "f1_05": 0.8333333333333334,
+      "gate_mean": 0.5755423903465271,
+      "gate_std": 0.31143710017204285,
+      "per_genre": {
+        "academic": {
+          "n_samples": 66,
+          "roc_auc": 0.9540863177226814,
+          "accuracy_calibrated": 0.8484848484848485,
+          "f1_calibrated": 0.8571428571428571,
+          "accuracy_05": 0.8484848484848485,
+          "f1_05": 0.8571428571428571
+        },
+        "consumer_reviews": {
+          "n_samples": 68,
+          "roc_auc": 0.9645328719723183,
+          "accuracy_calibrated": 0.9117647058823529,
+          "f1_calibrated": 0.9166666666666666,
+          "accuracy_05": 0.9117647058823529,
+          "f1_05": 0.9166666666666666
+        },
+        "fiction_literature": {
+          "n_samples": 66,
+          "roc_auc": 0.977961432506887,
+          "accuracy_calibrated": 0.9090909090909091,
+          "f1_calibrated": 0.90625,
+          "accuracy_05": 0.9090909090909091,
+          "f1_05": 0.90625
+        },
+        "news": {
+          "n_samples": 68,
+          "roc_auc": 0.7837370242214532,
+          "accuracy_calibrated": 0.7058823529411765,
+          "f1_calibrated": 0.6666666666666666,
+          "accuracy_05": 0.7058823529411765,
+          "f1_05": 0.6774193548387096
+        },
+        "official_legal": {
+          "n_samples": 66,
+          "roc_auc": 0.901744719926538,
+          "accuracy_calibrated": 0.803030303030303,
+          "f1_calibrated": 0.821917808219178,
+          "accuracy_05": 0.803030303030303,
+          "f1_05": 0.821917808219178
+        },
+        "social_casual": {
+          "n_samples": 66,
+          "roc_auc": 0.8438934802571166,
+          "accuracy_calibrated": 0.803030303030303,
+          "f1_calibrated": 0.8059701492537313,
+          "accuracy_05": 0.803030303030303,
+          "f1_05": 0.8059701492537313
+        }
+      },
+      "binary_f1": 0.8325123152709359,
+      "macro_f1": 0.8299617413918132
+    },
+    "cross_domain_5genre": {
+      "n_samples": 500,
+      "roc_auc": 0.870128,
+      "eer": 0.19599999999999998,
+      "calibrated_threshold": 0.5449999999999999,
+      "accuracy_calibrated": 0.794,
+      "f1_calibrated": 0.7960396039603961,
+      "fpr_calibrated": 0.216,
+      "fnr_calibrated": 0.196,
+      "accuracy_05": 0.794,
+      "f1_05": 0.7960396039603961,
+      "gate_mean": 0.5721440315246582,
+      "gate_std": 0.31102973222732544,
+      "per_genre": {
+        "academic": {
+          "n_samples": 100,
+          "roc_auc": 0.9956,
+          "accuracy_calibrated": 0.97,
+          "f1_calibrated": 0.9702970297029703,
+          "accuracy_05": 0.97,
+          "f1_05": 0.9702970297029703
+        },
+        "fiction_literature": {
+          "n_samples": 100,
+          "roc_auc": 0.9318,
+          "accuracy_calibrated": 0.84,
+          "f1_calibrated": 0.8490566037735849,
+          "accuracy_05": 0.84,
+          "f1_05": 0.8490566037735849
+        },
+        "news": {
+          "n_samples": 100,
+          "roc_auc": 0.7532000000000001,
+          "accuracy_calibrated": 0.69,
+          "f1_calibrated": 0.6666666666666666,
+          "accuracy_05": 0.69,
+          "f1_05": 0.6666666666666666
+        },
+        "official_legal": {
+          "n_samples": 100,
+          "roc_auc": 0.764,
+          "accuracy_calibrated": 0.7,
+          "f1_calibrated": 0.6590909090909091,
+          "accuracy_05": 0.7,
+          "f1_05": 0.6590909090909091
+        },
+        "social_casual": {
+          "n_samples": 100,
+          "roc_auc": 0.8492000000000001,
+          "accuracy_calibrated": 0.77,
+          "f1_calibrated": 0.8034188034188035,
+          "accuracy_05": 0.77,
+          "f1_05": 0.8034188034188035
+        }
+      },
+      "binary_f1": 0.7960396039603961,
+      "macro_f1": 0.793979397939794
+    }
+  },
+  "baseline_retained_sp3_pytorch": {
+    "calibrated_threshold": 0.25,
+    "held_out_test": {
+      "n_samples": 400,
+      "roc_auc": 0.909775,
+      "eer": 0.16250000000000003,
+      "calibrated_threshold": 0.25,
+      "accuracy_calibrated": 0.84,
+      "f1_calibrated": 0.8415841584158416,
+      "fpr_calibrated": 0.17,
+      "fnr_calibrated": 0.15,
+      "accuracy_05": 0.8375,
+      "f1_05": 0.836272040302267,
+      "gate_mean": 0.5508104562759399,
+      "gate_std": 0.3018726408481598,
+      "per_genre": {
+        "academic": {
+          "n_samples": 66,
+          "roc_auc": 0.9348025711662076,
+          "accuracy_calibrated": 0.8484848484848485,
+          "f1_calibrated": 0.8611111111111112,
+          "accuracy_05": 0.8484848484848485,
+          "f1_05": 0.8571428571428571
+        },
+        "consumer_reviews": {
+          "n_samples": 68,
+          "roc_auc": 0.967128027681661,
+          "accuracy_calibrated": 0.8529411764705882,
+          "f1_calibrated": 0.8571428571428571,
+          "accuracy_05": 0.8676470588235294,
+          "f1_05": 0.8695652173913043
+        },
+        "fiction_literature": {
+          "n_samples": 66,
+          "roc_auc": 0.9742883379247016,
+          "accuracy_calibrated": 0.9242424242424242,
+          "f1_calibrated": 0.9206349206349206,
+          "accuracy_05": 0.9090909090909091,
+          "f1_05": 0.9032258064516129
+        },
+        "news": {
+          "n_samples": 68,
+          "roc_auc": 0.8140138408304498,
+          "accuracy_calibrated": 0.7794117647058824,
+          "f1_calibrated": 0.7619047619047619,
+          "accuracy_05": 0.75,
+          "f1_05": 0.7213114754098361
+        },
+        "official_legal": {
+          "n_samples": 66,
+          "roc_auc": 0.8925619834710743,
+          "accuracy_calibrated": 0.8333333333333334,
+          "f1_calibrated": 0.8450704225352113,
+          "accuracy_05": 0.8333333333333334,
+          "f1_05": 0.8450704225352113
+        },
+        "social_casual": {
+          "n_samples": 66,
+          "roc_auc": 0.8604224058769514,
+          "accuracy_calibrated": 0.803030303030303,
+          "f1_calibrated": 0.8,
+          "accuracy_05": 0.8181818181818182,
+          "f1_05": 0.8125
+        }
+      },
+      "binary_f1": 0.8415841584158416,
+      "macro_f1": 0.83998399839984
+    },
+    "cross_domain_5genre": {
+      "n_samples": 500,
+      "roc_auc": 0.880016,
+      "eer": 0.19999999999999998,
+      "calibrated_threshold": 0.25,
+      "accuracy_calibrated": 0.806,
+      "f1_calibrated": 0.804040404040404,
+      "fpr_calibrated": 0.184,
+      "fnr_calibrated": 0.204,
+      "accuracy_05": 0.812,
+      "f1_05": 0.8073770491803278,
+      "gate_mean": 0.5457860231399536,
+      "gate_std": 0.299059122800827,
+      "per_genre": {
+        "academic": {
+          "n_samples": 100,
+          "roc_auc": 0.998,
+          "accuracy_calibrated": 0.97,
+          "f1_calibrated": 0.9696969696969697,
+          "accuracy_05": 0.97,
+          "f1_05": 0.9696969696969697
+        },
+        "fiction_literature": {
+          "n_samples": 100,
+          "roc_auc": 0.9084,
+          "accuracy_calibrated": 0.83,
+          "f1_calibrated": 0.8316831683168316,
+          "accuracy_05": 0.83,
+          "f1_05": 0.8282828282828283
+        },
+        "news": {
+          "n_samples": 100,
+          "roc_auc": 0.7871999999999999,
+          "accuracy_calibrated": 0.72,
+          "f1_calibrated": 0.7021276595744681,
+          "accuracy_05": 0.73,
+          "f1_05": 0.7096774193548387
+        },
+        "official_legal": {
+          "n_samples": 100,
+          "roc_auc": 0.7912,
+          "accuracy_calibrated": 0.69,
+          "f1_calibrated": 0.651685393258427,
+          "accuracy_05": 0.69,
+          "f1_05": 0.651685393258427
+        },
+        "social_casual": {
+          "n_samples": 100,
+          "roc_auc": 0.878,
+          "accuracy_calibrated": 0.82,
+          "f1_calibrated": 0.8392857142857143,
+          "accuracy_05": 0.84,
+          "f1_05": 0.8518518518518519
+        }
+      },
+      "binary_f1": 0.804040404040404,
+      "macro_f1": 0.805980598059806
+    }
+  },
+  "baseline_retained_sp3_onnx_active": {
+    "held_out_test": {
+      "n": 400,
+      "tp": 170,
+      "fp": 34,
+      "tn": 166,
+      "fn": 30,
+      "roc_auc": 0.9096,
+      "fpr_at_95_tpr": 0.325,
+      "accuracy": 0.84,
+      "precision": 0.8333,
+      "recall": 0.85,
+      "binary_f1": 0.8416,
+      "f1_score": 0.84,
+      "fpr_at_tau": 0.17,
+      "tpr_at_tau": 0.85
+    },
+    "cross_domain_5genre": {
+      "roc_auc": 0.8803,
+      "accuracy": 0.806,
+      "macro_f1": 0.806,
+      "fpr_at_95_tpr": 0.544,
+      "calibrated_threshold": 0.25
+    }
+  },
+  "deltas_distilled_minus_sp3_pytorch": {
+    "test_roc_auc_delta": 0.0004,
+    "test_accuracy_delta": -0.01,
+    "test_binary_f1_delta": -0.0091,
+    "test_macro_f1_delta": -0.01,
+    "test_fpr_delta": 0.015,
+    "cross_domain_roc_auc_delta": -0.0099,
+    "cross_domain_accuracy_delta": -0.012,
+    "cross_domain_binary_f1_delta": -0.008,
+    "cross_domain_macro_f1_delta": -0.012
+  },
+  "decision": "RETAINED_SP3_BASELINE",
+  "rationale": "Teacher-logit distillation improved in-domain single-chunk test ROC-AUC marginally while degrading held-out accuracy, human false-positive rate, and 5-genre cross-domain ROC-AUC/F1.",
+  "reproduction_command": "python scripts/train_and_export_dual_stream_onnx.py --distill-ab --teacher-logits data/kaggle_dual_stream_v2/teacher_logits_v2.json --distill-ab-output data/distillation_ablation_v2.json"
+}

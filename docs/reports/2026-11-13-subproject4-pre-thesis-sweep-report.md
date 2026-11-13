@@ -63,7 +63,7 @@ Evaluated on `data/kazai_bench_v2_test.csv` with identical `SentencePreservingCh
 | Dual-Stream ONNX (INT8) | 0.9092 [0.8799, 0.9357] | 0.8399 [0.8025, 0.8750] | 0.8395 [0.8024, 0.8749] | 0.8416 | 0.1700 | 0.3250 |
 
 - **Quantization Parity (`ONNX INT8 vs Dual-Stream PT`):** Pointwise contingency matrix `[[336, 0], [0, 64]]` (**zero classification flips across all 400 test documents**, `p = 1.0000`).
-- **Overall Dual-Stream vs Semantic-Only McNemar (`N = 400`):** Contingency matrix `[[333, 3], [1, 63]]`, Edwards `chi2 = 0.2500`, `p = 0.617075`, `exact_p = 0.625000` (non-significant on the lightweight CPU student alone, with consistent reduction in `FPR@95%TPR` from `0.3750` -> `0.3250` and `+0.50` pp accuracy on `word_count <= 22` where McNemar is `2 vs 0`, `p = 0.4795`).
+- **Overall Dual-Stream vs Semantic-Only McNemar (`N = 400`):** Contingency matrix `[[333, 3], [1, 63]]`, Edwards `chi2 = 0.2500`, `p = 0.617075`, `exact_p = 0.625000` (non-significant on the lightweight CPU student alone, with consistent reduction in `FPR@95%TPR` from `0.3750` -> `0.3250`, `+0.50` pp accuracy overall on `N = 400`, and `+0.99` pp accuracy on `word_count <= 22` [`0.8614` vs `0.8515`, `N = 202`] where McNemar is `2 vs 0`, `p = 0.4795`).
 
 ---
 
@@ -72,7 +72,7 @@ Evaluated on `data/kazai_bench_v2_test.csv` with identical `SentencePreservingCh
 Full details in `docs/reports/2026-11-13-kaggle-5stage-ablation-report.md` (`data/kaggle_dual_stream_v2/kazai_bench_v2_5stage_ablation.json`):
 - **Stage 5 (Morpho-SupCon KazRoBERTa Full Dual-Stream)** reaches **`0.9823` test ROC-AUC**, **`0.9406` test F1**, and **`0.9425` test accuracy** (with dynamic gate `0.5105 +/- 0.1238`), significantly outperforming **Stage 1 (KazRoBERTa Pure)** (`0.9789` ROC-AUC, `0.9050` acc) with McNemar `b = 16, c = 1, chi2 = 11.5294, p = 0.000685`.
 - **Stage 2 (FST Text Flattening)** degrades to `0.7532` ROC-AUC / `0.6200` acc due to subword fragmentation, empirically validating the Dual-Stream Stream-2 `MorphemeEncoder` architecture.
-- Teacher-logit distillation from Stage 5 onto the CPU student improved test ROC-AUC marginally (`0.9101` vs `0.9096`) but reduced test accuracy (`0.8300` vs `0.8400`) and cross-domain ROC-AUC (`0.8694` vs `0.8803`), so Sub-Project 3 CPU weights were retained.
+- Teacher-logit distillation from Stage 5 onto the CPU student (`data/distillation_ablation_v2.json`, `scripts/train_and_export_dual_stream_onnx.py --distill-ab`) improved in-domain test ROC-AUC marginally (`0.9102` vs `0.9098` PT / `0.9096` ONNX) but reduced test accuracy (`0.8300` vs `0.8400`) and 5-genre cross-domain ROC-AUC (`0.8701` vs `0.8800` PT / `0.8803` ONNX) and accuracy (`0.7940` vs `0.8060`), so Sub-Project 3 CPU weights (`tau = 0.2500`) were retained.
 
 ---
 

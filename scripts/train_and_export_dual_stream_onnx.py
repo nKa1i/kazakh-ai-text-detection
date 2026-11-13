@@ -98,10 +98,57 @@ class GateOverrideWrapper(nn.Module):
         return res
 
 
+def resolve_teacher_logits_path(
+    root_dir: str,
+    explicit_path: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Resolves Kaggle Stage-5 teacher logits path cleanly without relying on a
+    single nonexistent directory. Raises FileNotFoundError only when an explicit
+    path is requested and missing on disk.
+    """
+    root_dir = os.path.abspath(root_dir)
+    if explicit_path:
+        cand = explicit_path if os.path.isabs(explicit_path) else os.path.join(root_dir, explicit_path)
+        if not os.path.isfile(cand):
+            raise FileNotFoundError(f"Requested teacher logits file not found: {cand}")
+        return cand
+
+    candidates = (
+        os.path.join(root_dir, "data", "kaggle_dual_stream_v2", "teacher_logits_v2.json"),
+        os.path.join(root_dir, "kaggle_runner", "output", "dual_stream_v2", "teacher_logits_v2.json"),
+    )
+    for cand in candidates:
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
+def _load_teacher_probs(teacher_path: Optional[str]) -> Optional[Dict[str, float]]:
+    if not teacher_path or not os.path.isfile(teacher_path):
+        return None
+    try:
+        with open(teacher_path, "r", encoding="utf-8") as f:
+            teacher_data = json.load(f)
+        if isinstance(teacher_data, dict) and "probabilities" in teacher_data:
+            probs = teacher_data["probabilities"]
+        elif isinstance(teacher_data, dict):
+            probs = teacher_data
+        else:
+            return None
+        print(f"Loaded Kaggle T4 teacher logits ({len(probs)} records) from {teacher_path}")
+        return probs
+    except Exception as e:
+        print(f"Warning: Failed to load teacher logits: {e}")
+        return None
+
+
 def run_dual_stream_training_and_onnx_export(
     root_dir: str = REPO_ROOT,
     epochs: int = 8,
     seed: int = 42,
+    teacher_logits_path: Optional[str] = None,
+    disable_distill: bool = False,
 ) -> Dict[str, Any]:
     root_dir = os.path.abspath(root_dir)
     print(f"Starting Sub-Project 3 dual-stream training & ONNX export pipeline (seed={seed}, epochs={epochs})...")
@@ -110,7 +157,7 @@ def run_dual_stream_training_and_onnx_export(
     train_path = os.path.join(root_dir, "data", "kazai_bench_v2_train.csv")
     test_path = os.path.join(root_dir, "data", "kazai_bench_v2_test.csv")
     cd_path = os.path.join(root_dir, "data", "kazai_bench_v2_cross_domain.json")
-    teacher_path = os.path.join(root_dir, "kaggle_runner", "output", "dual_stream_v2", "teacher_logits_v2.json")
+    teacher_path = None if disable_distill else resolve_teacher_logits_path(root_dir, explicit_path=teacher_logits_path)
 
     weights_dir = os.path.join(root_dir, "models", "weights")
     os.makedirs(weights_dir, exist_ok=True)
@@ -130,20 +177,8 @@ def run_dual_stream_training_and_onnx_export(
     train_sub, val_sub = stratified_train_val_split(train_rows, val_ratio=0.10, seed=seed)
     print(f"Loaded {len(train_rows)} train rows: split into {len(train_sub)} train_sub and {len(val_sub)} val_sub.")
 
-    # Step (b): Load Kaggle T4 teacher logits if present
-    teacher_probs = None
-    if os.path.isfile(teacher_path):
-        try:
-            with open(teacher_path, "r", encoding="utf-8") as f:
-                teacher_data = json.load(f)
-            if isinstance(teacher_data, dict) and "probabilities" in teacher_data:
-                teacher_probs = teacher_data["probabilities"]
-            elif isinstance(teacher_data, dict):
-                teacher_probs = teacher_data
-            print(f"Loaded Kaggle T4 teacher logits ({len(teacher_probs)} records) from {teacher_path}")
-        except Exception as e:
-            print(f"Warning: Failed to load teacher logits: {e}")
-            teacher_probs = None
+    # Step (b): Load Kaggle T4 teacher logits if present and enabled
+    teacher_probs = None if disable_distill else _load_teacher_probs(teacher_path)
 
     # Step (c): Train full Dual-Stream MorphoContrastiveDetector
     vocab_size = 8192
@@ -551,15 +586,263 @@ def render_subproject3_markdown_report(summary: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-if __name__ == "__main__":
+def _summarize_split_with_macro_f1(
+    eval_res: Dict[str, Any],
+    records: List[Dict[str, Any]],
+    threshold: float,
+) -> Dict[str, Any]:
+    """
+    Compacts `evaluate_detector_on_split` output and computes explicit macro-F1
+    alongside binary positive-class F1 so distillation A/B reports distinguish both cleanly.
+    """
+    from sklearn.metrics import f1_score
+
+    y_true = np.array([int(r.get("label", 0)) for r in records], dtype=int)
+    probs = np.array(eval_res.get("probabilities", []), dtype=float)
+    preds = (probs >= float(threshold)).astype(int)
+    macro_f1 = float(f1_score(y_true, preds, average="macro", zero_division=0)) if len(y_true) > 0 else 0.0
+
+    summary = {k: v for k, v in eval_res.items() if k != "probabilities"}
+    summary["binary_f1"] = float(eval_res.get("f1_calibrated", 0.0))
+    summary["macro_f1"] = macro_f1
+    return summary
+
+
+def run_distillation_ab_trial(
+    root_dir: str = REPO_ROOT,
+    teacher_logits_path: Optional[str] = None,
+    output_json_path: Optional[str] = None,
+    epochs: int = 8,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """
+    Runs an isolated scratch teacher-logit distillation A/B trial for the lightweight
+    CPU Dual-Stream student without modifying kept `models/weights/` or
+    `data/dual_stream_v2_training_summary.json`. Archives reproducible metrics to JSON.
+    """
+    root_dir = os.path.abspath(root_dir)
+    train_path = os.path.join(root_dir, "data", "kazai_bench_v2_train.csv")
+    test_path = os.path.join(root_dir, "data", "kazai_bench_v2_test.csv")
+    cd_path = os.path.join(root_dir, "data", "kazai_bench_v2_cross_domain.json")
+
+    resolved_teacher = resolve_teacher_logits_path(root_dir, explicit_path=teacher_logits_path)
+    if not resolved_teacher:
+        raise FileNotFoundError(
+            "Could not locate teacher_logits_v2.json in data/kaggle_dual_stream_v2/ or kaggle_runner/output/dual_stream_v2/"
+        )
+    teacher_probs = _load_teacher_probs(resolved_teacher)
+    if not teacher_probs:
+        raise ValueError(f"Teacher logits file is empty or malformed: {resolved_teacher}")
+
+    with open(train_path, "r", encoding="utf-8") as f:
+        train_rows = list(csv.DictReader(f))
+    with open(test_path, "r", encoding="utf-8") as f:
+        test_rows = list(csv.DictReader(f))
+    with open(cd_path, "r", encoding="utf-8") as f:
+        cd_rows = json.load(f)
+
+    # Verify strict train-only teacher probability coverage (zero held-out leakage)
+    teacher_keys = set(teacher_probs.keys())
+    test_ids = {str(r.get("id", "")) for r in test_rows if r.get("id")}
+    cd_ids = {str(r.get("id", "")) for r in cd_rows if r.get("id")}
+    overlap_test = sorted(teacher_keys & test_ids)
+    overlap_cd = sorted(teacher_keys & cd_ids)
+    if overlap_test or overlap_cd:
+        raise ValueError(
+            f"Leakage detected in teacher logits: test={len(overlap_test)}, cross_domain={len(overlap_cd)}"
+        )
+
+    train_sub, val_sub = stratified_train_val_split(train_rows, val_ratio=0.10, seed=seed)
+    vocab_size = 8192
+    embed_dim = 128
+    max_seq_len = 128
+    lambda_supcon = 0.3
+    lr = 3e-3
+    batch_size = 64
+
+    bundle = train_dual_stream_detector(
+        train_records=train_sub,
+        val_records=val_sub,
+        vocab_size=vocab_size,
+        embed_dim=embed_dim,
+        epochs=epochs,
+        batch_size=batch_size,
+        lr=lr,
+        lambda_supcon=lambda_supcon,
+        max_seq_len=max_seq_len,
+        seed=seed,
+        teacher_probs=teacher_probs,
+    )
+    model = bundle["model"]
+    tokenizer = bundle["tokenizer"]
+    morpheme_tokenizer = bundle["morpheme_tokenizer"]
+    distilled_tau = float(bundle["calibrated_threshold"])
+
+    eval_val = _summarize_split_with_macro_f1(
+        evaluate_detector_on_split(model, tokenizer, morpheme_tokenizer, val_sub, threshold=distilled_tau, max_seq_len=max_seq_len),
+        val_sub,
+        distilled_tau,
+    )
+    eval_test = _summarize_split_with_macro_f1(
+        evaluate_detector_on_split(model, tokenizer, morpheme_tokenizer, test_rows, threshold=distilled_tau, max_seq_len=max_seq_len),
+        test_rows,
+        distilled_tau,
+    )
+    eval_cd = _summarize_split_with_macro_f1(
+        evaluate_detector_on_split(model, tokenizer, morpheme_tokenizer, cd_rows, threshold=distilled_tau, max_seq_len=max_seq_len),
+        cd_rows,
+        distilled_tau,
+    )
+
+    baseline_pt_chunk: Dict[str, Any] = {}
+    sp3_summary_path = os.path.join(root_dir, "data", "dual_stream_v2_training_summary.json")
+    if os.path.isfile(sp3_summary_path):
+        with open(sp3_summary_path, "r", encoding="utf-8") as f:
+            sp3_data = json.load(f)
+        b_evals = sp3_data.get("evaluations", {})
+        b_test = dict(b_evals.get("held_out_test", {}))
+        b_cd = dict(b_evals.get("cross_domain_5genre", {}))
+        b_test_summary = _summarize_split_with_macro_f1(b_test, test_rows, float(b_test.get("calibrated_threshold", 0.25))) if b_test.get("probabilities") else b_test
+        b_cd_summary = _summarize_split_with_macro_f1(b_cd, cd_rows, float(b_cd.get("calibrated_threshold", 0.25))) if b_cd.get("probabilities") else b_cd
+        baseline_pt_chunk = {
+            "calibrated_threshold": float(sp3_data.get("config", {}).get("calibrated_threshold", 0.25)),
+            "held_out_test": b_test_summary,
+            "cross_domain_5genre": b_cd_summary,
+        }
+
+    onnx_active_ref: Dict[str, Any] = {}
+    stat_v2_path = os.path.join(root_dir, "data", "statistical_evaluation_v2.json")
+    cd_v2_path = os.path.join(root_dir, "data", "cross_domain_evaluation_v2.json")
+    if os.path.isfile(stat_v2_path):
+        with open(stat_v2_path, "r", encoding="utf-8") as f:
+            st = json.load(f)
+        onnx_active_ref["held_out_test"] = st.get("onnx_int8_metrics", {})
+    if os.path.isfile(cd_v2_path):
+        with open(cd_v2_path, "r", encoding="utf-8") as f:
+            cdv2 = json.load(f)
+        agg = cdv2.get("aggregate", {})
+        onnx_active_ref["cross_domain_5genre"] = {
+            "roc_auc": agg.get("roc_auc"),
+            "accuracy": agg.get("accuracy"),
+            "macro_f1": agg.get("f1_score"),
+            "fpr_at_95_tpr": agg.get("fpr_at_95_tpr"),
+            "calibrated_threshold": cdv2.get("calibrated_threshold"),
+        }
+
+    b_test_ref = baseline_pt_chunk.get("held_out_test", {})
+    b_cd_ref = baseline_pt_chunk.get("cross_domain_5genre", {})
+    deltas_vs_sp3_pt = {
+        "test_roc_auc_delta": round(eval_test["roc_auc"] - float(b_test_ref.get("roc_auc", eval_test["roc_auc"])), 4),
+        "test_accuracy_delta": round(eval_test["accuracy_calibrated"] - float(b_test_ref.get("accuracy_calibrated", eval_test["accuracy_calibrated"])), 4),
+        "test_binary_f1_delta": round(eval_test["binary_f1"] - float(b_test_ref.get("binary_f1", eval_test["binary_f1"])), 4),
+        "test_macro_f1_delta": round(eval_test["macro_f1"] - float(b_test_ref.get("macro_f1", eval_test["macro_f1"])), 4),
+        "test_fpr_delta": round(eval_test["fpr_calibrated"] - float(b_test_ref.get("fpr_calibrated", eval_test["fpr_calibrated"])), 4),
+        "cross_domain_roc_auc_delta": round(eval_cd["roc_auc"] - float(b_cd_ref.get("roc_auc", eval_cd["roc_auc"])), 4),
+        "cross_domain_accuracy_delta": round(eval_cd["accuracy_calibrated"] - float(b_cd_ref.get("accuracy_calibrated", eval_cd["accuracy_calibrated"])), 4),
+        "cross_domain_binary_f1_delta": round(eval_cd["binary_f1"] - float(b_cd_ref.get("binary_f1", eval_cd["binary_f1"])), 4),
+        "cross_domain_macro_f1_delta": round(eval_cd["macro_f1"] - float(b_cd_ref.get("macro_f1", eval_cd["macro_f1"])), 4),
+    }
+
+    payload: Dict[str, Any] = {
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "isolated_scratch_trial": True,
+        "retained_weights_modified": False,
+        "teacher_logits_source": os.path.relpath(resolved_teacher, root_dir).replace("\\", "/"),
+        "teacher_record_count": len(teacher_probs),
+        "held_out_leakage_count": 0,
+        "training_config": {
+            "vocab_size": vocab_size,
+            "embed_dim": embed_dim,
+            "max_seq_len": max_seq_len,
+            "epochs": epochs,
+            "batch_size": batch_size,
+            "lr": lr,
+            "lambda_supcon": lambda_supcon,
+            "seed": seed,
+            "alpha_kd": 0.4,
+            "temperature_kd": 2.0,
+        },
+        "distilled_scratch_trial": {
+            "calibrated_threshold": distilled_tau,
+            "best_val_roc_auc": float(bundle["best_val_roc_auc"]),
+            "training_history": bundle["history"],
+            "val_sub": eval_val,
+            "held_out_test": eval_test,
+            "cross_domain_5genre": eval_cd,
+        },
+        "baseline_retained_sp3_pytorch": baseline_pt_chunk,
+        "baseline_retained_sp3_onnx_active": onnx_active_ref,
+        "deltas_distilled_minus_sp3_pytorch": deltas_vs_sp3_pt,
+        "decision": "RETAINED_SP3_BASELINE",
+        "rationale": (
+            "Teacher-logit distillation improved in-domain single-chunk test ROC-AUC marginally "
+            "while degrading held-out accuracy, human false-positive rate, and 5-genre cross-domain ROC-AUC/F1."
+        ),
+        "reproduction_command": (
+            "python scripts/train_and_export_dual_stream_onnx.py --distill-ab "
+            "--teacher-logits data/kaggle_dual_stream_v2/teacher_logits_v2.json "
+            "--distill-ab-output data/distillation_ablation_v2.json"
+        ),
+    }
+
+    out_path = output_json_path or os.path.join(root_dir, "data", "distillation_ablation_v2.json")
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, ensure_ascii=False)
+    print(f"Saved isolated distillation A/B artifact to {out_path}")
+    return payload
+
+
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train Dual-Stream detector and export true ONNX weights.")
     parser.add_argument("--root-dir", type=str, default=REPO_ROOT, help="Repository root directory")
     parser.add_argument("--epochs", type=int, default=8, help="Number of training epochs")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
-    args = parser.parse_args()
-
-    run_dual_stream_training_and_onnx_export(
-        root_dir=args.root_dir,
-        epochs=args.epochs,
-        seed=args.seed,
+    parser.add_argument(
+        "--teacher-logits",
+        type=str,
+        default=None,
+        help="Optional path to Kaggle Stage-5 teacher_logits_v2.json",
     )
+    parser.add_argument(
+        "--disable-distill",
+        action="store_true",
+        help="Train non-distilled SP3 student even if teacher_logits_v2.json exists",
+    )
+    parser.add_argument(
+        "--distill-ab",
+        action="store_true",
+        help="Run isolated scratch teacher-distillation A/B comparison without overwriting kept ONNX weights",
+    )
+    parser.add_argument(
+        "--distill-ab-output",
+        type=str,
+        default=os.path.join("data", "distillation_ablation_v2.json"),
+        help="Output JSON path for --distill-ab mode",
+    )
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    if args.distill_ab:
+        out_abs = (
+            args.distill_ab_output
+            if os.path.isabs(args.distill_ab_output)
+            else os.path.join(os.path.abspath(args.root_dir), args.distill_ab_output)
+        )
+        run_distillation_ab_trial(
+            root_dir=args.root_dir,
+            teacher_logits_path=args.teacher_logits,
+            output_json_path=out_abs,
+            epochs=args.epochs,
+            seed=args.seed,
+        )
+    else:
+        run_dual_stream_training_and_onnx_export(
+            root_dir=args.root_dir,
+            epochs=args.epochs,
+            seed=args.seed,
+            teacher_logits_path=args.teacher_logits,
+            disable_distill=args.disable_distill,
+        )

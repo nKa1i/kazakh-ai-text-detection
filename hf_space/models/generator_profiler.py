@@ -411,6 +411,7 @@ class MultiModelGeneratorProfiler:
         text: str,
         ai_probability: float = 1.0,
         verdict: str = "Machine-Generated",
+        human_threshold: Optional[float] = None,
     ) -> GeneratorProfileResult:
         """
         Profiles a Kazakh document and attributes it to one of the active LLM generator
@@ -432,8 +433,9 @@ class MultiModelGeneratorProfiler:
 
         features = self.extract_morphosyntactic_profile(text)
         v_lower = (verdict or "").lower()
+        eff_threshold = 0.40 if human_threshold is None else float(human_threshold)
 
-        if "human" in v_lower or "адам" in v_lower or float(ai_probability) < 0.40:
+        if "human" in v_lower or "адам" in v_lower or float(ai_probability) < eff_threshold:
             return GeneratorProfileResult(
                 predicted_family="Authentic Human",
                 archetype_label=GENERATOR_ARCHETYPE_LABELS["Authentic Human"],

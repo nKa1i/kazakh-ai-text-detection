@@ -32,11 +32,12 @@
 
 ## 4. Teacher-Logit Distillation A/B Check on CPU Student
 
-Kaggle Stage 5 exported `data/kaggle_dual_stream_v2/teacher_logits_v2.json` containing soft probabilities for all `1,600` rows of `data/kazai_bench_v2_train.csv` (strictly excluding `kazai_bench_v2_test.csv` and `kazai_bench_v2_cross_domain.json`). Running an isolated scratch training trial of the lightweight CPU Dual-Stream student (`scripts/train_and_export_dual_stream_onnx.py`) with these soft teacher targets yielded:
+Kaggle Stage 5 exported `data/kaggle_dual_stream_v2/teacher_logits_v2.json` containing soft probabilities for all `1,600` rows of `data/kazai_bench_v2_train.csv` (strictly excluding `kazai_bench_v2_test.csv` and `kazai_bench_v2_cross_domain.json`). Running an isolated scratch training trial of the lightweight CPU Dual-Stream student (`python scripts/train_and_export_dual_stream_onnx.py --distill-ab --teacher-logits data/kaggle_dual_stream_v2/teacher_logits_v2.json --distill-ab-output data/distillation_ablation_v2.json`, archived in `data/distillation_ablation_v2.json` with `retained_weights_modified = False`) yielded:
 
 | CPU Student Variant | Calibrated Threshold (`tau`) | Test ROC-AUC (`N=400`) | Test Acc | Test F1 | Test Human FP Rate | Cross-Domain ROC-AUC (`N=500`) | Cross-Domain Acc | Cross-Domain F1 |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Baseline Non-Distilled Student (SP3 Kept Weights) | 0.2500 | 0.9096 | **0.8400** | **0.8400** (macro) / **0.8416** (bin) | **0.1700** | **0.8803** | **0.8060** | **0.8060** |
-| Stage-5 Teacher-Distilled Student (Scratch Trial) | 0.5450 | **0.9101** | 0.8300 | 0.8325 (bin) | 0.1850 | 0.8694 | 0.7940 | 0.7960 |
+| Baseline Non-Distilled Student (SP3 PyTorch Ref) | 0.2500 | 0.9098 | **0.8400** | **0.8400** (macro) / **0.8416** (bin) | **0.1700** | 0.8800 | **0.8060** | **0.8060** (macro) / **0.8040** (bin) |
+| Baseline Retained ONNX (INT8 Active Doc-Level) | 0.2500 | 0.9096 | **0.8400** | **0.8400** (macro) / **0.8416** (bin) | **0.1700** | **0.8803** | **0.8060** | **0.8060** (macro) |
+| Stage-5 Teacher-Distilled Student (Scratch Trial) | 0.5450 | **0.9102** | 0.8300 | 0.8300 (macro) / 0.8325 (bin) | 0.1850 | 0.8701 | 0.7940 | 0.7940 (macro) / 0.7960 (bin) |
 
-Decision: Retained the baseline Sub-Project 3 student weights (`models/weights/model_quantized.onnx`, `tau = 0.2500`), because teacher distillation improved in-domain test ROC-AUC by only `+0.0005` while degrading in-domain test accuracy (`-0.0100`), human FP rate (`+0.0150`), and cross-domain ROC-AUC (`-0.0109`) / accuracy (`-0.0120`).
+Decision: Retained the baseline Sub-Project 3 student weights (`models/weights/model_quantized.onnx`, `tau = 0.2500`), because teacher distillation improved in-domain PyTorch test ROC-AUC by only `+0.0004` (`0.9102` vs `0.9098`; `+0.0006` vs ONNX INT8 `0.9096`) while degrading in-domain test accuracy (`-0.0100`), human FP rate (`+0.0150`), and cross-domain ROC-AUC (`-0.0099` vs SP3 PyTorch / `-0.0102` vs ONNX INT8) and cross-domain accuracy (`-0.0120`).

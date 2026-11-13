@@ -10,7 +10,8 @@ stability curves across the 5 Kazakh functional genres:
   - fiction_literature
   - social_casual
 
-Verifies whether the global calibrated threshold tau = 0.9980 satisfies
+Verifies whether the active calibrated decision threshold (e.g., `0.2500` for
+ONNXDualStreamDetector or `0.9980` for legacy heuristic runs) satisfies
 FPR <= 0.05 across all genres and provides lightweight genre classification
 and robustness metadata for UI inspection without breaking backward compatibility.
 """
@@ -62,6 +63,17 @@ DEFAULT_STABILITY_THRESHOLDS: Tuple[float, ...] = (
     0.995,
     0.9980,
     0.999,
+)
+
+ONNX_STABILITY_THRESHOLDS: Tuple[float, ...] = (
+    0.10,
+    0.20,
+    0.25,
+    0.35,
+    0.50,
+    0.65,
+    0.80,
+    0.90,
 )
 
 _DOMAIN_KEYWORD_PATTERNS: Dict[str, Tuple[re.Pattern, ...]] = {
@@ -132,16 +144,22 @@ class DomainMetrics:
 class DomainCalibrator:
     """
     Computes domain-stratified ROC-AUC, FPR@95%TPR, threshold stability curves,
-    and functional genre tags while preserving global threshold tau = 0.9980.
+    and functional genre tags using the configured default threshold.
     """
 
     def __init__(
         self,
         default_threshold: float = 0.9980,
         max_safe_fpr: float = 0.05,
+        stability_thresholds: Optional[Sequence[float]] = None,
     ) -> None:
         self.default_threshold = float(default_threshold)
         self.max_safe_fpr = float(max_safe_fpr)
+        self.stability_thresholds: Tuple[float, ...] = (
+            tuple(float(t) for t in stability_thresholds)
+            if stability_thresholds is not None
+            else DEFAULT_STABILITY_THRESHOLDS
+        )
 
     @staticmethod
     def compute_roc_auc(y_true: Sequence[int], y_scores: Sequence[float]) -> float:
@@ -246,9 +264,9 @@ class DomainCalibrator:
         thresholds: Optional[Sequence[float]] = None,
     ) -> List[ThresholdPoint]:
         """
-        Computes (threshold, fpr, tpr, f1_score) points over tau in [0.90, 0.999].
+        Computes (threshold, fpr, tpr, f1_score) points over the configured threshold grid.
         """
-        active_thresholds = thresholds if thresholds is not None else DEFAULT_STABILITY_THRESHOLDS
+        active_thresholds = thresholds if thresholds is not None else self.stability_thresholds
         points: List[ThresholdPoint] = []
         for tau in sorted(active_thresholds):
             f1_val, _, fpr_val, tpr_val = self.compute_f1_and_accuracy(y_true, y_scores, threshold=float(tau))
@@ -264,8 +282,8 @@ class DomainCalibrator:
 
     def recommend_threshold(self, domain: str) -> float:
         """
-        Returns the calibrated threshold for the specified domain.
-        Preserves global tau = 0.9980 across all 5 genres for backward compatibility.
+        Returns the configured calibrated threshold for the specified domain
+        (`self.default_threshold`).
         """
         _ = domain
         return round(float(self.default_threshold), 4)

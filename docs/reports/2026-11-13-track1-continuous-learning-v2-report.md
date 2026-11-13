@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-- **Evaluation Timestamp:** `2026-11-13T11:29:37.553174+00:00`
+- **Evaluation Timestamp:** `2026-11-13T12:06:23.295636+00:00`
 - **Inference Backend:** `onnx` (`calibrated_threshold = 0.2500`)
 - **Verified Social Batches Evaluated:** `7` (`342` verified human comments)
 - **Promoted Novel Stems Active in Overlay:** `44` (`алма, алған, апат, атақ, болғ, біреу, дәм, дәрігер, есім, жасау, жолдар, жыл, жібер, жүр, кассир, клиент, клиенттер, күту, күш, лаваш, лайық, мастер, маңыз, орналас, орын, ресторан, салат, салон, сияқ, тамақ, тапсырыс, таң, түр, шаш, шашым, шеберлік, істе, қажет, қорқыныш, қыздар, қыс, үйрену, ұйық, ұқып`)

@@ -551,7 +551,8 @@ class ContinuousLearningEvaluator:
                         "stem": stem,
                         "reason": (
                             f"Induced benchmark regression: ROC-AUC={m.roc_auc:.4f} (baseline {base_m.roc_auc:.4f}), "
-                            f"FPR@95%TPR={m.fpr_at_95_tpr:.4f} (baseline {base_m.fpr_at_95_tpr:.4f})"
+                            f"FPR@95%TPR={m.fpr_at_95_tpr:.4f} (baseline {base_m.fpr_at_95_tpr:.4f}), "
+                            f"FPR@tau={m.fpr_at_calibrated_tau:.4f} (baseline {base_m.fpr_at_calibrated_tau:.4f})"
                         ),
                     }
                 )
