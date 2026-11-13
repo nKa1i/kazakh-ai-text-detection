@@ -830,6 +830,8 @@ def evaluate_fever_checkpoint(
             morpho_proj_dim=arch_info["morpho_proj_dim"],
             encoder=encoder,
         )
+        if hasattr(model, "float"):
+            model = model.float()
         ckpt_meta = load_morpho_verifier_checkpoint(model, str(checkpoint_path))
     else:
         model = model_override

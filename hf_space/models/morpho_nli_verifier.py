@@ -514,6 +514,8 @@ class MorphoNLIVerifier(_BaseModule):
         if self.encoder is None and backbone_name_or_path and HAS_TRANSFORMERS:
             try:
                 self.encoder = AutoModel.from_pretrained(backbone_name_or_path)
+                if self.encoder is not None and HAS_TORCH and hasattr(self.encoder, "float"):
+                    self.encoder = self.encoder.float()
             except Exception:
                 self.encoder = None
         if (

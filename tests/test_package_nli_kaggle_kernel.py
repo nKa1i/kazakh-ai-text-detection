@@ -993,6 +993,77 @@ class TestPackageNLIKaggleKernel(unittest.TestCase):
         )
         self.assertGreater(loss, 0.0)
 
+    def test_fp16_pretrained_encoder_cast_to_fp32_prevents_half_float_loss_error(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import kaggle_runner.train_nli_kernel as kn
+
+        if not kn.HAS_TORCH:
+            self.skipTest("PyTorch is required for FP16->FP32 dtype casting test")
+
+        import torch
+        import torch.nn as nn
+
+        class HalfEncoder(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.config = SimpleNamespace(hidden_size=8)
+                self.emb = nn.Embedding(32, 8)
+                self.proj = nn.Linear(8, 8)
+
+            def forward(self, input_ids=None, attention_mask=None):
+                return SimpleNamespace(last_hidden_state=self.proj(self.emb(input_ids)))
+
+        class HalfSeqClf(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.config = SimpleNamespace(
+                    num_labels=3,
+                    label2id={"entailment": 0, "neutral": 1, "contradiction": 2},
+                )
+                self.emb = nn.Embedding(32, 8)
+                self.classifier = nn.Linear(8, 3)
+
+            def forward(self, input_ids=None, attention_mask=None):
+                logits = self.classifier(self.emb(input_ids)[:, 0, :])
+                return SimpleNamespace(logits=logits)
+
+        half_enc = HalfEncoder().half()
+        fake_auto_model = SimpleNamespace(from_pretrained=lambda *a, **kw: half_enc)
+        with patch.object(kn, "AutoModel", fake_auto_model), patch.object(kn, "HAS_TRANSFORMERS", True):
+            morpho = kn.MorphoNLIVerifier(
+                backbone_name_or_path="MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+                fusion_mode="gated_mlp",
+                text_proj_dim=8,
+                morpho_proj_dim=8,
+            )
+            self.assertIsNotNone(morpho.encoder)
+            self.assertEqual(next(morpho.encoder.parameters()).dtype, torch.float32)
+
+        seq_clf = HalfSeqClf().half().float()
+        opt = torch.optim.AdamW(seq_clf.parameters(), lr=1e-3)
+        fake_loader = [
+            {
+                "input_ids": torch.tensor([[1, 2, 3], [4, 5, 6]], dtype=torch.long),
+                "attention_mask": torch.tensor([[1, 1, 1], [1, 1, 1]], dtype=torch.long),
+                "label": torch.tensor([0, 1], dtype=torch.long),
+            }
+        ]
+        loss = kn.train_gpu_epoch(
+            seq_clf,
+            fake_loader,
+            opt,
+            scaler=None,
+            device="cpu",
+            use_morpho=False,
+            scheduler=None,
+            class_weights=[0.73, 1.31, 0.96],
+            use_amp=False,
+            label_smoothing=0.05,
+            max_grad_norm=1.0,
+        )
+        self.assertGreater(loss, 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

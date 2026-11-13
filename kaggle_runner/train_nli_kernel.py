@@ -963,6 +963,8 @@ class MorphoNLIVerifier(_BaseModule):
         if self.encoder is None and backbone_name_or_path and HAS_TRANSFORMERS:
             try:
                 self.encoder = AutoModel.from_pretrained(backbone_name_or_path)
+                if self.encoder is not None and HAS_TORCH and hasattr(self.encoder, "float"):
+                    self.encoder = self.encoder.float()
             except Exception:
                 self.encoder = None
         if (
@@ -2499,7 +2501,10 @@ def _run_single_gpu_benchmark_item(
 
     try:
         if is_zero_shot:
-            model = AutoModelForSequenceClassification.from_pretrained(backbone).to(device)
+            model = AutoModelForSequenceClassification.from_pretrained(backbone)
+            if hasattr(model, "float"):
+                model = model.float()
+            model = model.to(device)
             model.eval()
             xnli_remap = build_xnli_label_remap(
                 getattr(getattr(model, "config", None), "label2id", None)
@@ -2545,6 +2550,8 @@ def _run_single_gpu_benchmark_item(
             )
             if model.encoder is None:
                 raise RuntimeError(f"Failed to load transformer encoder for {backbone}")
+            if hasattr(model, "float"):
+                model = model.float()
             model = model.to(device)
             param_groups = get_parameter_groups(
                 model,
@@ -2562,6 +2569,8 @@ def _run_single_gpu_benchmark_item(
                 _align_xnli_classifier_head(model)
             else:
                 model = AutoModelForSequenceClassification.from_pretrained(backbone, num_labels=3)
+            if hasattr(model, "float"):
+                model = model.float()
             model = model.to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
 
