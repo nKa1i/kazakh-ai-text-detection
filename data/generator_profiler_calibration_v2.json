@@ -1,0 +1,73 @@
+{
+  "source_dataset": "data/kazai_bench_v2_train.csv",
+  "leakage_verified": true,
+  "train_ai_rows": 800,
+  "feature_dimensions": 25,
+  "feature_names": [
+    "abstract_deriv_density",
+    "passive_participle_density",
+    "logical_reasoning_density",
+    "diplomatic_macro_density",
+    "infrastructural_domain_density",
+    "calque_translationese_rate",
+    "affix_depth_per_word",
+    "sentence_length_uniformity",
+    "chain_len_entropy",
+    "chain_len_variance",
+    "copula_ratio",
+    "synthetic_verb_ratio",
+    "discourse_rigidity_score",
+    "sov_compliance_score",
+    "loan_assimilation_score",
+    "lexical_ttr",
+    "burstiness",
+    "mean_word_length",
+    "std_word_length",
+    "comma_rate_per_100_chars",
+    "kazakh_cyrillic_ratio",
+    "fst_zero_suffix_ratio",
+    "fst_one_suffix_ratio",
+    "fst_multi_suffix_ratio",
+    "mean_sentence_length_words"
+  ],
+  "empirical_families": [
+    "Alpaca-Kazakh-LLM",
+    "Qwen-2.5-7B-Instruct",
+    "Adaption-LLM-Kazakh"
+  ],
+  "calibrated_ood_threshold": 1.08,
+  "full_train_id_distance_quantiles": {
+    "p50": 0.7267,
+    "p85": 1.0704,
+    "p90": 1.2022,
+    "p95": 1.4081
+  },
+  "cv5_closed_set_accuracy": 0.805,
+  "cv5_within_news_accuracy": 0.7473,
+  "cv5_per_generator_recall": {
+    "Alpaca-Kazakh-LLM": 0.7882,
+    "Qwen-2.5-7B-Instruct": 0.8696,
+    "Adaption-LLM-Kazakh": 0.8
+  },
+  "train_logo_ood_audit": {
+    "Alpaca-Kazakh-LLM": {
+      "unseen_ood_recall_at_tau": 0.3842,
+      "seen_id_retention_at_tau": 0.8796,
+      "unseen_median_dist": 0.9842,
+      "seen_p85_dist": 0.998
+    },
+    "Qwen-2.5-7B-Instruct": {
+      "unseen_ood_recall_at_tau": 0.3913,
+      "seen_id_retention_at_tau": 0.8576,
+      "unseen_median_dist": 0.995,
+      "seen_p85_dist": 1.0634
+    },
+    "Adaption-LLM-Kazakh": {
+      "unseen_ood_recall_at_tau": 0.2667,
+      "seen_id_retention_at_tau": 0.8494,
+      "unseen_median_dist": 0.7963,
+      "seen_p85_dist": 1.078
+    }
+  },
+  "drift_check_passed": true
+}

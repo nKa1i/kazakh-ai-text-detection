@@ -173,6 +173,31 @@ class TestMultiModelGeneratorProfiler(unittest.TestCase):
         with self.assertRaises(ValueError):
             MultiModelGeneratorProfiler(profile_mode="unknown_mode")
 
+    def test_empirical_mode_attributes_train_like_generators_and_supports_logo_subsets(self):
+        from models.generator_profiler import EMPIRICAL_GENERATOR_FAMILIES
+
+        emp_profiler = MultiModelGeneratorProfiler(profile_mode="kazai_v2_empirical")
+        self.assertAlmostEqual(emp_profiler.ood_threshold, 1.08, places=4)
+        self.assertEqual(emp_profiler.active_families, EMPIRICAL_GENERATOR_FAMILIES)
+
+        # Short conversational Kazakh review resembling Qwen-2.5-7B-Instruct / consumer reviews
+        qwen_like = "Тауар сапасы өте жақсы екен, бағасы да тиімді. Жеткізу жылдам болды, рахмет."
+        res_q = emp_profiler.profile_document(qwen_like, ai_probability=0.95, verdict="Machine-Generated")
+        self.assertEqual(res_q.profile_mode, "kazai_v2_empirical")
+        self.assertEqual(set(res_q.family_probabilities.keys()), set(EMPIRICAL_GENERATOR_FAMILIES))
+        self.assertAlmostEqual(sum(res_q.family_probabilities.values()), 1.0, places=3)
+        self.assertEqual(len(res_q.feature_vector), 25)
+        self.assertIn(res_q.predicted_family, (*EMPIRICAL_GENERATOR_FAMILIES, "Unseen / Out-of-Distribution LLM"))
+
+        # Subset active_families LOGO profiler recomputes 2-class covariance cleanly
+        logo_profiler = MultiModelGeneratorProfiler(
+            profile_mode="kazai_v2_empirical",
+            active_families=["Alpaca-Kazakh-LLM", "Adaption-LLM-Kazakh"],
+        )
+        self.assertEqual(logo_profiler.active_families, ("Alpaca-Kazakh-LLM", "Adaption-LLM-Kazakh"))
+        res_logo = logo_profiler.profile_document(qwen_like, ai_probability=0.95, verdict="Machine-Generated")
+        self.assertEqual(set(res_logo.family_probabilities.keys()), {"Alpaca-Kazakh-LLM", "Adaption-LLM-Kazakh"})
+        self.assertAlmostEqual(sum(res_logo.family_probabilities.values()), 1.0, places=3)
 
 
 if __name__ == "__main__":
