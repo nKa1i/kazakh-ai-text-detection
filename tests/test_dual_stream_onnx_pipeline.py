@@ -5,10 +5,12 @@ tests/test_dual_stream_onnx_pipeline.py: End-to-end TDD test suite for Sub-Proje
 and True ONNX FP32/INT8 Export & Inference).
 """
 
+import csv
 import json
 import os
 import sys
 import numpy as np
+import onnx
 import pytest
 import torch
 
@@ -16,11 +18,22 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
+from src.audit.artifact_verifier import inspect_model_artifacts
 from src.models.kazakh_tokenizer import DeterministicKazakhTokenizer
 from src.models.contextual_backbone import ContextualSemanticBackbone
 from models.morpho_contrastive_detector import MorphoContrastiveDetector, MorphemeEncoder
 from models.document_detector import ONNXDualStreamDetector
 from models.export_onnx import export_to_onnx
+from src.models.dual_stream_trainer import (
+    evaluate_detector_on_split,
+    generate_dual_stream_kaggle_kernel,
+    stratified_train_val_split,
+    train_dual_stream_detector,
+)
+from scripts.train_and_export_dual_stream_onnx import (
+    render_subproject3_markdown_report,
+    run_dual_stream_training_and_onnx_export,
+)
 
 
 def test_deterministic_kazakh_tokenizer_is_crc32_stable_and_fits_train_texts(tmp_path):
@@ -225,15 +238,6 @@ def test_onnx_dual_stream_detector_auto_config_and_explicit_override(tmp_path):
     assert det_corrupt is not None
 
 
-import csv
-from src.models.dual_stream_trainer import (
-    evaluate_detector_on_split,
-    generate_dual_stream_kaggle_kernel,
-    stratified_train_val_split,
-    train_dual_stream_detector,
-)
-
-
 def test_stratified_train_val_split_preserves_genre_and_class_balance():
     with open(os.path.join(REPO_ROOT, "data", "kazai_bench_v2_train.csv"), "r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -301,4 +305,62 @@ def test_train_dual_stream_detector_mini_fixture_reduces_loss():
     assert "calibrated_threshold" in bundle
     assert len(bundle["history"]) == 3
     assert bundle["history"][-1]["train_loss"] <= bundle["history"][0]["train_loss"]
+
+
+def test_end_to_end_dual_stream_onnx_export_and_active_inference():
+    summary_path = os.path.join(REPO_ROOT, "data", "dual_stream_v2_training_summary.json")
+    if not os.path.isfile(summary_path):
+        summary = run_dual_stream_training_and_onnx_export(REPO_ROOT, epochs=8, seed=42)
+    else:
+        with open(summary_path, "r", encoding="utf-8") as f:
+            summary = json.load(f)
+
+    # 1. Verify ONNX and PyTorch weights exist on disk and pass schema check
+    fp32_path = os.path.join(REPO_ROOT, "models", "weights", "model.onnx")
+    int8_path = os.path.join(REPO_ROOT, "models", "weights", "model_quantized.onnx")
+    hf_int8_path = os.path.join(REPO_ROOT, "hf_space", "models", "weights", "model_quantized.onnx")
+    pt_path = os.path.join(REPO_ROOT, "models", "weights", "dual_stream_best.pt")
+    vocab_path = os.path.join(REPO_ROOT, "models", "weights", "vocab.json")
+    cfg_path = os.path.join(REPO_ROOT, "models", "weights", "model_config.json")
+
+    for p in (fp32_path, int8_path, hf_int8_path, pt_path, vocab_path, cfg_path):
+        assert os.path.isfile(p), f"Missing expected model artifact: {p}"
+
+    onnx.checker.check_model(onnx.load(fp32_path))
+    onnx.checker.check_model(onnx.load(int8_path))
+
+    # 2. Verify ONNXDualStreamDetector is active by default (no heuristic fallback!)
+    det = ONNXDualStreamDetector()
+    assert det.is_onnx_active is True
+    assert det.session is not None
+    assert isinstance(det.raw_tokenizer, DeterministicKazakhTokenizer)
+
+    # 3. Verify inspect_model_artifacts detects both ONNX weights and the Dual-Stream .pt checkpoint
+    artifacts = inspect_model_artifacts(REPO_ROOT)
+    assert artifacts["onnx_weights"]["models/weights/model_quantized.onnx"]["exists"] is True
+    assert artifacts["onnx_weights"]["models/weights/model.onnx"]["exists"] is True
+    assert artifacts["onnx_fallback_active_by_default"] is False
+    ds_pt = artifacts["pytorch_checkpoints"]["models/weights/dual_stream_best.pt"]
+    assert ds_pt["exists"] is True
+    assert ds_pt["has_dual_stream_gate"] is True
+    assert ds_pt["inferred_architecture"] == "MorphoContrastiveDetector_DualStream"
+
+    # 4. Verify honest non-circular generalization metrics on held-out test and 5-genre cross-domain
+    test_metrics = summary["evaluations"]["held_out_test"]
+    cd_metrics = summary["evaluations"]["cross_domain_5genre"]
+    assert 0.80 <= test_metrics["roc_auc"] <= 0.995
+    assert 0.75 <= cd_metrics["roc_auc"] <= 0.995
+    assert test_metrics["gate_std"] > 0.005
+    assert cd_metrics["gate_std"] > 0.005
+
+    # 5. Verify PyTorch vs INT8 ONNX parity and sub-25ms CPU latency
+    parity = summary["onnx_parity_and_latency"]
+    assert parity["mae_prob_pt_vs_fp32"] < 1e-4
+    assert parity["mae_prob_pt_vs_int8"] < 0.05
+    assert parity["int8_p50_ms"] < 25.0
+
+    # 6. Verify Markdown report renders cleanly without decorative emojis
+    md = render_subproject3_markdown_report(summary)
+    assert "# Sub-Project 3: Dual-Stream Model Training & True ONNX Export Report" in md
+
 

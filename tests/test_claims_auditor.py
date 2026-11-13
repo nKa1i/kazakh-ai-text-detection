@@ -27,12 +27,19 @@ from scripts.audit_thesis_claims import (
 )
 
 
-def test_inspect_model_artifacts_detects_missing_onnx_and_parses_pt_zip():
+def test_inspect_model_artifacts_detects_missing_onnx_and_parses_pt_zip(tmp_path):
+    # Missing ONNX fallback detection is tested deterministically on tmp_path
+    tmp_result = inspect_model_artifacts(str(tmp_path))
+    assert tmp_result["onnx_fallback_active_by_default"] is True
+    assert tmp_result["onnx_weights"]["models/weights/model_quantized.onnx"]["exists"] is False
+    assert tmp_result["onnx_weights"]["models/weights/model.onnx"]["exists"] is False
+
+    # On REPO_ROOT, verify output/best_ours_morpho_verifier.pt and check fallback logic consistency
     result = inspect_model_artifacts(REPO_ROOT)
     assert "onnx_weights" in result
-    assert result["onnx_weights"]["models/weights/model_quantized.onnx"]["exists"] is False
-    assert result["onnx_weights"]["models/weights/model.onnx"]["exists"] is False
-    assert result["onnx_fallback_active_by_default"] is True
+    assert result["onnx_fallback_active_by_default"] == (
+        not any(v["exists"] for v in result["onnx_weights"].values())
+    )
 
     pt_info = result["pytorch_checkpoints"]["output/best_ours_morpho_verifier.pt"]
     assert pt_info["exists"] is True

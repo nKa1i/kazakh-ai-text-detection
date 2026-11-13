@@ -56,6 +56,7 @@ def inspect_model_artifacts(root_dir: str) -> Dict[str, Any]:
         }
 
     pt_rel_paths = [
+        "models/weights/dual_stream_best.pt",
         "output/best_ours_morpho_verifier.pt",
         "kaggle_runner/output/output/best_ours_morpho_verifier.pt",
     ]
@@ -78,6 +79,10 @@ def inspect_model_artifacts(root_dir: str) -> Dict[str, Any]:
                             if "." in arg and (
                                 arg.startswith("encoder.")
                                 or arg.startswith("classifier.")
+                                or arg.startswith("roberta.")
+                                or arg.startswith("morph_encoder.")
+                                or arg.startswith("gate_fc.")
+                                or arg.startswith("projection_head.")
                                 or arg.startswith("fst")
                                 or arg.startswith("gate")
                                 or arg.startswith("supcon")
@@ -87,10 +92,14 @@ def inspect_model_artifacts(root_dir: str) -> Dict[str, Any]:
         except (zipfile.BadZipFile, OSError):
             pass
 
-        has_encoder = any(k.startswith("encoder.") for k in tensor_keys)
+        has_encoder = any(k.startswith("encoder.") or k.startswith("roberta.") for k in tensor_keys)
         has_classifier = any(k.startswith("classifier.") for k in tensor_keys)
         has_dual_stream_gate = any(
-            k.startswith("gate") or k.startswith("fst_encoder") or k.startswith("supcon")
+            k.startswith("gate")
+            or k.startswith("fst_encoder")
+            or k.startswith("morph_encoder")
+            or k.startswith("supcon")
+            or k.startswith("projection_head")
             for k in tensor_keys
         )
         if has_encoder and has_classifier and not has_dual_stream_gate:

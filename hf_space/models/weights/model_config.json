@@ -1,0 +1,10 @@
+{
+  "architecture": "MorphoContrastiveDetector_DualStream",
+  "vocab_size": 8192,
+  "morpheme_vocab_size": 146,
+  "embed_dim": 128,
+  "max_seq_len": 128,
+  "calibrated_threshold": 0.25,
+  "lambda_supcon": 0.3,
+  "seed": 42
+}
