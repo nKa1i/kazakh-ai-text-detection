@@ -96,6 +96,7 @@ The winning configuration was evaluated in a single promotion-gate run (`--v2-up
 All downstream Phase 4 verification scripts were executed against the active production environment.
 
 ### 5.1 ONNX CPU Benchmark (`scripts/benchmark_onnx_inference.py`)
+- Scope Note: Benchmarks a synthetic `_BenchBackbone` (`seq_len=128`, `0.28 MB` INT8), not the trained SP3 weights (whose actual `models/weights/model_quantized.onnx` is `1.42 MiB` / `1,490,854 B` with `2.72 ms` 100-sample P50 latency and `0.001721` PT-vs-INT8 MAE in `data/dual_stream_v2_training_summary.json`).
 - Hardware: Local CPU (Windows x86_64, Python 3.12.5)
 - PyTorch P50: 2.445 ms
 - ONNX FP32 P50: 0.881 ms
@@ -164,9 +165,9 @@ Result: 78 passed, 0 failed in 86.04 seconds.
 
 | Architecture / System | Parameters / Model Size | Test Accuracy | 5-Genre CD ROC-AUC | CPU P50 Latency | Gate Status |
 |---|---|---|---|---|---|
-| **Kaggle Dual Tesla T4 KazRoBERTa** | 125M / ~500 MB | 94.25% | 0.9636 | ~150 ms (GPU) | Offline Teacher |
-| **SP3 Retained Baseline (Production)** | 2.11 MB INT8 | 84.00% | 0.8803 | 0.77 ms (128-tok) / 16.66 ms (256-tok) | RETAINED (10/10 Baseline) |
-| **Task 6 Candidate Upgrade (v2 Candidate)** | 2.11 MB INT8 | 86.25% | 0.8873 | 16.66 ms (256-tok) | 9/10 Cleared (official_legal: 0.7904 vs 0.7908) |
+| **Kaggle Dual Tesla T4 KazRoBERTa** | Offline Transformer (`kz-transformers/kaz-roberta-conversational`) | 94.25% (Stage 5) | 0.9527 (Stage 5) / 0.9636 (Stage 4 max) | - (GPU Teacher) | Offline Teacher |
+| **SP3 Retained Baseline (Production)** | 1.42 MiB INT8 (1,490,854 B) | 84.00% | 0.8803 | 2.72 ms (SP3 real 128-tok) | RETAINED (10/10 Baseline) |
+| **Task 6 Candidate Upgrade (v2 Candidate)** | 2.11 MiB INT8 (`int8_size_mb=2.1067`) | 86.25% | 0.8873 | 16.66 ms (256-tok) | 9/10 Cleared (official_legal: 0.7904 vs 0.7908) |
 
 ---
 
