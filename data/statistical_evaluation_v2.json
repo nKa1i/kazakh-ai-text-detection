@@ -1,6 +1,6 @@
 {
   "evaluation_version": "kazai_bench_v2",
-  "test_csv_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\.worktrees\\cpu-onnx-distilled-upgrade\\data\\kazai_bench_v2_test.csv",
+  "test_csv_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\data\\kazai_bench_v2_test.csv",
   "onnx_backend": "onnx",
   "n_test": 400,
   "calibrated_threshold": 0.25,
