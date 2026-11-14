@@ -221,3 +221,41 @@ def test_val_sweep_evaluates_strictly_on_val_sub_with_zero_held_out_leakage(tmp_
     assert "int8_size_mb" in res["results"][0]
     assert "int8_p50_ms" in res["results"][0]
     assert os.path.isfile(out_json)
+
+
+def test_measure_live_fst_overlay_shift_on_int8_model(tmp_path):
+    import json
+    from scripts.train_and_export_dual_stream_onnx import _measure_live_fst_overlay_shift
+    from models.morpho_contrastive_detector import build_dual_stream_detector_from_config
+    from models.export_onnx import export_to_onnx
+    from models.quantize_onnx import quantize_onnx_model
+
+    cfg = {
+        "architecture": "MorphoContrastiveDetector_DualStream",
+        "embed_dim": 32,
+        "max_seq_len": 32,
+        "vocab_size": 256,
+        "morpheme_vocab_size": 128,
+        "num_classes": 2,
+        "backbone_type": "multiscale_transformer_v2",
+        "num_transformer_layers": 1,
+        "nhead": 4,
+        "use_multiscale_conv": True,
+        "ling_feat_dim": 24,
+        "ling_feat_mean": [0.0] * 24,
+        "ling_feat_std": [1.0] * 24,
+    }
+    model = build_dual_stream_detector_from_config(cfg, include_teacher_head=False)
+    fp32_path = str(tmp_path / "model.onnx")
+    int8_path = str(tmp_path / "model_quantized.onnx")
+    cfg_path = str(tmp_path / "model_config.json")
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f)
+
+    export_to_onnx(model, fp32_path, seq_len=32, opset_version=18, include_ling_feats=True)
+    quantize_onnx_model(fp32_path, int8_path)
+
+    shift = _measure_live_fst_overlay_shift(int8_path)
+    assert isinstance(shift, float)
+    assert shift > 1e-6
+

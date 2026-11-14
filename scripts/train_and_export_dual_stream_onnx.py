@@ -202,6 +202,37 @@ def check_promotion_criteria(metrics: Dict[str, Any]) -> Tuple[bool, Dict[str, A
     return all_passed, checks
 
 
+def _measure_live_fst_overlay_shift(model_path: str) -> float:
+    """
+    Measures the live shift in predicted AI probability on an INT8 ONNX model
+    when DynamicFSTOverlay hot-reloads unregistered roots on colloquial Kazakh text.
+    """
+    from src.auto_fst.overlay import DynamicFSTOverlay
+    from models.document_detector import ONNXDualStreamDetector
+
+    sample_text = "Достармен кринжден шаршадық, нағыз вайбтадық."
+
+    ov_before = DynamicFSTOverlay(auto_load_discovered=False)
+    ov_after = DynamicFSTOverlay(auto_load_discovered=False)
+    ov_after.register_root("кринж", {"harmony": "hard", "coda": "voiced", "origin": "threads_sentinel"})
+    ov_after.register_root("вайб", {"harmony": "hard", "coda": "voiced", "origin": "threads_sentinel"})
+
+    det = ONNXDualStreamDetector(model_path=model_path)
+    if det.morpheme_tokenizer is None:
+        from src.auto_fst.tokenizer import MorphemeTokenizer
+        det.morpheme_tokenizer = MorphemeTokenizer()
+
+    det.morpheme_tokenizer.fst = ov_before
+    res_base = det.predict_document(sample_text)
+    p_base = float(res_base.document_ai_probability)
+
+    det.morpheme_tokenizer.fst = ov_after
+    res_hot = det.predict_document(sample_text)
+    p_hot = float(res_hot.document_ai_probability)
+
+    return float(abs(p_base - p_hot))
+
+
 def run_val_sweep(
     root_dir: str = REPO_ROOT,
     seed: int = 42,
@@ -228,9 +259,15 @@ def run_val_sweep(
     if teacher_cache_path and os.path.isfile(teacher_cache_path):
         from src.models.teacher_cache import load_teacher_cache
         teacher_cache_data = load_teacher_cache(teacher_cache_path)
-    elif os.path.isfile(os.path.join(root_dir, "data", "teacher_cache_v2.npz")):
-        from src.models.teacher_cache import load_teacher_cache
-        teacher_cache_data = load_teacher_cache(os.path.join(root_dir, "data", "teacher_cache_v2.npz"))
+    else:
+        for default_cand in [
+            os.path.join(root_dir, "data", "teacher_kazroberta_cache_v2.npz"),
+            os.path.join(root_dir, "data", "teacher_cache_v2.npz"),
+        ]:
+            if os.path.isfile(default_cand):
+                from src.models.teacher_cache import load_teacher_cache
+                teacher_cache_data = load_teacher_cache(default_cand)
+                break
 
     if candidates is None:
         candidates = [
@@ -479,9 +516,15 @@ def run_v2_candidate_training(
     if teacher_cache_path and os.path.isfile(teacher_cache_path):
         from src.models.teacher_cache import load_teacher_cache
         teacher_cache_data = load_teacher_cache(teacher_cache_path)
-    elif os.path.isfile(os.path.join(root_dir, "data", "teacher_cache_v2.npz")):
-        from src.models.teacher_cache import load_teacher_cache
-        teacher_cache_data = load_teacher_cache(os.path.join(root_dir, "data", "teacher_cache_v2.npz"))
+    else:
+        for default_cand in [
+            os.path.join(root_dir, "data", "teacher_kazroberta_cache_v2.npz"),
+            os.path.join(root_dir, "data", "teacher_cache_v2.npz"),
+        ]:
+            if os.path.isfile(default_cand):
+                from src.models.teacher_cache import load_teacher_cache
+                teacher_cache_data = load_teacher_cache(default_cand)
+                break
 
     eff_tok = "subword_compact" if tokenizer_mode in ("v1", "subword_compact") else tokenizer_mode
     eff_ling = True
@@ -596,15 +639,7 @@ def run_v2_candidate_training(
     int8_p50_ms = float(np.percentile(int8_latencies, 50))
 
     # Live DynamicFSTOverlay shift
-    from src.auto_fst.overlay import DynamicFSTOverlay
-    overlay = DynamicFSTOverlay()
-    sample_text = "Бұл сынақ мәтіні."
-    det_base = ONNXDualStreamDetector(model_path=int8_scratch)
-    p_base = float(det_base.predict_document(sample_text).document_ai_probability)
-    overlay.register_rule("сынақ", "SYN_ROOT")
-    det_hot = ONNXDualStreamDetector(model_path=int8_scratch, fst_overlay=overlay)
-    p_hot = float(det_hot.predict_document(sample_text).document_ai_probability)
-    overlay_shift = float(abs(p_base - p_hot))
+    overlay_shift = _measure_live_fst_overlay_shift(int8_scratch)
 
     # Held-out evaluation
     eval_val = evaluate_detector_on_split(model, tokenizer, morpheme_tokenizer, val_sub, threshold=calibrated_threshold, max_seq_len=max_seq_len, ling_feat_mean=ling_m, ling_feat_std=ling_s)
@@ -647,6 +682,8 @@ def run_v2_candidate_training(
         shutil.copy2(cfg_scratch, os.path.join(hf_weights_dir, "model_config.json"))
         shutil.copy2(os.path.join(root_dir, "src", "models", "kazakh_tokenizer.py"), os.path.join(root_dir, "hf_space", "models", "kazakh_tokenizer.py"))
         shutil.copy2(os.path.join(root_dir, "models", "document_detector.py"), os.path.join(root_dir, "hf_space", "models", "document_detector.py"))
+        shutil.copy2(os.path.join(root_dir, "models", "stylometric_features.py"), os.path.join(root_dir, "hf_space", "models", "stylometric_features.py"))
+        shutil.copy2(os.path.join(root_dir, "models", "morpho_contrastive_detector.py"), os.path.join(root_dir, "hf_space", "models", "morpho_contrastive_detector.py"))
         decision = "PROMOTED_V2_UPGRADE"
         print("ALL PROMOTION THRESHOLDS MET! Candidate promoted to models/weights/ and hf_space/models/weights/.")
     else:

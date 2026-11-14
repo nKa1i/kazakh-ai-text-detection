@@ -401,6 +401,17 @@ def train_dual_stream_detector(
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    # Ensure all train_records have a consistent string ID for weighting and teacher lookups
+    aug_train_records = []
+    for idx, r in enumerate(train_records):
+        rc = dict(r)
+        if "id" not in rc or rc["id"] is None or str(rc["id"]).strip() == "":
+            rc["id"] = f"train_rec_{idx}"
+        else:
+            rc["id"] = str(rc["id"])
+        aug_train_records.append(rc)
+    train_records = aug_train_records
+
     # 1. Fit tokenizer exclusively on train records
     tokenizer = DeterministicKazakhTokenizer(
         vocab_size=vocab_size,
@@ -432,7 +443,7 @@ def train_dual_stream_detector(
     # 4. Genre balance weights strictly on train_records
     if use_genre_balance:
         genre_weights = compute_inverse_sqrt_genre_weights(train_records)
-        id_to_weight = {str(r.get("id", i)): float(genre_weights[i]) for i, r in enumerate(train_records)}
+        id_to_weight = {str(r["id"]): float(genre_weights[i]) for i, r in enumerate(train_records)}
     else:
         id_to_weight = None
 
@@ -536,7 +547,7 @@ def train_dual_stream_detector(
             if use_genre_balance and id_to_weight is not None:
                 b_w = torch.tensor([id_to_weight.get(str(r.get("id", "")), 1.0) for r in chunk], dtype=torch.float32, device=device)
                 unreduced_ce = F.cross_entropy(out["logits"], b_labels, reduction="none")
-                ce_loss = (unreduced_ce * b_w).mean()
+                ce_loss = (unreduced_ce * b_w).sum() / torch.clamp(b_w.sum(), min=1e-6)
             else:
                 ce_loss = out["ce_loss"]
 
