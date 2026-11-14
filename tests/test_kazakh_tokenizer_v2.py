@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import json
 import os
 import sys
 import numpy as np
@@ -16,6 +17,8 @@ def test_subword_compact_prevents_35_word_truncation_and_roundtrips(tmp_path):
         "Біз кеше Алматы қаласындағы жаңа мұражайға барып, тарихи жәдігерлерді тамашаладық.",
         "Заманауи цифрлық технологиялар экономикалық тиімділікті айтарлықтай арттырады және жаңа мүмкіндіктер ашады.",
         "Заңнамалық актілерге енгізілген өзгерістер ресми түрде жарияланды.",
+        "Мемлекеттік даму бағдарламасы бүгінгі таңда маңызды рөл атқарады.",
+        "Бүгінгі таңда мемлекеттік даму бағдарламасы маңызды реформалар мен өзгерістер әкеледі.",
     ]
     tok = DeterministicKazakhTokenizer(
         vocab_size=512,
@@ -39,6 +42,10 @@ def test_subword_compact_prevents_35_word_truncation_and_roundtrips(tmp_path):
     base_seq = tok.encode_text(long_doc, max_length=256)
     assert seq != base_seq
 
+    # Verify subwords are populated into vocab without being crowded out
+    subwords = [k for k in tok.vocab if k.startswith("##")]
+    assert len(subwords) > 0, "Subwords must be populated into vocab"
+
     vocab_path = tmp_path / "vocab_v2.json"
     tok.save(str(vocab_path))
     reloaded = DeterministicKazakhTokenizer.load(str(vocab_path))
@@ -55,6 +62,15 @@ def test_subword_compact_prevents_35_word_truncation_and_roundtrips(tmp_path):
     assert np.all(out_np["input_ids"] < reloaded.vocab_size)
 
 
+def test_subwords_populated_without_singleton_crowding():
+    small_corpus = ["алма өрік шие жүзім таңқурай"]
+    small_tok = DeterministicKazakhTokenizer(vocab_size=64, tokenizer_mode="subword_compact")
+    small_tok.fit_on_texts(small_corpus)
+    # Verify subwords are populated even when a small corpus has fewer than word_budget repeated words
+    subwords = [k for k in small_tok.vocab if k.startswith("##")]
+    assert len(subwords) > 0, "Subwords must be populated into vocab without being crowded out by singletons"
+
+
 def test_v1_tokenizer_backward_compatibility(tmp_path):
     legacy_payload = {
         "tokenizer_type": "DeterministicKazakhTokenizer",
@@ -62,7 +78,6 @@ def test_v1_tokenizer_backward_compatibility(tmp_path):
         "max_length": 32,
         "vocab": {"<PAD>": 0, "<CLS>": 1, "<SEP>": 2, "<UNK>": 3, "қазақ": 4, "тілі": 5},
     }
-    import json
     legacy_path = tmp_path / "legacy_vocab.json"
     legacy_path.write_text(json.dumps(legacy_payload, ensure_ascii=False), encoding="utf-8")
     loaded = DeterministicKazakhTokenizer.load(str(legacy_path))

@@ -83,7 +83,7 @@ class DeterministicKazakhTokenizer:
                 for w in words:
                     word_counts[w] += 1
                     if w.isalpha() and len(w) >= 3:
-                        for n in (2, 3, 4, 5, 6):
+                        for n in (2, 3, 4, 5):
                             if len(w) >= n:
                                 sub_counts[w[:n]] += 1
                                 for pos in range(1, len(w) - n + 1):
@@ -102,14 +102,6 @@ class DeterministicKazakhTokenizer:
                     break
                 if tok not in self.vocab:
                     self.vocab[tok] = len(self.vocab)
-
-            if len(self.vocab) - len(SPECIAL_TOKENS) < word_budget:
-                rem_words = sorted(word_counts.items(), key=lambda kv: (-kv[1], kv[0]))
-                for tok, _ in rem_words:
-                    if len(self.vocab) - len(SPECIAL_TOKENS) >= word_budget or len(self.vocab) >= self.vocab_size:
-                        break
-                    if tok not in self.vocab:
-                        self.vocab[tok] = len(self.vocab)
 
             sorted_subs = sorted(sub_counts.items(), key=lambda kv: (-kv[1], -len(kv[0]), kv[0]))
             for tok, _ in sorted_subs:
