@@ -3,12 +3,38 @@
 import re
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import FrozenSet, Iterable, List, Optional, Set, Tuple
+
+try:
+    from .guard import RESERVED_NATIVE_ROOTS, RegressionGuard
+except (ImportError, ValueError):
+    try:
+        from auto_fst.guard import RESERVED_NATIVE_ROOTS, RegressionGuard
+    except ImportError:
+        from src.auto_fst.guard import RESERVED_NATIVE_ROOTS, RegressionGuard
 
 HARD_VOWELS = set('аоұыяё')
 SOFT_VOWELS = set('әөүіеэи')
 VOICED_CONSONANTS = set('бвгджзлмнңруй')
 VOICELESS_CONSONANTS = set('пфкқтсшщхцч')
+DEVOICED_LOAN_CODAS = set('бвгд')
+VOWELS_FOR_SY_SI = HARD_VOWELS | SOFT_VOWELS
+ALL_VOWELS = VOWELS_FOR_SY_SI | {'и', 'у', 'ю'}
+
+PLURAL_SUFFIXES: FrozenSet[str] = frozenset({
+    '-лар', '-лер', '-дар', '-дер', '-тар', '-тер',
+})
+
+# Established vowel-final loanwords where -сы/-сі is true 3p possessive (never 'с'-final)
+KNOWN_VOWEL_FINAL_LOANS: FrozenSet[str] = frozenset({
+    "кафе", "кофе", "меню", "такси", "суши", "шоу", "пицца", "касса",
+    "паста", "шаурма", "самса", "оплата", "доставка", "виза", "карта",
+    "фирма", "схема", "система", "проблема", "программа", "реклама",
+    "тема", "зона", "база", "дата", "форма", "норма", "доза", "пауза",
+    "фаза", "фото", "видео", "кино", "метро", "авто", "евро", "бюро", "депо",
+    "машина", "витрина", "скидка", "заявка", "сумма", "страница", "приложение",
+    "пюре", "филе", "желе", "резюме", "шоссе", "интервью", "барбекю",
+})
 
 KNOWN_SUFFIX_CHAINS = [
     # 3-Stack Plural + Possessive + Case
@@ -19,12 +45,87 @@ KNOWN_SUFFIX_CHAINS = [
     ['-тар', '-ымыз', '-ға'], ['-тер', '-іміз', '-ге'],
     ['-дар', '-ымыз', '-ға'], ['-дер', '-іміз', '-ге'],
     ['-лар', '-ымыз', '-ға'], ['-лер', '-іміз', '-ге'],
+    ['-тар', '-ы', '-нан'], ['-тер', '-і', '-нен'],
+    ['-дар', '-ы', '-нан'], ['-дер', '-і', '-нен'],
+    ['-лар', '-ы', '-нан'], ['-лер', '-і', '-нен'],
+    ['-тар', '-ы', '-нда'], ['-тер', '-і', '-нде'],
+    ['-дар', '-ы', '-нда'], ['-дер', '-і', '-нде'],
+    ['-лар', '-ы', '-нда'], ['-лер', '-і', '-нде'],
+    ['-тар', '-ы', '-мен'], ['-тер', '-і', '-мен'],
+    ['-дар', '-ы', '-мен'], ['-дер', '-і', '-мен'],
+    ['-лар', '-ы', '-мен'], ['-лер', '-і', '-мен'],
+    ['-тар', '-ы', '-на'], ['-тер', '-і', '-не'],
+    ['-дар', '-ы', '-на'], ['-дер', '-і', '-не'],
+    ['-лар', '-ы', '-на'], ['-лер', '-і', '-не'],
+    ['-тар', '-ы', '-н'], ['-тер', '-і', '-н'],
+    ['-дар', '-ы', '-н'], ['-дер', '-і', '-н'],
+    ['-лар', '-ы', '-н'], ['-лер', '-і', '-н'],
+    ['-сы', '-нда', '-ғы'], ['-сі', '-нде', '-гі'],
+    ['-ы', '-нда', '-ғы'], ['-і', '-нде', '-гі'],
     # 2-Stack Plural + Possessive
     ['-тар', '-ымыз'], ['-тер', '-іміз'],
     ['-дар', '-ымыз'], ['-дер', '-іміз'],
     ['-лар', '-ымыз'], ['-лер', '-іміз'],
+    ['-тар', '-ыңыз'], ['-тер', '-іңіз'],
+    ['-дар', '-ыңыз'], ['-дер', '-іңіз'],
+    ['-лар', '-ыңыз'], ['-лер', '-іңіз'],
+    ['-тар', '-ым'], ['-тер', '-ім'],
+    ['-дар', '-ым'], ['-дер', '-ім'],
+    ['-лар', '-ым'], ['-лер', '-ім'],
+    ['-тар', '-ың'], ['-тер', '-ің'],
+    ['-дар', '-ың'], ['-дер', '-ің'],
+    ['-лар', '-ың'], ['-лер', '-ің'],
+    ['-лар', '-ы'], ['-лер', '-і'],
+    ['-дар', '-ы'], ['-дер', '-і'],
+    ['-тар', '-ы'], ['-тер', '-і'],
+    # 2-Stack Plural + Case
+    ['-тар', '-мен'], ['-тер', '-мен'],
+    ['-дар', '-мен'], ['-дер', '-мен'],
+    ['-лар', '-мен'], ['-лер', '-мен'],
+    ['-тар', '-дан'], ['-тер', '-ден'],
+    ['-дар', '-дан'], ['-дер', '-ден'],
+    ['-лар', '-дан'], ['-лер', '-ден'],
+    ['-тар', '-дың'], ['-тер', '-дің'],
+    ['-дар', '-дың'], ['-дер', '-дің'],
+    ['-лар', '-дың'], ['-лер', '-дің'],
+    ['-тар', '-ға'], ['-тер', '-ге'],
+    ['-дар', '-ға'], ['-дер', '-ге'],
+    ['-лар', '-ға'], ['-лер', '-ге'],
+    ['-тар', '-ды'], ['-тер', '-ді'],
+    ['-дар', '-ды'], ['-дер', '-ді'],
+    ['-лар', '-ды'], ['-лер', '-ді'],
+    ['-тар', '-да'], ['-тер', '-де'],
+    ['-дар', '-да'], ['-дер', '-де'],
+    ['-лар', '-да'], ['-лер', '-де'],
+    # 2-Stack Possessive + Case & Locative + Relational
     ['-ымыз', '-дан'], ['-іміз', '-ден'],
     ['-ыңыз', '-дан'], ['-іңіз', '-ден'],
+    ['-ымыз', '-мен'], ['-іміз', '-мен'],
+    ['-ыңыз', '-мен'], ['-іңіз', '-мен'],
+    ['-ымыз', '-ды'], ['-іміз', '-ді'],
+    ['-ыңыз', '-ды'], ['-іңіз', '-ді'],
+    ['-ымыз', '-ға'], ['-іміз', '-ге'],
+    ['-ыңыз', '-ға'], ['-іңіз', '-ге'],
+    ['-ым', '-мен'], ['-ім', '-мен'],
+    ['-ым', '-нан'], ['-ім', '-нен'],
+    ['-ым', '-ды'], ['-ім', '-ді'],
+    ['-ым', '-да'], ['-ім', '-де'],
+    ['-ым', '-на'], ['-ім', '-не'],
+    ['-ым', '-а'], ['-ім', '-е'],
+    ['-сы', '-мен'], ['-сі', '-мен'],
+    ['-сы', '-нан'], ['-сі', '-нен'],
+    ['-сы', '-ның'], ['-сі', '-нің'],
+    ['-сы', '-нда'], ['-сі', '-нде'],
+    ['-ы', '-мен'], ['-і', '-мен'],
+    ['-ы', '-нан'], ['-і', '-нен'],
+    ['-ы', '-ның'], ['-і', '-нің'],
+    ['-ы', '-нда'], ['-і', '-нде'],
+    ['-сы', '-на'], ['-сі', '-не'],
+    ['-ы', '-на'], ['-і', '-не'],
+    ['-да', '-ғы'], ['-де', '-гі'],
+    ['-та', '-ғы'], ['-те', '-гі'],
+    ['-сы', '-н'], ['-сі', '-н'],
+    ['-ы', '-н'], ['-і', '-н'],
     # Complex Verbalizer + Tense + Person
     ['-та', '-ған', '-дықтан'], ['-те', '-ген', '-діктен'],
     ['-та', '-ған'], ['-те', '-ген'], ['-да', '-ған'], ['-де', '-ген'],
@@ -34,18 +135,19 @@ KNOWN_SUFFIX_CHAINS = [
     ['-де', '-дік'], ['-де', '-п'], ['-та', '-п'],
     # Verbal Person & Tense
     ['-сың'], ['-сің'], ['-сыз'], ['-сіз'],
-    ['-ды'], ['-ді'], ['-ты'], ['-ті'],
-    ['-ған'], ['-ген'], ['-қан'], ['-кен'],
     ['-ады'], ['-еді'], ['-йды'], ['-йді'],
-    # Noun Cases / Compound Possessives
-    ['-ым', '-а'], ['-ім', '-е'], ['-ым', '-на'], ['-ім', '-не'],
-    ['-ы', '-на'], ['-і', '-не'], ['-сы', '-на'], ['-сі', '-не'],
-    ['-лар', '-ы'], ['-лер', '-і'], ['-тар', '-ы'], ['-тер', '-і'],
+    ['-ған'], ['-ген'], ['-қан'], ['-кен'],
+    ['-ды'], ['-ді'], ['-ты'], ['-ті'],
+    # Noun Plurals & Cases
+    ['-лар'], ['-лер'], ['-дар'], ['-дер'], ['-тар'], ['-тер'],
     ['-ның'], ['-нің'], ['-дың'], ['-дің'], ['-тың'], ['-тің'],
-    ['-ға'], ['-ге'], ['-қа'], ['-ке'],
-    ['-мен'], ['-бен'], ['-пен'],
     ['-дан'], ['-ден'], ['-тан'], ['-тен'],
+    ['-мен'], ['-бен'], ['-пен'],
+    ['-ға'], ['-ге'], ['-қа'], ['-ке'],
+    ['-да'], ['-де'], ['-та'], ['-те'],
+    ['-ны'], ['-ні'],
     # Simple Noun Possessives
+    ['-ымыз'], ['-іміз'], ['-ыңыз'], ['-іңіз'],
     ['-ым'], ['-ім'], ['-ың'], ['-ің'],
     ['-сы'], ['-сі'], ['-ы'], ['-і'],
 ]
@@ -64,6 +166,45 @@ RUSSIAN_LAYOUT_SUFFIX_MAP = {
     'мин': 'мін', 'миз': 'міз',
 }
 
+_CYRILLIC_TOKEN_RE = re.compile(r'^[а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺ]+$')
+_MIXED_SCRIPT_RE = re.compile(r'^([A-Za-z0-9_]+)-([а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺ]+)$')
+_TOKEN_EXTRACT_RE = re.compile(r'[A-Za-z0-9А-Яа-яӘәІіҢңҒғҮүҰұҚқӨөҺһ\-]+')
+
+_VOICELESS_ONSET_SUFFIXES: FrozenSet[str] = frozenset({
+    '-та', '-те', '-тан', '-тен', '-ты', '-ті', '-тың', '-тің',
+    '-қа', '-ке', '-қан', '-кен', '-пен',
+})
+_VOICED_ONSET_SUFFIXES: FrozenSet[str] = frozenset({
+    '-да', '-де', '-дан', '-ден', '-ды', '-ді', '-дың', '-дің',
+    '-ға', '-ге', '-ған', '-ген', '-бен',
+})
+_UNAMBIGUOUS_C_STEM_FIRST_SFX: FrozenSet[str] = frozenset({
+    '-қа', '-ке', '-ты', '-ті', '-тан', '-тен', '-та', '-те',
+    '-тың', '-тің', '-тар', '-тер', '-пен',
+    '-ым', '-ім', '-ың', '-ің', '-ымыз', '-іміз', '-ыңыз', '-іңіз',
+})
+
+
+def _chain_affix_variants(chain: List[str]) -> List[str]:
+    affix_str = "".join(s.lstrip('-') for s in chain)
+    variants = [affix_str]
+    flat_affix = affix_str
+    for r_k, r_v in RUSSIAN_LAYOUT_SUFFIX_MAP.items():
+        flat_affix = flat_affix.replace(r_v, r_k)
+    if flat_affix != affix_str:
+        variants.append(flat_affix)
+    return variants
+
+
+_SORTED_SUFFIX_CHAINS: List[Tuple[List[str], List[str], List[str]]] = [
+    (chain, [s.lstrip('-') for s in chain], _chain_affix_variants(chain))
+    for chain in sorted(
+        KNOWN_SUFFIX_CHAINS,
+        key=lambda c: len("".join(s.lstrip('-') for s in c)),
+        reverse=True,
+    )
+]
+
 
 @dataclass
 class InductionResult:
@@ -75,8 +216,9 @@ class InductionResult:
 
 
 class AutoFSTInducer:
-    def __init__(self, min_stem_length: int = 3):
+    def __init__(self, min_stem_length: int = 3, guard: Optional[RegressionGuard] = None):
         self.min_stem_length = min_stem_length
+        self.guard = guard if guard is not None else RegressionGuard()
 
     def _determine_harmony(self, stem: str) -> str:
         for ch in reversed(stem.lower()):
@@ -94,82 +236,218 @@ class AutoFSTInducer:
                 return "voiced"
         return "voiced"
 
-    def induce_stem(self, token: str) -> Optional[InductionResult]:
+    @staticmethod
+    def _last_harmonic_vowel(stem_low: str) -> Optional[str]:
+        for ch in reversed(stem_low):
+            if ch in VOWELS_FOR_SY_SI:
+                return ch
+        return None
+
+    def _passes_chain_phonotactics(self, stem_low: str, chain: List[str]) -> bool:
+        """Validates Kazakh plural/case coda allomorphy and unambiguous harmony."""
+        first_s = chain[0]
+        coda_ch = stem_low[-2] if (stem_low.endswith('ь') and len(stem_low) >= 2) else stem_low[-1]
+
+        if first_s in PLURAL_SUFFIXES:
+            if first_s in ('-тар', '-тер'):
+                if coda_ch not in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS):
+                    return False
+            elif first_s in ('-дар', '-дер'):
+                if coda_ch not in {'л', 'м', 'н', 'ң', 'ж', 'з', 'б', 'в', 'г', 'д'}:
+                    return False
+            elif first_s in ('-лар', '-лер'):
+                if coda_ch not in (ALL_VOWELS | {'р', 'й'}):
+                    return False
+
+            last_v = self._last_harmonic_vowel(stem_low)
+            if last_v is not None:
+                is_front_plural = first_s in ('-лер', '-дер', '-тер')
+                if is_front_plural and last_v in (HARD_VOWELS - {'о'}):
+                    return False
+                if not is_front_plural and last_v in SOFT_VOWELS and not stem_low.endswith('и'):
+                    return False
+            return True
+
+        if first_s in _VOICELESS_ONSET_SUFFIXES:
+            return coda_ch in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS)
+
+        if first_s in _VOICED_ONSET_SUFFIXES:
+            return coda_ch not in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS)
+
+        if first_s in ('-ны', '-ні'):
+            return stem_low[-1] in ALL_VOWELS
+
+        return True
+
+    def _is_disallowed_sy_si_cut(
+        self,
+        stem_low: str,
+        chain: List[str],
+        batch_consonant_stems: Optional[Set[str]],
+    ) -> bool:
+        """Option A '-сы/-сі' vs 'с'-final disambiguation."""
+        first_s = chain[0]
+        known_reserved = self.guard.reserved_roots
+        known_vowel_roots = known_reserved | KNOWN_VOWEL_FINAL_LOANS
+
+        if first_s in ('-сы', '-сі'):
+            if not stem_low or stem_low[-1] not in ALL_VOWELS:
+                return True
+            stem_c = stem_low + 'с'
+            if batch_consonant_stems and stem_c in batch_consonant_stems:
+                return True
+            if stem_c in known_reserved:
+                return True
+            # Unknown stems ending in -е/-и/-у/-ы/-і before -сы/-сі are predominantly
+            # consonant-'с' stems (`адрес+і`, `сервис+і`, `бонус+ы`, `жұмыс+ы`,
+            # `тапсырыс+ы`), whereas -а/-я stems (`касса+сы`, `доставка+сы`) are vowel-final.
+            if stem_low not in known_vowel_roots and stem_low[-1] in ('е', 'и', 'у', 'ы', 'і'):
+                return True
+            return False
+
+        if first_s in ('-сың', '-сің', '-сыз', '-сіз') and stem_low and stem_low[-1] in ALL_VOWELS:
+            stem_c = stem_low + 'с'
+            if (batch_consonant_stems and stem_c in batch_consonant_stems) or stem_c in known_reserved:
+                return True
+            is_adj_or_agent = stem_low.endswith(('ды', 'ді', 'ты', 'ті', 'шы', 'ші', 'сы', 'сі', 'лы', 'лі'))
+            if stem_low not in known_vowel_roots and not is_adj_or_agent and stem_low[-1] in ('ы', 'і'):
+                return True
+
+        return False
+
+    def _peel_longest_chain(
+        self,
+        token: str,
+        batch_consonant_stems: Optional[Set[str]] = None,
+    ) -> Tuple[str, List[str]]:
+        """Peels the longest valid Kazakh suffix chain from token, returning (stem, suffixes)."""
+        if not token or not isinstance(token, str):
+            return "", []
+        token_clean = re.sub(r'^[^\w\-]+|[^\w\-]+$', '', token)
+        if not token_clean:
+            return "", []
+
+        m_mixed = _MIXED_SCRIPT_RE.match(token_clean)
+        if m_mixed:
+            root = m_mixed.group(1)
+            sfx_raw = m_mixed.group(2).lower()
+            for _chain, clean_suffixes, variants in _SORTED_SUFFIX_CHAINS:
+                if sfx_raw in variants:
+                    return root, clean_suffixes
+            return root, [RUSSIAN_LAYOUT_SUFFIX_MAP.get(sfx_raw, sfx_raw)]
+
+        if not _CYRILLIC_TOKEN_RE.match(token_clean):
+            return token_clean, []
+
+        t_lower = token_clean.lower()
+        if len(t_lower) <= self.min_stem_length or t_lower in KNOWN_VOWEL_FINAL_LOANS:
+            return token_clean, []
+
+        for chain, clean_suffixes, affix_variants in _SORTED_SUFFIX_CHAINS:
+            for cand_affix in affix_variants:
+                if not t_lower.endswith(cand_affix):
+                    continue
+                stem = token_clean[:-len(cand_affix)]
+                if len(stem) < self.min_stem_length:
+                    continue
+                stem_low = stem.lower()
+                if not any(c in ALL_VOWELS for c in stem_low):
+                    continue
+                if not self._passes_chain_phonotactics(stem_low, chain):
+                    continue
+                if self._is_disallowed_sy_si_cut(stem_low, chain, batch_consonant_stems):
+                    continue
+                return stem, list(clean_suffixes)
+
+        return token_clean, []
+
+    def collect_consonant_stems(self, tokens: Iterable[str]) -> Set[str]:
+        """Collects 'с'-final stems observed bare or with unambiguous consonant suffixes."""
+        stems: Set[str] = set()
+        for raw_tok in tokens:
+            if not raw_tok or not isinstance(raw_tok, str):
+                continue
+            tok_clean = re.sub(r'^[^\w\-]+|[^\w\-]+$', '', raw_tok).lower()
+            if not tok_clean or not _CYRILLIC_TOKEN_RE.match(tok_clean):
+                continue
+            if len(tok_clean) >= self.min_stem_length and tok_clean.endswith('с'):
+                stems.add(tok_clean)
+            for chain, _clean, variants in _SORTED_SUFFIX_CHAINS:
+                if chain[0] not in _UNAMBIGUOUS_C_STEM_FIRST_SFX:
+                    continue
+                for cand_affix in variants:
+                    if not tok_clean.endswith(cand_affix):
+                        continue
+                    stem_low = tok_clean[:-len(cand_affix)]
+                    if (
+                        len(stem_low) >= self.min_stem_length
+                        and stem_low.endswith('с')
+                        and any(c in ALL_VOWELS for c in stem_low)
+                        and self._passes_chain_phonotactics(stem_low, chain)
+                    ):
+                        stems.add(stem_low)
+                        break
+        return stems
+
+    def induce_stem(
+        self,
+        token: str,
+        batch_consonant_stems: Optional[Set[str]] = None,
+    ) -> Optional[InductionResult]:
         if not token or not isinstance(token, str):
             return None
         token_clean = re.sub(r'^[^\w\-]+|[^\w\-]+$', '', token)
         if not token_clean:
             return None
 
-        # 1. Check for hyphenated mixed-script tokens (e.g. AI-дың, ChatGPT-мен, iPhone-ға)
-        m_mixed = re.match(r'^([A-Za-z0-9_]+)-([а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺ]+)$', token_clean)
+        m_mixed = _MIXED_SCRIPT_RE.match(token_clean)
         if m_mixed:
-            root = m_mixed.group(1)
-            sfx_raw = m_mixed.group(2).lower()
-            sorted_chains = sorted(KNOWN_SUFFIX_CHAINS, key=lambda c: len("".join(s.lstrip('-') for s in c)), reverse=True)
-            sfx_chain = None
-            for chain in sorted_chains:
-                chain_str = "".join(s.lstrip('-') for s in chain)
-                if sfx_raw == chain_str:
-                    sfx_chain = [s.lstrip('-') for s in chain]
-                    break
-            if not sfx_chain:
-                sfx_canon = RUSSIAN_LAYOUT_SUFFIX_MAP.get(sfx_raw, sfx_raw)
-                sfx_chain = [sfx_canon]
+            root, sfx_chain = self._peel_longest_chain(token_clean, batch_consonant_stems=batch_consonant_stems)
             return InductionResult(
                 stem=root,
                 suffixes=sfx_chain,
                 harmony="hard",
                 coda="voiced",
-                confidence=0.99
+                confidence=0.99,
             )
 
-        if not re.match(r'^[а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺ]+$', token_clean):
-            return None
-        t_lower = token_clean.lower()
-        if len(t_lower) <= self.min_stem_length:
+        if not _CYRILLIC_TOKEN_RE.match(token_clean):
             return None
 
-        # Sort suffix chains by total length descending to ensure longest match
-        sorted_chains = sorted(KNOWN_SUFFIX_CHAINS, key=lambda c: len("".join(s.lstrip('-') for s in c)), reverse=True)
+        stem, suffixes = self._peel_longest_chain(token_clean, batch_consonant_stems=batch_consonant_stems)
+        if not suffixes:
+            return None
 
-        for chain in sorted_chains:
-            affix_str = "".join(s.lstrip('-') for s in chain)
-            # check both authentic and Russian layout variants
-            affix_variants = [affix_str]
-            flat_affix = affix_str
-            for r_k, r_v in RUSSIAN_LAYOUT_SUFFIX_MAP.items():
-                flat_affix = flat_affix.replace(r_v, r_k)
-            if flat_affix != affix_str:
-                affix_variants.append(flat_affix)
+        return InductionResult(
+            stem=stem,
+            suffixes=suffixes,
+            harmony=self._determine_harmony(stem),
+            coda=self._determine_coda(stem),
+            confidence=0.98 if len(stem) >= 4 else 0.85,
+        )
 
-            for cand_affix in affix_variants:
-                if t_lower.endswith(cand_affix):
-                    stem = token_clean[:-len(cand_affix)]
-                    if len(stem) >= self.min_stem_length:
-                        # Ensure stem has at least one vowel
-                        if any(c in HARD_VOWELS or c in SOFT_VOWELS for c in stem.lower()):
-                            clean_suffixes = [s.lstrip('-') for s in chain]
-                            return InductionResult(
-                                stem=stem,
-                                suffixes=clean_suffixes,
-                                harmony=self._determine_harmony(stem),
-                                coda=self._determine_coda(stem),
-                                confidence=0.98 if len(stem) >= 4 else 0.85
-                            )
-        return None
-
-    def induce_from_corpus(self, texts: List[str], min_paradigm_size: int = 2) -> List[InductionResult]:
-        """Induces roots with confirmed paradigm diversity across corpus sentences."""
+    def induce_from_tokens(
+        self,
+        tokens: Iterable[str],
+        min_paradigm_size: int = 2,
+    ) -> List[InductionResult]:
+        """Induces guarded novel roots with paradigm diversity across a batch of tokens."""
+        token_list = list(tokens)
+        batch_consonant_stems = self.collect_consonant_stems(token_list)
         paradigm_map = defaultdict(lambda: {"chains": set(), "results": []})
-        for text in texts:
-            # Tokenize words, preserving hyphenated tokens
-            for token in re.findall(r'[A-Za-z0-9А-Яа-яӘәІіҢңҒғҮүҰұҚқӨөҺһ\-]+', text):
-                res = self.induce_stem(token)
-                if res:
-                    chain_tuple = tuple(res.suffixes)
-                    paradigm_map[res.stem]["chains"].add(chain_tuple)
-                    paradigm_map[res.stem]["results"].append(res)
+
+        for token in token_list:
+            res = self.induce_stem(token, batch_consonant_stems=batch_consonant_stems)
+            if not res:
+                continue
+            stem_low = res.stem.lower()
+            if (
+                self.guard.is_reserved_native(stem_low)
+                or self.guard.is_inflected_native_variant(stem_low, peeled_suffixes=res.suffixes)
+            ):
+                continue
+            paradigm_map[res.stem]["chains"].add(tuple(res.suffixes))
+            paradigm_map[res.stem]["results"].append(res)
 
         verified = []
         for stem, data in paradigm_map.items():
@@ -180,6 +458,13 @@ class AutoFSTInducer:
                     suffixes=best_res.suffixes,
                     harmony=best_res.harmony,
                     coda=best_res.coda,
-                    confidence=0.99
+                    confidence=0.99,
                 ))
         return verified
+
+    def induce_from_corpus(self, texts: List[str], min_paradigm_size: int = 2) -> List[InductionResult]:
+        """Induces roots with confirmed paradigm diversity across corpus sentences."""
+        tokens: List[str] = []
+        for text in texts:
+            tokens.extend(_TOKEN_EXTRACT_RE.findall(text))
+        return self.induce_from_tokens(tokens, min_paradigm_size=min_paradigm_size)

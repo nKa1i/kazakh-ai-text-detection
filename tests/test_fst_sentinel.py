@@ -12,6 +12,7 @@ from models.fst_sentinel import (
     AutoFSTSentinel,
     SentinelRunStats,
     passes_coda_assimilation,
+    passes_morphophonological_promotion,
 )
 
 
@@ -140,6 +141,91 @@ class TestAutoFSTSentinel(unittest.TestCase):
             audit_data = json.load(f)
         self.assertIn("promoted_stems", audit_data)
         self.assertIn("каспи", audit_data["promoted_stems"])
+
+    def test_devoiced_loan_coda_limonad_qualifies_for_promotion(self):
+        single_post_entry = {
+            "posts": {"p1"},
+            "affixes": {"тан", "қа", "ты"},
+            "count": 2,
+            "harmony": "hard",
+            "coda": "voiced",
+        }
+        ok_single_fast, rule_single_fast = passes_morphophonological_promotion(
+            "лимонад",
+            single_post_entry,
+            fast_track_min_posts=1,
+        )
+        self.assertTrue(ok_single_fast, "Devoiced loanword coda 'д' with voiceless assimilation must qualify")
+        self.assertEqual(rule_single_fast, "voiceless_coda_assimilation")
+
+        two_post_entry = {
+            "posts": {"p1", "p2"},
+            "affixes": {"тан", "қа", "ты"},
+            "count": 2,
+            "harmony": "hard",
+            "coda": "voiced",
+        }
+        ok_two, rule_two = passes_morphophonological_promotion("лимонад", two_post_entry)
+        self.assertTrue(ok_two, "Devoiced loanword coda 'д' across 2 posts must qualify under default threshold")
+        self.assertEqual(rule_two, "voiceless_coda_assimilation")
+
+        invalid_voiced_onset_entry = {
+            "posts": {"p1", "p2"},
+            "affixes": {"дан"},
+            "count": 2,
+            "harmony": "hard",
+            "coda": "voiced",
+        }
+        ok_bad, _ = passes_morphophonological_promotion("лимонад", invalid_voiced_onset_entry)
+        self.assertFalse(ok_bad, "Devoiced loanword coda 'д' must reject voiced onset '-дан'")
+
+    def test_clipped_native_stem_blocked_and_loanwords_clean_during_sentinel_ingestion(self):
+        batch = {
+            "schema_version": "1.0",
+            "batch_id": "batch_clipped_and_loans",
+            "verified": True,
+            "items": [
+                {
+                    "comment_id": "c_1",
+                    "post_id": "p_1",
+                    "text_anonymized": (
+                        "Бұл өте әдемі сияқты көрінді, біреу болған жолдар қалды. "
+                        "Адресі дұрыс екен, лимонадтан дәм таттық."
+                    ),
+                    "verified": True,
+                    "discarded": False,
+                },
+                {
+                    "comment_id": "c_2",
+                    "post_id": "p_2",
+                    "text_anonymized": (
+                        "Жолдар жабық, біреудің пікірі болғысы келді, "
+                        "әдемі жердегі адресімен лимонадтары өте жақсы екен."
+                    ),
+                    "verified": True,
+                    "discarded": False,
+                },
+                {
+                    "comment_id": "c_3",
+                    "post_id": "p_3",
+                    "text_anonymized": (
+                        "Кеше жаңа адресімді айтып жібердім, лимонадты өте тез әкеп берді, "
+                        "көп рахмет сізге."
+                    ),
+                    "verified": True,
+                    "discarded": False,
+                },
+            ],
+        }
+        stats = self.sentinel.process_batch(batch)
+        for blocked in ("сияқ", "әдем", "біреу", "болғ", "жолдар", "адре", "адресі", "адресім"):
+            self.assertNotIn(blocked, self.sentinel.buffer, f"Blocked/sliced stem '{blocked}' leaked into sentinel buffer")
+            self.assertNotIn(blocked, self.sentinel.overlay.custom_lexicon)
+
+        self.assertIn("лимонад", stats.promoted_stems)
+        self.assertIn("лимонад", self.sentinel.overlay.custom_lexicon)
+        self.assertIn("адрес", stats.promoted_stems)
+        self.assertIn("адрес", self.sentinel.overlay.custom_lexicon)
 
 
 if __name__ == "__main__":

@@ -106,6 +106,20 @@ class TestHfSpaceBundleStructure(unittest.TestCase):
             fpath = os.path.join(verif_dir, mod)
             self.assertTrue(os.path.isfile(fpath), f"Missing verification module: {fpath}")
 
+    def test_auto_fst_package_parity(self):
+        """Verifies src/auto_fst/{__init__,guard,inducer,overlay}.py match hf_space/auto_fst/ byte-for-byte."""
+        for fname in ("__init__.py", "guard.py", "inducer.py", "overlay.py"):
+            src_f = os.path.join(PROJECT_ROOT, "src", "auto_fst", fname)
+            hf_f = os.path.join(HF_SPACE_DIR, "auto_fst", fname)
+            self.assertTrue(os.path.isfile(src_f), f"Missing source file: {src_f}")
+            self.assertTrue(os.path.isfile(hf_f), f"Missing hf_space file: {hf_f}")
+            with open(src_f, "rb") as f1, open(hf_f, "rb") as f2:
+                self.assertEqual(
+                    f1.read(),
+                    f2.read(),
+                    f"auto_fst/{fname} drifted between src/auto_fst/ and hf_space/auto_fst/",
+                )
+
 
 class TestHfSpaceMetadata(unittest.TestCase):
     """Validates the YAML frontmatter header and academic documentation in hf_space/README.md."""

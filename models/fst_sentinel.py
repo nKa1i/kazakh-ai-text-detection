@@ -96,10 +96,14 @@ def passes_morphophonological_promotion(
     if len(posts) >= min_distinct_posts and len(affixes) >= min_distinct_affixes:
         return True, "cross_post_recurrence"
 
+    has_voiceless_or_devoiced_coda = (
+        coda == "voiceless"
+        or (bool(stem) and stem[-1].lower() in DEVOICED_LOAN_CODAS)
+    )
     if (
         len(posts) >= fast_track_min_posts
         and occurrences >= fast_track_min_occurrences
-        and coda == "voiceless"
+        and has_voiceless_or_devoiced_coda
         and len(stem) >= 4
         and affixes
         and all(passes_coda_assimilation(stem, sfx) for sfx in affixes)
@@ -198,9 +202,9 @@ class AutoFSTSentinel:
             lexicon_path=self.lexicon_path,
             auto_load_discovered=os.path.isfile(self.lexicon_path),
         )
-        self.inducer = inducer or AutoFSTInducer()
-        self.restorer = restorer or MorphophonologicalRestorer()
         self.guard = guard or RegressionGuard()
+        self.inducer = inducer or AutoFSTInducer(guard=self.guard)
+        self.restorer = restorer or MorphophonologicalRestorer()
 
         # Candidate buffer: Map[canon_stem -> dict]
         self.buffer: Dict[str, Dict[str, Any]] = {}
@@ -248,19 +252,22 @@ class AutoFSTSentinel:
             if not isinstance(stem, str) or not isinstance(meta, dict):
                 continue
             canon_stem = stem.strip().lower()
-            if (
-                not canon_stem
-                or canon_stem in RESERVED_NATIVE_ROOTS
-                or self.guard.is_inflected_native_variant(canon_stem)
-            ):
-                continue
-            if canon_stem in self.overlay.custom_lexicon:
+            if not canon_stem or canon_stem in self.overlay.custom_lexicon:
                 continue
 
             raw_posts = meta.get("posts", [])
             raw_affixes = meta.get("affixes", [])
             posts_set = {str(p) for p in raw_posts if str(p).strip()} if isinstance(raw_posts, (list, set, tuple)) else set()
             affixes_set = {str(a) for a in raw_affixes if str(a).strip()} if isinstance(raw_affixes, (list, set, tuple)) else set()
+            if (
+                canon_stem in RESERVED_NATIVE_ROOTS
+                or self.guard.is_inflected_native_variant(canon_stem)
+                or any(
+                    self.guard.is_inflected_native_variant(canon_stem, peeled_suffixes=[sfx])
+                    for sfx in affixes_set
+                )
+            ):
+                continue
 
             self.buffer[canon_stem] = {
                 "posts": posts_set,
@@ -340,7 +347,17 @@ class AutoFSTSentinel:
         if not should_promote:
             return False
 
-        ok, reason = self.guard.validate_candidate(canon_stem)
+        affixes_list = sorted(entry.get("affixes", set()))
+        if any(
+            self.guard.is_inflected_native_variant(canon_stem, peeled_suffixes=[sfx])
+            for sfx in affixes_list
+        ):
+            return False
+
+        ok, reason = self.guard.validate_candidate(
+            canon_stem,
+            peeled_suffixes=affixes_list[:1] if affixes_list else None,
+        )
         if ok:
             metadata = {
                 "harmony": entry["harmony"],
@@ -369,6 +386,8 @@ class AutoFSTSentinel:
         """
         stats = SentinelRunStats(batches_processed=1)
         items = batch_data.get("items", [])
+        accepted_items: List[Tuple[str, List[str]]] = []
+        batch_tokens: List[str] = []
 
         for item in items:
             if not item.get("verified") or item.get("discarded"):
@@ -396,9 +415,27 @@ class AutoFSTSentinel:
 
             stats.human_accepted += 1
             post_id = str(item.get("post_id") or item.get("comment_id") or "p_default")
-
-            # 2. Tokenize and inspect candidate words
             words = re.findall(r"[а-яёәіңғүұқөһА-ЯЁӘІҢҒҮҰҚӨҺa-zA-Z0-9\-]+", text)
+            accepted_items.append((post_id, words))
+            for word in words:
+                token_clean = word.strip().lower()
+                if len(token_clean) >= 3:
+                    batch_tokens.append(token_clean)
+
+        batch_consonant_stems = self.inducer.collect_consonant_stems(batch_tokens)
+        for existing_root in self.buffer:
+            if existing_root.endswith("с"):
+                batch_consonant_stems.add(existing_root)
+        for existing_root in self.overlay.custom_lexicon:
+            if existing_root.endswith("с"):
+                batch_consonant_stems.add(existing_root)
+        if hasattr(self.overlay, "loanword_roots"):
+            for existing_root in self.overlay.loanword_roots:
+                if existing_root.endswith("с"):
+                    batch_consonant_stems.add(existing_root)
+
+        for post_id, words in accepted_items:
+            # 2. Tokenize and inspect candidate words
             for token in words:
                 token_clean = token.strip().lower()
                 if len(token_clean) < 4:
@@ -412,7 +449,10 @@ class AutoFSTSentinel:
                     continue
 
                 # 3. Induce stem via affix peeling
-                cand = self.inducer.induce_stem(token_clean)
+                cand = self.inducer.induce_stem(
+                    token_clean,
+                    batch_consonant_stems=batch_consonant_stems,
+                )
                 if cand is None or not cand.suffixes:
                     continue
 
@@ -427,7 +467,7 @@ class AutoFSTSentinel:
                 if (
                     len(canon_stem) < 3
                     or canon_stem in RESERVED_NATIVE_ROOTS
-                    or self.guard.is_inflected_native_variant(canon_stem)
+                    or self.guard.is_inflected_native_variant(canon_stem, peeled_suffixes=cand.suffixes)
                 ):
                     continue
                 if canon_stem in self.overlay.custom_lexicon:
