@@ -509,8 +509,56 @@ def _to_repo_relative_display(raw_path: str) -> str:
     return os.path.basename(abs_cand)
 
 
-def _load_verified_staged_comments(staged_dir: str) -> List[Dict[str, Any]]:
-    """Load verified, non-discarded comments from staged JSON files."""
+def _extract_raw_batch_items(payload: Any) -> List[Tuple[Dict[str, Any], str]]:
+    """Extract `(record_dict, parent_post_id)` pairs across `items`, `comments`, and `posts` schemas."""
+    extracted: List[Tuple[Dict[str, Any], str]] = []
+    if isinstance(payload, list):
+        for item in payload:
+            if isinstance(item, dict):
+                extracted.append((item, ""))
+        return extracted
+    if not isinstance(payload, dict):
+        return extracted
+
+    for key in ("items", "comments"):
+        container = payload.get(key)
+        if isinstance(container, list):
+            for item in container:
+                if isinstance(item, dict):
+                    extracted.append((item, ""))
+
+    posts = payload.get("posts")
+    if isinstance(posts, list):
+        for post_obj in posts:
+            if not isinstance(post_obj, dict):
+                continue
+            parent_pid = str(
+                post_obj.get("post_id")
+                or post_obj.get("root_post_id")
+                or post_obj.get("id")
+                or ""
+            ).strip()
+            nested_found = False
+            for nested_key in ("comments", "items"):
+                nested = post_obj.get(nested_key)
+                if isinstance(nested, list):
+                    nested_found = True
+                    for child in nested:
+                        if isinstance(child, dict):
+                            extracted.append((child, parent_pid))
+            if not nested_found:
+                extracted.append((post_obj, parent_pid))
+
+    return extracted
+
+
+def _load_all_staged_records(staged_dir: str) -> List[Dict[str, Any]]:
+    """
+    Load verified, non-discarded records from staged JSON files across both
+    `data/threads_staged` and `data/social_staged_v2` (including `items`, `comments`,
+    and nested `posts` schemas), guaranteeing non-empty `batch_id`, `comment_id`,
+    and `post_id` values.
+    """
     resolved_dir = _resolve_input_path(staged_dir)
     if not resolved_dir or not os.path.isdir(resolved_dir):
         return []
@@ -522,29 +570,62 @@ def _load_verified_staged_comments(staged_dir: str) -> List[Dict[str, Any]]:
                 payload = json.load(f)
         except Exception:
             continue
-        if not isinstance(payload, dict) or not payload.get("verified", False):
+
+        default_batch_id = os.path.splitext(os.path.basename(path))[0]
+        if isinstance(payload, dict):
+            if "verified" in payload and not payload.get("verified"):
+                continue
+            file_batch_id = str(payload.get("batch_id") or default_batch_id).strip() or default_batch_id
+        elif isinstance(payload, list):
+            file_batch_id = default_batch_id
+        else:
             continue
-        batch_id = str(payload.get("batch_id") or os.path.basename(path))
-        for item in payload.get("items", []):
-            if not isinstance(item, dict):
+
+        for idx, (item, parent_post_id) in enumerate(_extract_raw_batch_items(payload)):
+            if item.get("discarded"):
                 continue
-            if not item.get("verified") or item.get("discarded"):
+            if "verified" in item and not item.get("verified"):
                 continue
-            raw_text = str(item.get("text_anonymized") or item.get("text") or "").strip()
+            raw_text = str(
+                item.get("text_anonymized") or item.get("text") or item.get("body") or ""
+            ).strip()
             clean_text = _strip_emojis(raw_text)
             if not clean_text:
                 continue
+
+            rec_batch_id = (
+                str(item.get("batch_id") or file_batch_id or default_batch_id).strip()
+                or default_batch_id
+            )
+            rec_post_id = str(
+                item.get("post_id")
+                or item.get("root_post_id")
+                or parent_post_id
+                or item.get("thread_id")
+                or ""
+            ).strip()
+            rec_comment_id = str(item.get("comment_id") or item.get("id") or "").strip()
+            if not rec_comment_id:
+                rec_comment_id = f"{rec_batch_id}_item_{idx}"
+            if not rec_post_id:
+                rec_post_id = rec_comment_id
+
             tokens = [t.lower() for t in _TOKEN_RE.findall(clean_text)]
             comments.append(
                 {
-                    "batch_id": batch_id,
-                    "comment_id": str(item.get("comment_id") or ""),
-                    "post_id": str(item.get("post_id") or ""),
+                    "batch_id": rec_batch_id,
+                    "comment_id": rec_comment_id,
+                    "post_id": rec_post_id,
                     "text": clean_text,
                     "tokens": tokens,
                 }
             )
     return comments
+
+
+def _load_verified_staged_comments(staged_dir: str) -> List[Dict[str, Any]]:
+    """Backwards-compatible alias for `_load_all_staged_records`."""
+    return _load_all_staged_records(staged_dir)
 
 
 def _load_buffer_candidates(buffer_path: Optional[str]) -> Dict[str, Any]:
@@ -565,6 +646,113 @@ def _load_buffer_candidates(buffer_path: Optional[str]) -> Dict[str, Any]:
     return candidates if isinstance(candidates, dict) else {}
 
 
+def _analyze_buffer_candidates(
+    buffer_path: Optional[str],
+    guard: RegressionGuard,
+    apply_confirmed_verdicts: bool,
+    top_n: int = 15,
+) -> Dict[str, Any]:
+    """Inspect candidate buffer entries against RegressionGuard and summarize top pending stems."""
+    raw_candidates = _load_buffer_candidates(buffer_path)
+    analyzed_entries: List[Dict[str, Any]] = []
+    candidates_by_stem: Dict[str, Dict[str, Any]] = {}
+    native_leak_count = 0
+
+    for raw_stem, meta in raw_candidates.items():
+        if not isinstance(meta, dict):
+            meta = {}
+        canon = str(raw_stem).strip().lower()
+        if not canon:
+            continue
+        posts = [str(p).strip() for p in meta.get("posts", []) if str(p).strip()]
+        distinct_posts = len(set(posts))
+        count = int(meta.get("count", distinct_posts))
+        affixes = sorted({str(a).strip() for a in meta.get("affixes", []) if str(a).strip()})
+
+        peeled_arg: Optional[List[str]]
+        if len(affixes) == 1:
+            peeled_arg = affixes
+        else:
+            matched_sfx = next(
+                (sfx for sfx in affixes if guard.is_inflected_native_variant(canon, peeled_suffixes=[sfx])),
+                None,
+            )
+            peeled_arg = [matched_sfx] if matched_sfx is not None else None
+
+        guard_blocked = guard.is_reserved_native(canon) or guard.is_inflected_native_variant(
+            canon,
+            peeled_suffixes=peeled_arg,
+        )
+        if guard_blocked:
+            native_leak_count += 1
+
+        confirmed = CONFIRMED_NATIVE_SPEAKER_VERDICTS.get(canon)
+        verdict = (
+            confirmed[0]
+            if (apply_confirmed_verdicts and confirmed is not None)
+            else "PENDING_NATIVE_REVIEW"
+        )
+
+        entry_summary = {
+            "stem": canon,
+            "distinct_posts": distinct_posts,
+            "count": count,
+            "affixes": affixes,
+            "harmony": str(meta.get("harmony", "hard")),
+            "coda": str(meta.get("coda", "voiced")),
+            "guard_blocked": guard_blocked,
+            "reviewer_verdict": verdict,
+        }
+        analyzed_entries.append(entry_summary)
+        candidates_by_stem[canon] = {
+            **entry_summary,
+            "posts": posts,
+        }
+
+    analyzed_entries.sort(key=lambda e: (-e["distinct_posts"], -e["count"], e["stem"]))
+
+    return {
+        "pending_buffer_candidates_count": len(analyzed_entries),
+        "buffer_native_leak_count": native_leak_count,
+        "top_pending_candidates": analyzed_entries[:top_n],
+        "candidates_by_stem": candidates_by_stem,
+    }
+
+
+def _preliminary_classification_and_note(
+    canon: str,
+    in_guard: bool,
+) -> Tuple[str, str]:
+    """
+    Determine preliminary classification and linguistic note aligned with
+    `RegressionGuard` and `CONFIRMED_NATIVE_SPEAKER_VERDICTS`. Only truly unseen
+    stems are labeled as requiring native-speaker verification.
+    """
+    if canon in _GENUINE_LOANWORD_NOTES:
+        return "genuine_loanword", _GENUINE_LOANWORD_NOTES[canon]
+    if in_guard or canon in _NATIVE_DIAGNOSTIC_NOTES:
+        return (
+            "native_standard_or_inflected",
+            _NATIVE_DIAGNOSTIC_NOTES.get(
+                canon,
+                "Blocked by hardened RegressionGuard native/inflected root check.",
+            ),
+        )
+
+    confirmed_entry = CONFIRMED_NATIVE_SPEAKER_VERDICTS.get(canon)
+    if confirmed_entry is not None:
+        verdict, confirmed_note = confirmed_entry
+        if verdict == "CONFIRMED_LOANWORD":
+            return "genuine_loanword", confirmed_note
+        if verdict == "CONFIRMED_NATIVE":
+            return "native_standard_or_inflected", confirmed_note
+
+    return (
+        "unclassified_candidate",
+        "Candidate not present in hardened guard or confirmed verdict table; requires native-speaker verification.",
+    )
+
+
 def _collect_snippets_for_stem(
     stem: str,
     comments: List[Dict[str, Any]],
@@ -576,19 +764,31 @@ def _collect_snippets_for_stem(
     snippets: List[Dict[str, str]] = []
     seen_texts: Set[str] = set()
 
+    def _append_comment(c: Dict[str, Any]) -> None:
+        seen_texts.add(c["text"])
+        snippets.append(
+            {
+                "batch_id": c["batch_id"],
+                "comment_id": c["comment_id"],
+                "post_id": c["post_id"],
+                "text": c["text"],
+            }
+        )
+
+    if preferred_post_ids:
+        for c in comments:
+            if c["text"] in seen_texts or c["post_id"] not in preferred_post_ids:
+                continue
+            if any(tok == stem_lower or tok.startswith(stem_lower) for tok in c["tokens"]):
+                _append_comment(c)
+                if len(snippets) >= limit:
+                    return snippets
+
     for c in comments:
         if c["text"] in seen_texts:
             continue
         if any(tok == stem_lower or tok.startswith(stem_lower) for tok in c["tokens"]):
-            seen_texts.add(c["text"])
-            snippets.append(
-                {
-                    "batch_id": c["batch_id"],
-                    "comment_id": c["comment_id"],
-                    "post_id": c["post_id"],
-                    "text": c["text"],
-                }
-            )
+            _append_comment(c)
             if len(snippets) >= limit:
                 return snippets
 
@@ -597,15 +797,7 @@ def _collect_snippets_for_stem(
             if c["text"] in seen_texts:
                 continue
             if c["post_id"] in preferred_post_ids:
-                seen_texts.add(c["text"])
-                snippets.append(
-                    {
-                        "batch_id": c["batch_id"],
-                        "comment_id": c["comment_id"],
-                        "post_id": c["post_id"],
-                        "text": c["text"],
-                    }
-                )
+                _append_comment(c)
                 if len(snippets) >= limit:
                     break
 
@@ -623,6 +815,10 @@ def _render_markdown_worksheet(audit: Dict[str, Any]) -> str:
     ]
     if audit.get("buffer_path"):
         lines.append(f"- Candidate buffer: `{audit['buffer_path']}`")
+        lines.append(f"- Pending buffer candidates: **{audit.get('pending_buffer_candidates_count', 0)}**")
+        lines.append(
+            f"- Buffer native leak count (guard-blocked): **{audit.get('buffer_native_leak_count', 0)}**"
+        )
     lines.extend(
         [
             f"- Total promoted stems: **{audit['total_stems']}**",
@@ -670,6 +866,25 @@ def _render_markdown_worksheet(audit: Dict[str, Any]) -> str:
             f"{entry['distinct_posts']} | {entry['occurrences']} | `{affixes_str}` | "
             f"`{entry['preliminary_classification']}` | {guard_flag} | `{entry['reviewer_verdict']}` |"
         )
+
+    top_pending = audit.get("top_pending_candidates") or []
+    if top_pending:
+        lines.extend(
+            [
+                "",
+                "## Top Pending Buffer Candidates",
+                "",
+                "| Stem | Posts | Occurrences | Affixes | Guard Blocked | Reviewer Verdict |",
+                "| --- | ---: | ---: | --- | --- | --- |",
+            ]
+        )
+        for cand in top_pending:
+            affixes_str = ", ".join(cand["affixes"]) if cand["affixes"] else "-"
+            guard_flag = "Yes" if cand["guard_blocked"] else "No"
+            lines.append(
+                f"| `{cand['stem']}` | {cand['distinct_posts']} | {cand['count']} | "
+                f"`{affixes_str}` | {guard_flag} | `{cand['reviewer_verdict']}` |"
+            )
 
     lines.extend(["", "## Stem Context Snippets for Review", ""])
     for idx, entry in enumerate(audit["stems"], start=1):
@@ -720,9 +935,14 @@ def build_native_speaker_stem_audit(
     roots_dict: Dict[str, Any] = (
         lex_payload.get("roots", lex_payload) if isinstance(lex_payload, dict) else {}
     )
-    comments = _load_verified_staged_comments(staged_dir)
-    buffer_candidates = _load_buffer_candidates(buffer_path)
+    comments = _load_all_staged_records(staged_dir)
     guard = RegressionGuard()
+    buffer_audit = (
+        _analyze_buffer_candidates(buffer_path, guard, apply_confirmed_verdicts)
+        if buffer_path
+        else None
+    )
+    buffer_candidates = buffer_audit["candidates_by_stem"] if buffer_audit else {}
 
     stem_entries: List[Dict[str, Any]] = []
     single_post_count = 0
@@ -750,35 +970,22 @@ def build_native_speaker_stem_audit(
         is_inflected = guard.is_inflected_native_variant(canon)
         in_guard = (canon in RESERVED_NATIVE_ROOTS) or is_inflected
 
-        confirmed_entry = CONFIRMED_NATIVE_SPEAKER_VERDICTS.get(canon)
-
-        if canon in _GENUINE_LOANWORD_NOTES:
-            classification = "genuine_loanword"
+        classification, note = _preliminary_classification_and_note(canon, in_guard)
+        if classification == "genuine_loanword":
             loanword_count += 1
-            note = _GENUINE_LOANWORD_NOTES[canon]
-        elif in_guard or canon in _NATIVE_DIAGNOSTIC_NOTES:
-            classification = "native_standard_or_inflected"
+        elif classification == "native_standard_or_inflected":
             native_count += 1
-            note = _NATIVE_DIAGNOSTIC_NOTES.get(
-                canon,
-                "Blocked by hardened RegressionGuard native/inflected root check.",
-            )
-        elif confirmed_entry and confirmed_entry[0] == "CONFIRMED_LOANWORD":
-            classification = "genuine_loanword"
-            loanword_count += 1
-            note = confirmed_entry[1]
-        elif confirmed_entry and confirmed_entry[0] == "CONFIRMED_NATIVE":
-            classification = "native_standard_or_inflected"
-            native_count += 1
-            note = confirmed_entry[1]
-        else:
-            classification = "unclassified_candidate"
-            note = "Candidate not present in hardened guard; requires native speaker review."
 
         buf_entry = buffer_candidates.get(canon)
         preferred_posts: Optional[Set[str]] = None
-        if isinstance(buf_entry, dict) and isinstance(buf_entry.get("posts"), list):
-            preferred_posts = {str(p) for p in buf_entry["posts"] if p}
+        if isinstance(buf_entry, dict):
+            posts_list = buf_entry.get("posts") or []
+            preferred_posts = {str(p) for p in posts_list if p}
+            buf_affixes = ", ".join(buf_entry.get("affixes") or []) or "-"
+            note = (
+                f"{note} [Buffer metadata: count={buf_entry.get('count', 0)}, "
+                f"distinct_posts={buf_entry.get('distinct_posts', 0)}, affixes={buf_affixes}]"
+            )
 
         snippets = _collect_snippets_for_stem(
             canon,
@@ -787,6 +994,7 @@ def build_native_speaker_stem_audit(
             preferred_post_ids=preferred_posts,
         )
 
+        confirmed_entry = CONFIRMED_NATIVE_SPEAKER_VERDICTS.get(canon)
         if apply_confirmed_verdicts and confirmed_entry is not None:
             reviewer_verdict, reviewer_notes = confirmed_entry
         else:
@@ -839,8 +1047,11 @@ def build_native_speaker_stem_audit(
         "pending_native_review": pending_review_count,
         "stems": stem_entries,
     }
-    if buffer_path:
+    if buffer_path and buffer_audit is not None:
         audit["buffer_path"] = _to_repo_relative_display(buffer_path)
+        audit["pending_buffer_candidates_count"] = buffer_audit["pending_buffer_candidates_count"]
+        audit["buffer_native_leak_count"] = buffer_audit["buffer_native_leak_count"]
+        audit["top_pending_candidates"] = buffer_audit["top_pending_candidates"]
 
     if output_json_path:
         os.makedirs(os.path.dirname(os.path.abspath(output_json_path)), exist_ok=True)

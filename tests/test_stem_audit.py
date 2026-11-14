@@ -18,6 +18,8 @@ if PROJECT_ROOT not in sys.path:
 
 from src.auto_fst.stem_audit import (
     CONFIRMED_NATIVE_SPEAKER_VERDICTS,
+    _load_all_staged_records,
+    _preliminary_classification_and_note,
     build_native_speaker_stem_audit,
     export_stem_audit,
     main as stem_audit_main,
@@ -233,15 +235,36 @@ class TestStemAuditVerdicts(unittest.TestCase):
                 json.dump(
                     {
                         "version": "1.0.0",
-                        "pending_count": 1,
+                        "pending_count": 4,
                         "candidates": {
+                            "бариста": {
+                                "posts": ["post_unknown"],
+                                "affixes": ["лар"],
+                                "count": 2,
+                                "harmony": "hard",
+                                "coda": "voiced",
+                            },
+                            "енд": {
+                                "posts": ["p1", "p2", "p3"],
+                                "affixes": ["і"],
+                                "count": 5,
+                                "harmony": "soft",
+                                "coda": "voiced",
+                            },
+                            "жоғар": {
+                                "posts": ["p1", "p2"],
+                                "affixes": ["ы"],
+                                "count": 4,
+                                "harmony": "hard",
+                                "coda": "voiced",
+                            },
                             "кофе": {
                                 "posts": ["post_unknown"],
                                 "affixes": ["ні"],
-                                "count": 1,
+                                "count": 3,
                                 "harmony": "soft",
                                 "coda": "voiced",
-                            }
+                            },
                         },
                     },
                     f,
@@ -266,10 +289,146 @@ class TestStemAuditVerdicts(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             with open(json_out, "r", encoding="utf-8") as f:
                 payload = json.load(f)
+            with open(md_out, "r", encoding="utf-8") as f:
+                md_text = f.read()
+
             self.assertEqual(payload["staged_dir"], "data/social_staged_v2")
             self.assertEqual(payload["confirmed_loanword"], 1)
             self.assertEqual(payload["pending_native_review"], 0)
+            self.assertEqual(payload["pending_buffer_candidates_count"], 4)
+            self.assertEqual(payload["buffer_native_leak_count"], 2)
+            self.assertIn("top_pending_candidates", payload)
+            self.assertEqual(payload["top_pending_candidates"][0]["stem"], "енд")
+            self.assertTrue(payload["top_pending_candidates"][0]["guard_blocked"])
             self.assertGreaterEqual(len(payload["stems"][0]["context_snippets"]), 1)
+            self.assertIn("Buffer metadata", payload["stems"][0]["linguistic_note"])
+            self.assertIn("Pending buffer candidates", md_text)
+            self.assertIn("Buffer native leak count", md_text)
+            self.assertIn("Top Pending Buffer Candidates", md_text)
+
+    def test_social_staged_v2_and_alternate_schemas_never_emit_empty_ids(self):
+        v2_records = _load_all_staged_records("data/social_staged_v2")
+        self.assertGreaterEqual(len(v2_records), 200)
+        for rec in v2_records:
+            self.assertTrue(bool(rec["batch_id"]), f"Empty batch_id in {rec}")
+            self.assertTrue(bool(rec["comment_id"]), f"Empty comment_id in {rec}")
+            self.assertTrue(bool(rec["post_id"]), f"Empty post_id in {rec}")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with open(os.path.join(tmpdir, "batch_comments.json"), "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "verified": True,
+                        "comments": [
+                            {
+                                "id": "c_alt_1",
+                                "root_post_id": "p_root_1",
+                                "text": "Лимонад жақсы екен",
+                                "verified": True,
+                            }
+                        ],
+                    },
+                    f,
+                    ensure_ascii=False,
+                )
+            with open(os.path.join(tmpdir, "batch_posts.json"), "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "posts": [
+                            {
+                                "id": "p_nested_1",
+                                "comments": [
+                                    {
+                                        "id": "c_nested_1",
+                                        "text_anonymized": "Адресі дұрыс",
+                                        "verified": True,
+                                    }
+                                ],
+                            }
+                        ]
+                    },
+                    f,
+                    ensure_ascii=False,
+                )
+            with open(os.path.join(tmpdir, "batch_sparse.json"), "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "verified": True,
+                        "items": [
+                            {
+                                "text_anonymized": "Сервисі керемет",
+                                "verified": True,
+                            }
+                        ],
+                    },
+                    f,
+                    ensure_ascii=False,
+                )
+
+            records = _load_all_staged_records(tmpdir)
+            self.assertEqual(len(records), 3)
+            by_text = {r["text"]: r for r in records}
+            self.assertEqual(by_text["Лимонад жақсы екен"]["batch_id"], "batch_comments")
+            self.assertEqual(by_text["Лимонад жақсы екен"]["comment_id"], "c_alt_1")
+            self.assertEqual(by_text["Лимонад жақсы екен"]["post_id"], "p_root_1")
+            self.assertEqual(by_text["Адресі дұрыс"]["batch_id"], "batch_posts")
+            self.assertEqual(by_text["Адресі дұрыс"]["comment_id"], "c_nested_1")
+            self.assertEqual(by_text["Адресі дұрыс"]["post_id"], "p_nested_1")
+            self.assertEqual(by_text["Сервисі керемет"]["batch_id"], "batch_sparse")
+            self.assertTrue(bool(by_text["Сервисі керемет"]["comment_id"]))
+            self.assertTrue(bool(by_text["Сервисі керемет"]["post_id"]))
+
+    def test_preliminary_classification_aligned_with_confirmed_loanwords(self):
+        for stem in ("адрес", "лимонад"):
+            cls_name, note = _preliminary_classification_and_note(stem, in_guard=False)
+            self.assertEqual(cls_name, "genuine_loanword")
+            self.assertNotIn("requires native", note.lower())
+            self.assertNotIn("unclassified", note.lower())
+
+        unseen_cls, unseen_note = _preliminary_classification_and_note("неологизмтест", in_guard=False)
+        self.assertEqual(unseen_cls, "unclassified_candidate")
+        self.assertIn("requires native", unseen_note.lower())
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lex_path = os.path.join(tmpdir, "lex_rescued.json")
+            with open(lex_path, "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "version": "1.0.0",
+                        "roots": {
+                            "адрес": {
+                                "harmony": "soft",
+                                "coda": "voiceless",
+                                "promotion_rule": "voiceless_coda_assimilation",
+                                "occurrences": 2,
+                                "distinct_posts": 2,
+                                "observed_affixes": ["ті", "ке"],
+                            },
+                            "лимонад": {
+                                "harmony": "hard",
+                                "coda": "voiced",
+                                "promotion_rule": "voiceless_coda_assimilation",
+                                "occurrences": 2,
+                                "distinct_posts": 2,
+                                "observed_affixes": ["тан", "ты"],
+                            },
+                        },
+                    },
+                    f,
+                    ensure_ascii=False,
+                )
+            payload = export_stem_audit(
+                lexicon_path=lex_path,
+                staged_dir="data/social_staged_v2",
+                json_out_path=os.path.join(tmpdir, "audit.json"),
+                md_out_path=os.path.join(tmpdir, "audit.md"),
+            )
+            self.assertEqual(payload["genuine_loanword_count"], 2)
+            self.assertEqual(payload["confirmed_loanword"], 2)
+            self.assertEqual(payload["pending_native_review"], 0)
+            for item in payload["stems"]:
+                self.assertEqual(item["preliminary_classification"], "genuine_loanword")
+                self.assertNotIn("requires native", item["linguistic_note"].lower())
 
     def test_build_native_speaker_stem_audit_preserves_legacy_pending_default(self):
         with tempfile.TemporaryDirectory() as tmpdir:
