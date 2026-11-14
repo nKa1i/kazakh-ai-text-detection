@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-11-13T12:01:21.043025+00:00",
+  "updated_at": "2026-11-14T06:24:32.822536+00:00",
   "pending_count": 510,
   "candidates": {
     "админ": {
@@ -10,7 +10,7 @@
       "affixes": [
         "нің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -22,7 +22,7 @@
       "affixes": [
         "сі"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -33,7 +33,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -44,7 +44,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -55,7 +55,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -66,7 +66,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -77,7 +77,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -88,7 +88,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -99,7 +99,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -110,7 +110,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -121,7 +121,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -134,7 +134,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -145,7 +145,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -156,7 +156,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -167,7 +167,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -178,7 +178,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -190,7 +190,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -202,7 +202,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -213,7 +213,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -224,7 +224,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -235,7 +235,7 @@
       "affixes": [
         "лар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -246,7 +246,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -257,7 +257,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -269,7 +269,7 @@
         "ге",
         "нің"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -280,7 +280,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -294,7 +294,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 4,
+      "count": 8,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -305,7 +305,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -316,7 +316,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -327,7 +327,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -338,7 +338,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -349,7 +349,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -360,7 +360,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -371,7 +371,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -382,7 +382,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -393,7 +393,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -404,7 +404,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -415,7 +415,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -426,7 +426,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -437,7 +437,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -448,7 +448,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -459,7 +459,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -470,7 +470,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -481,7 +481,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -494,7 +494,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -505,7 +505,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -517,7 +517,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -530,7 +530,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 4,
+      "count": 8,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -541,7 +541,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -553,7 +553,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -564,7 +564,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -575,7 +575,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -586,7 +586,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -597,7 +597,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -608,7 +608,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -619,7 +619,7 @@
       "affixes": [
         "сыз"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -630,7 +630,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -641,7 +641,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -652,7 +652,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -663,7 +663,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -675,7 +675,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -686,7 +686,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -699,7 +699,7 @@
       "affixes": [
         "йді"
       ],
-      "count": 4,
+      "count": 8,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -710,7 +710,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -721,7 +721,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -732,7 +732,7 @@
       "affixes": [
         "ден"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -743,7 +743,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -754,7 +754,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -766,7 +766,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -777,7 +777,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -790,7 +790,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -802,7 +802,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -813,7 +813,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -824,7 +824,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -836,7 +836,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -847,7 +847,7 @@
       "affixes": [
         "тар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -858,7 +858,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -869,7 +869,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -880,7 +880,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -891,7 +891,7 @@
       "affixes": [
         "ың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -902,7 +902,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -913,7 +913,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -928,7 +928,7 @@
       "affixes": [
         "йді"
       ],
-      "count": 5,
+      "count": 10,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -939,7 +939,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -951,7 +951,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -965,7 +965,7 @@
       "affixes": [
         "і"
       ],
-      "count": 4,
+      "count": 8,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -976,7 +976,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -987,7 +987,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -998,7 +998,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1009,7 +1009,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -1020,7 +1020,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1031,7 +1031,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1042,7 +1042,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1053,7 +1053,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1068,7 +1068,7 @@
       "affixes": [
         "і"
       ],
-      "count": 7,
+      "count": 14,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1079,7 +1079,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1090,7 +1090,7 @@
       "affixes": [
         "пен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1101,7 +1101,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1112,7 +1112,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -1123,7 +1123,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1134,7 +1134,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1145,7 +1145,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1156,7 +1156,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1167,7 +1167,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1178,7 +1178,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1189,7 +1189,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1200,7 +1200,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1211,7 +1211,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1222,7 +1222,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1233,7 +1233,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1245,7 +1245,7 @@
       "affixes": [
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1258,7 +1258,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1269,7 +1269,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1280,7 +1280,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1291,7 +1291,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1302,7 +1302,7 @@
       "affixes": [
         "нің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1314,7 +1314,7 @@
       "affixes": [
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1325,7 +1325,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1336,7 +1336,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1348,7 +1348,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1359,7 +1359,7 @@
       "affixes": [
         "де"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1370,7 +1370,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1383,7 +1383,7 @@
       "affixes": [
         "і"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1398,7 +1398,7 @@
       "affixes": [
         "і"
       ],
-      "count": 5,
+      "count": 10,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -1409,7 +1409,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1421,7 +1421,7 @@
       "affixes": [
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1434,7 +1434,7 @@
       "affixes": [
         "і"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -1445,7 +1445,7 @@
       "affixes": [
         "сі"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1456,7 +1456,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1475,7 +1475,7 @@
       "affixes": [
         "і"
       ],
-      "count": 10,
+      "count": 20,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1486,7 +1486,7 @@
       "affixes": [
         "сі"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1497,7 +1497,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1508,7 +1508,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -1519,7 +1519,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -1530,7 +1530,7 @@
       "affixes": [
         "нің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1541,7 +1541,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1552,7 +1552,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1563,7 +1563,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1574,7 +1574,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1586,7 +1586,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1597,7 +1597,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1608,7 +1608,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1621,7 +1621,7 @@
         "ның",
         "ым"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1632,7 +1632,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1643,7 +1643,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1655,7 +1655,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1666,7 +1666,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1677,7 +1677,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1688,7 +1688,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1699,7 +1699,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1710,7 +1710,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1722,7 +1722,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1738,7 +1738,7 @@
         "йды",
         "ған"
       ],
-      "count": 6,
+      "count": 12,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1749,7 +1749,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1762,7 +1762,7 @@
         "ды",
         "ған"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1773,7 +1773,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1784,7 +1784,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1795,7 +1795,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1806,7 +1806,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1818,7 +1818,7 @@
       "affixes": [
         "қан"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1829,7 +1829,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1840,7 +1840,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1851,7 +1851,7 @@
       "affixes": [
         "сіз"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -1862,7 +1862,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1873,7 +1873,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1885,7 +1885,7 @@
       "affixes": [
         "йді"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1896,7 +1896,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -1907,7 +1907,7 @@
       "affixes": [
         "та"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1919,7 +1919,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1930,7 +1930,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -1941,7 +1941,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1958,7 +1958,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 7,
+      "count": 14,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1969,7 +1969,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1980,7 +1980,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -1991,7 +1991,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2002,7 +2002,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2013,7 +2013,7 @@
       "affixes": [
         "бен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2024,7 +2024,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2037,7 +2037,7 @@
         "бен",
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2048,7 +2048,7 @@
       "affixes": [
         "сі"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2061,7 +2061,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 5,
+      "count": 10,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2072,7 +2072,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2083,7 +2083,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2094,7 +2094,7 @@
       "affixes": [
         "лар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2105,7 +2105,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2116,7 +2116,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2127,7 +2127,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2138,7 +2138,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2149,7 +2149,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2160,7 +2160,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2171,7 +2171,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2183,7 +2183,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2194,7 +2194,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2205,7 +2205,7 @@
       "affixes": [
         "сыз"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2217,7 +2217,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2228,7 +2228,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2239,7 +2239,7 @@
       "affixes": [
         "сің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2252,7 +2252,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2263,7 +2263,7 @@
       "affixes": [
         "сі"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2274,7 +2274,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2286,7 +2286,7 @@
       "affixes": [
         "йді"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2297,7 +2297,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2308,7 +2308,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2319,7 +2319,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2330,7 +2330,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2342,7 +2342,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2353,7 +2353,7 @@
       "affixes": [
         "дан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2364,7 +2364,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2375,7 +2375,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2386,7 +2386,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2397,7 +2397,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2409,7 +2409,7 @@
       "affixes": [
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2420,7 +2420,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2433,7 +2433,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2444,7 +2444,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2455,7 +2455,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2466,7 +2466,7 @@
       "affixes": [
         "нің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2477,7 +2477,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2488,7 +2488,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2499,7 +2499,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2510,7 +2510,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2521,7 +2521,7 @@
       "affixes": [
         "йді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2534,7 +2534,7 @@
       "affixes": [
         "і"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2545,7 +2545,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2556,7 +2556,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2567,7 +2567,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2578,7 +2578,7 @@
       "affixes": [
         "та"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -2590,7 +2590,7 @@
       "affixes": [
         "тар"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2601,7 +2601,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2612,7 +2612,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2623,7 +2623,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2634,7 +2634,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2647,7 +2647,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2658,7 +2658,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2669,7 +2669,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2681,7 +2681,7 @@
       "affixes": [
         "тер"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -2692,7 +2692,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2703,7 +2703,7 @@
       "affixes": [
         "дан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2714,7 +2714,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2725,7 +2725,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2736,7 +2736,7 @@
       "affixes": [
         "та"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -2747,7 +2747,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2758,7 +2758,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2769,7 +2769,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2780,7 +2780,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2791,7 +2791,7 @@
       "affixes": [
         "дің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2802,7 +2802,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2813,7 +2813,7 @@
       "affixes": [
         "тар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -2824,7 +2824,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2835,7 +2835,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2846,7 +2846,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2857,7 +2857,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2868,7 +2868,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2879,7 +2879,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -2890,7 +2890,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2901,7 +2901,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2912,7 +2912,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2923,7 +2923,7 @@
       "affixes": [
         "сі"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2934,7 +2934,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2946,7 +2946,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2957,7 +2957,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -2968,7 +2968,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -2979,7 +2979,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -2990,7 +2990,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3001,7 +3001,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3012,7 +3012,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -3024,7 +3024,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3035,7 +3035,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3046,7 +3046,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3057,7 +3057,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3068,7 +3068,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3079,7 +3079,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3090,7 +3090,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3101,7 +3101,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3112,7 +3112,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3123,7 +3123,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3134,7 +3134,7 @@
       "affixes": [
         "дан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3145,7 +3145,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3156,7 +3156,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3167,7 +3167,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3178,7 +3178,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3189,7 +3189,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3200,7 +3200,7 @@
       "affixes": [
         "тан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3211,7 +3211,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3222,7 +3222,7 @@
       "affixes": [
         "лар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3233,7 +3233,7 @@
       "affixes": [
         "сі"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3244,7 +3244,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3255,7 +3255,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3266,7 +3266,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3277,7 +3277,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3288,7 +3288,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3299,7 +3299,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3310,7 +3310,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -3321,7 +3321,7 @@
       "affixes": [
         "ден"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3332,7 +3332,7 @@
       "affixes": [
         "лар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3343,7 +3343,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3355,7 +3355,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3366,7 +3366,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3377,7 +3377,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3388,7 +3388,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3399,7 +3399,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3410,7 +3410,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3421,7 +3421,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3432,7 +3432,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3443,7 +3443,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3454,7 +3454,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3465,7 +3465,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3477,7 +3477,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3488,7 +3488,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3499,7 +3499,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3510,7 +3510,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3521,7 +3521,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3532,7 +3532,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3544,7 +3544,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3555,7 +3555,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3566,7 +3566,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3577,7 +3577,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3588,7 +3588,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3599,7 +3599,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3610,7 +3610,7 @@
       "affixes": [
         "та"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3621,7 +3621,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3632,7 +3632,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3643,7 +3643,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -3654,7 +3654,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3665,7 +3665,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3676,7 +3676,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3687,7 +3687,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3698,7 +3698,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3711,7 +3711,7 @@
         "ы",
         "ың"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3722,7 +3722,7 @@
       "affixes": [
         "тан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3733,7 +3733,7 @@
       "affixes": [
         "тер"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -3744,7 +3744,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3755,7 +3755,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3766,7 +3766,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3777,7 +3777,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3788,7 +3788,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3799,7 +3799,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3810,7 +3810,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3821,7 +3821,7 @@
       "affixes": [
         "дың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3832,7 +3832,7 @@
       "affixes": [
         "лар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3843,7 +3843,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3854,7 +3854,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3869,7 +3869,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 5,
+      "count": 10,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3880,7 +3880,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3891,7 +3891,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -3902,7 +3902,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3913,7 +3913,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3924,7 +3924,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -3935,7 +3935,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -3946,7 +3946,7 @@
       "affixes": [
         "тен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -3957,7 +3957,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3968,7 +3968,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3979,7 +3979,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -3990,7 +3990,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4001,7 +4001,7 @@
       "affixes": [
         "дің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4012,7 +4012,7 @@
       "affixes": [
         "сіз"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4023,7 +4023,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4034,7 +4034,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4045,7 +4045,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4056,7 +4056,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4067,7 +4067,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4078,7 +4078,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4089,7 +4089,7 @@
       "affixes": [
         "пен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4100,7 +4100,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4111,7 +4111,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4122,7 +4122,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4133,7 +4133,7 @@
       "affixes": [
         "қан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4144,7 +4144,7 @@
       "affixes": [
         "тар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4157,7 +4157,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4169,7 +4169,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4182,7 +4182,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4193,7 +4193,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4204,7 +4204,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4215,7 +4215,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4228,7 +4228,7 @@
       "affixes": [
         "і"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4239,7 +4239,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4250,7 +4250,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4261,7 +4261,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4272,7 +4272,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4283,7 +4283,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4294,7 +4294,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4305,7 +4305,7 @@
       "affixes": [
         "тар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4316,7 +4316,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4327,7 +4327,7 @@
       "affixes": [
         "сіз"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4338,7 +4338,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4349,7 +4349,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4360,7 +4360,7 @@
       "affixes": [
         "тан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4371,7 +4371,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4382,7 +4382,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4393,7 +4393,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4404,7 +4404,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4415,7 +4415,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4426,7 +4426,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4437,7 +4437,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4448,7 +4448,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4459,7 +4459,7 @@
       "affixes": [
         "ке"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4471,7 +4471,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4482,7 +4482,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4494,7 +4494,7 @@
       "affixes": [
         "сің"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4505,7 +4505,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4516,7 +4516,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4527,7 +4527,7 @@
       "affixes": [
         "да"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4538,7 +4538,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4549,7 +4549,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4560,7 +4560,7 @@
       "affixes": [
         "тар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4571,7 +4571,7 @@
       "affixes": [
         "дан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4582,7 +4582,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4593,7 +4593,7 @@
       "affixes": [
         "ның"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4604,7 +4604,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4615,7 +4615,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4626,7 +4626,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4637,7 +4637,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4648,7 +4648,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4659,7 +4659,7 @@
       "affixes": [
         "лар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4672,7 +4672,7 @@
       "affixes": [
         "і"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4684,7 +4684,7 @@
       "affixes": [
         "сіз"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4695,7 +4695,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4706,7 +4706,7 @@
       "affixes": [
         "йді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4717,7 +4717,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4728,7 +4728,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4739,7 +4739,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4750,7 +4750,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4761,7 +4761,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4774,7 +4774,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 3,
+      "count": 6,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4785,7 +4785,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4796,7 +4796,7 @@
       "affixes": [
         "тар"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4807,7 +4807,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4818,7 +4818,7 @@
       "affixes": [
         "еді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4829,7 +4829,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4840,7 +4840,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4856,7 +4856,7 @@
       "affixes": [
         "нің"
       ],
-      "count": 6,
+      "count": 12,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4867,7 +4867,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -4878,7 +4878,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4890,7 +4890,7 @@
       "affixes": [
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4901,7 +4901,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4912,7 +4912,7 @@
       "affixes": [
         "да"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4923,7 +4923,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -4934,7 +4934,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4945,7 +4945,7 @@
       "affixes": [
         "дан"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4956,7 +4956,7 @@
       "affixes": [
         "сыз"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4967,7 +4967,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -4978,7 +4978,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -4989,7 +4989,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5000,7 +5000,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5011,7 +5011,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5022,7 +5022,7 @@
       "affixes": [
         "ты"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -5033,7 +5033,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -5044,7 +5044,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5055,7 +5055,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5066,7 +5066,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5077,7 +5077,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5088,7 +5088,7 @@
       "affixes": [
         "пен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -5099,7 +5099,7 @@
       "affixes": [
         "да"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5110,7 +5110,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5121,7 +5121,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5132,7 +5132,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5143,7 +5143,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5154,7 +5154,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5165,7 +5165,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5176,7 +5176,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5187,7 +5187,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5198,7 +5198,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5209,7 +5209,7 @@
       "affixes": [
         "сың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5220,7 +5220,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5231,7 +5231,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5242,7 +5242,7 @@
       "affixes": [
         "ді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5254,7 +5254,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5265,7 +5265,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5276,7 +5276,7 @@
       "affixes": [
         "сы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5287,7 +5287,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5298,7 +5298,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5309,7 +5309,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5320,7 +5320,7 @@
       "affixes": [
         "тың"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5331,7 +5331,7 @@
       "affixes": [
         "йды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5342,7 +5342,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5353,7 +5353,7 @@
       "affixes": [
         "ға"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5364,7 +5364,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5375,7 +5375,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5386,7 +5386,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5397,7 +5397,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5408,7 +5408,7 @@
       "affixes": [
         "йді"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5420,7 +5420,7 @@
       "affixes": [
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5431,7 +5431,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5442,7 +5442,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5453,7 +5453,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5465,7 +5465,7 @@
       "affixes": [
         "ады"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5476,7 +5476,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5487,7 +5487,7 @@
       "affixes": [
         "қа"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -5498,7 +5498,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5509,7 +5509,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5520,7 +5520,7 @@
       "affixes": [
         "ды"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5531,7 +5531,7 @@
       "affixes": [
         "ы"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiceless"
     },
@@ -5542,7 +5542,7 @@
       "affixes": [
         "ған"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5553,7 +5553,7 @@
       "affixes": [
         "нің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5568,7 +5568,7 @@
       "affixes": [
         "і"
       ],
-      "count": 6,
+      "count": 12,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5579,7 +5579,7 @@
       "affixes": [
         "тер"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5591,7 +5591,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5602,7 +5602,7 @@
       "affixes": [
         "ген"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5613,7 +5613,7 @@
       "affixes": [
         "мен"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5624,7 +5624,7 @@
       "affixes": [
         "ге"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5635,7 +5635,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5646,7 +5646,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5657,7 +5657,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5668,7 +5668,7 @@
       "affixes": [
         "ым"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -5680,7 +5680,7 @@
       "affixes": [
         "і"
       ],
-      "count": 2,
+      "count": 4,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5691,7 +5691,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5702,7 +5702,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5713,7 +5713,7 @@
       "affixes": [
         "ім"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -5724,7 +5724,7 @@
       "affixes": [
         "ті"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5735,7 +5735,7 @@
       "affixes": [
         "тің"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiceless"
     },
@@ -5746,7 +5746,7 @@
       "affixes": [
         "і"
       ],
-      "count": 1,
+      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     }

@@ -1,10 +1,11 @@
 {
-  "evaluated_at": "2026-11-13T12:06:23.295636+00:00",
+  "evaluated_at": "2026-11-14T06:29:32.095175+00:00",
   "inference_backend": "onnx",
   "calibrated_threshold": 0.25,
   "lexicon_summary": {
-    "promoted_roots_count": 44,
+    "promoted_roots_count": 45,
     "promoted_roots": [
+      "ала",
       "алма",
       "алған",
       "апат",
@@ -657,6 +658,20 @@
           "қа"
         ],
         "induced_at": "2026-11-13T12:01:20.988228+00:00"
+      },
+      "ала": {
+        "harmony": "hard",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "cross_post_recurrence",
+        "occurrences": 3,
+        "distinct_posts": 3,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "ды",
+          "сың"
+        ],
+        "induced_at": "2026-11-14T06:24:29.992407+00:00"
       }
     }
   },
@@ -665,11 +680,11 @@
     "comments_evaluated": 342,
     "total_root_tokens": 3592,
     "oov_stems_before": 2785,
-    "oov_stems_after": 2500,
-    "oov_reduction_count": 285,
-    "oov_reduction_rate": 0.1023,
-    "newly_segmented_tokens": 139,
-    "newly_recognized_occurrences": 314,
+    "oov_stems_after": 2489,
+    "oov_reduction_count": 296,
+    "oov_reduction_rate": 0.1063,
+    "newly_segmented_tokens": 143,
+    "newly_recognized_occurrences": 325,
     "fpr_before": 0.2047,
     "fpr_after": 0.2018,
     "mean_ai_prob_before": 0.1761,
@@ -685,7 +700,7 @@
   "shadow_benchmark": {
     "documents_evaluated": 500,
     "roc_auc_before": 0.88,
-    "roc_auc_after": 0.8807,
+    "roc_auc_after": 0.8803,
     "fpr_at_95_tpr_before": 0.544,
     "fpr_at_95_tpr_after": 0.544,
     "f1_before": 0.806,
@@ -695,24 +710,20 @@
     "zero_regression_verified": true,
     "quarantined_stems": [
       {
-        "stem": "ала",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8799 (baseline 0.8800), FPR@95%TPR=0.5440 (baseline 0.5440), FPR@tau=0.1840 (baseline 0.1840)"
-      },
-      {
         "stem": "көрсет",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8804 (baseline 0.8800), FPR@95%TPR=0.5440 (baseline 0.5440), FPR@tau=0.1880 (baseline 0.1840)"
+        "reason": "Induced benchmark regression: ROC-AUC=0.8807 (baseline 0.8800), FPR@95%TPR=0.5440 (baseline 0.5440), FPR@tau=0.1880 (baseline 0.1840)"
       },
       {
         "stem": "шық",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8791 (baseline 0.8800), FPR@95%TPR=0.5720 (baseline 0.5440), FPR@tau=0.1800 (baseline 0.1840)"
+        "reason": "Induced benchmark regression: ROC-AUC=0.8782 (baseline 0.8800), FPR@95%TPR=0.5640 (baseline 0.5440), FPR@tau=0.1840 (baseline 0.1840)"
       },
       {
         "stem": "отыр",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8806 (baseline 0.8800), FPR@95%TPR=0.5480 (baseline 0.5440), FPR@tau=0.1840 (baseline 0.1840)"
+        "reason": "Induced benchmark regression: ROC-AUC=0.8811 (baseline 0.8800), FPR@95%TPR=0.5480 (baseline 0.5440), FPR@tau=0.1880 (baseline 0.1840)"
       },
       {
         "stem": "тұр",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8800 (baseline 0.8800), FPR@95%TPR=0.5520 (baseline 0.5440), FPR@tau=0.1800 (baseline 0.1840)"
+        "reason": "Induced benchmark regression: ROC-AUC=0.8778 (baseline 0.8800), FPR@95%TPR=0.5640 (baseline 0.5440), FPR@tau=0.1840 (baseline 0.1840)"
       }
     ],
     "per_domain_after": {
@@ -744,8 +755,8 @@
       },
       "official_legal": {
         "domain": "official_legal",
-        "roc_auc": 0.7948,
-        "fpr_at_95_tpr": 0.52,
+        "roc_auc": 0.7944,
+        "fpr_at_95_tpr": 0.54,
         "f1_score": 0.6862,
         "accuracy": 0.69,
         "fpr_at_calibrated_tau": 0.2,
@@ -770,7 +781,7 @@
       },
       "social_casual": {
         "domain": "social_casual",
-        "roc_auc": 0.8796,
+        "roc_auc": 0.8764,
         "fpr_at_95_tpr": 0.42,
         "f1_score": 0.8279,
         "accuracy": 0.83,

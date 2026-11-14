@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-- **Test Dataset:** `C:\Users\Roza\Desktop\projects\kazakh-ai-text-detection\data\kazai_bench_v2_test.csv` (`N = 400`)
+- **Test Dataset:** `C:\Users\Roza\Desktop\projects\kazakh-ai-text-detection\.worktrees\cpu-onnx-distilled-upgrade\data\kazai_bench_v2_test.csv` (`N = 400`)
 - **Inference Backends Compared:** `dual_stream_pt`, `semantic_only` (`gate=1.0`), `onnx_int8` (`onnx`)
 - **Calibrated Decision Threshold:** `tau = 0.2500`
 - **Bootstrap Resamples:** `B = 1000` (seed=`42`)

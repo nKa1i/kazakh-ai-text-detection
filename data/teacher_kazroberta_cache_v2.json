@@ -1,0 +1,9 @@
+{
+  "teacher_dim": 768,
+  "n_train": 1440,
+  "n_val": 160,
+  "oof_cv_roc_auc": 0.97869,
+  "oof_cv_accuracy": 0.926389,
+  "val_probe_roc_auc": 0.993594,
+  "held_out_leakage_count": 0
+}

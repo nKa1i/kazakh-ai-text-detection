@@ -1,6 +1,8 @@
 # Model checkpoints & weights
 data/pure_*/
 data/fst_*/
+data/scratch_*/
+data/*.npz
 results/
 results_v3/
 
