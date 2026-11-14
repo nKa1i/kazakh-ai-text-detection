@@ -168,14 +168,18 @@ KNOWN_SUFFIX_CHAINS = [
     ['-ы', '-н'], ['-і', '-н'],
     # Complex Verbalizer + Tense + Person
     ['-та', '-ған', '-дықтан'], ['-те', '-ген', '-діктен'],
+    ['-ма', '-ды', '-м'], ['-ме', '-ді', '-м'],
+    ['-па', '-ды', '-м'], ['-пе', '-ді', '-м'],
     ['-та', '-ған'], ['-те', '-ген'], ['-да', '-ған'], ['-де', '-ген'],
     ['-та', '-дық'], ['-те', '-дік'], ['-да', '-дық'], ['-де', '-дік'],
     ['-та', '-ды'], ['-те', '-ді'], ['-да', '-ды'], ['-де', '-ді'],
     ['-та', '-у'], ['-те', '-у'], ['-да', '-у'], ['-де', '-у'],
     ['-де', '-п'], ['-та', '-п'],
     # Verbal Person & Tense
+    ['-сын'], ['-сін'],
     ['-сың'], ['-сің'], ['-сыз'], ['-сіз'],
     ['-мын'], ['-мін'],
+    ['-ды', '-м'], ['-ді', '-м'], ['-ты', '-м'], ['-ті', '-м'],
     ['-ады'], ['-еді'], ['-йды'], ['-йді'],
     ['-ған'], ['-ген'], ['-қан'], ['-кен'],
     ['-ды'], ['-ді'], ['-ты'], ['-ті'],
@@ -313,6 +317,56 @@ class AutoFSTInducer:
                 if not is_front_plural and last_v in SOFT_VOWELS and not stem_low.endswith('и'):
                     return False
             return True
+
+        if chain in (['-ма', '-ды', '-м'], ['-ме', '-ді', '-м'], ['-па', '-ды', '-м'], ['-пе', '-ді', '-м']):
+            is_voiceless = first_s in ('-па', '-пе')
+            if is_voiceless and coda_ch not in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS):
+                return False
+            if not is_voiceless and coda_ch in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS):
+                return False
+            last_v = self._last_harmonic_vowel(stem_low)
+            if last_v is not None:
+                is_front = first_s in ('-ме', '-пе')
+                if is_front and last_v in HARD_VOWELS:
+                    return False
+                if not is_front and last_v in SOFT_VOWELS:
+                    return False
+            return True
+
+        if chain in (['-ды', '-м'], ['-ді', '-м'], ['-ты', '-м'], ['-ті', '-м']):
+            if first_s in ('-ты', '-ті') and coda_ch not in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS):
+                return False
+            if first_s in ('-ды', '-ді') and coda_ch in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS):
+                return False
+            last_v = self._last_harmonic_vowel(stem_low)
+            if last_v is not None:
+                is_front = first_s in ('-ді', '-ті')
+                if is_front and last_v in HARD_VOWELS:
+                    return False
+                if not is_front and last_v in SOFT_VOWELS:
+                    return False
+            return (
+                self.guard.is_reserved_native(stem_low)
+                or self.guard.is_inflected_native_variant(stem_low)
+            )
+
+        if chain in (['-сын'], ['-сін']):
+            if not self.guard.is_reserved_native(stem_low):
+                return False
+            last_v = self._last_harmonic_vowel(stem_low)
+            if last_v is not None:
+                if chain == ['-сін'] and last_v in HARD_VOWELS:
+                    return False
+                if chain == ['-сын'] and last_v in SOFT_VOWELS:
+                    return False
+            return True
+
+        if chain in (['-сың'], ['-сің']):
+            if cand_affix == 'син' and (
+                stem_low.endswith('ь')
+                or (not self.guard.is_reserved_native(stem_low) and not stem_low.endswith(('е', 'і', 'й')))
+            ):
+                return False
 
         if first_s in _VOICELESS_ONSET_SUFFIXES:
             return coda_ch in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS)

@@ -1,10 +1,10 @@
 # Track 1 Native-Speaker Stem Audit Worksheet
 
-- Generated at: `2026-11-14T14:25:47.960151+00:00`
+- Generated at: `2026-11-14T14:45:22.807394+00:00`
 - Lexicon source: `data/discovered_lexicon_v2.json`
 - Staged corpus: `data/social_staged_v2`
 - Candidate buffer: `data/sentinel_buffer_v2.json`
-- Pending buffer candidates: **388**
+- Pending buffer candidates: **324**
 - Buffer native leak count (guard-blocked): **0**
 - Total promoted stems: **12**
 - Single-post fast-tracked stems (`distinct_posts < 2`): **0**
@@ -41,20 +41,20 @@ All promoted stems below carry confirmed native-speaker verdicts (`CONFIRMED_LOA
 | Stem | Posts | Occurrences | Affixes | Guard Blocked | Reviewer Verdict |
 | --- | ---: | ---: | --- | --- | --- |
 | `аптека` | 3 | 3 | `да` | No | `PENDING_NATIVE_REVIEW` |
-| `септік` | 3 | 3 | `і` | No | `PENDING_NATIVE_REVIEW` |
-| `қызметкер` | 3 | 3 | `лер` | No | `PENDING_NATIVE_REVIEW` |
 | `касса` | 2 | 3 | `да` | No | `CONFIRMED_LOANWORD` |
-| `ара` | 2 | 2 | `да, сы` | No | `PENDING_NATIVE_REVIEW` |
 | `бармен` | 2 | 2 | `ге` | No | `PENDING_NATIVE_REVIEW` |
-| `берс` | 2 | 2 | `і` | No | `PENDING_NATIVE_REVIEW` |
-| `бөл` | 2 | 2 | `іңіз` | No | `PENDING_NATIVE_REVIEW` |
 | `доставка` | 2 | 2 | `сы` | No | `PENDING_NATIVE_REVIEW` |
-| `жарт` | 2 | 2 | `ы` | No | `PENDING_NATIVE_REVIEW` |
 | `кадр` | 2 | 2 | `ы` | No | `PENDING_NATIVE_REVIEW` |
-| `негіз` | 2 | 2 | `і` | No | `PENDING_NATIVE_REVIEW` |
-| `тег` | 2 | 2 | `і` | No | `PENDING_NATIVE_REVIEW` |
-| `өнім` | 2 | 2 | `дер` | No | `PENDING_NATIVE_REVIEW` |
-| `өтін` | 2 | 2 | `е` | No | `PENDING_NATIVE_REVIEW` |
+| `сайт` | 1 | 2 | `ы` | No | `PENDING_NATIVE_REVIEW` |
+| `университет` | 1 | 2 | `тер, і` | No | `PENDING_NATIVE_REVIEW` |
+| `эпос` | 1 | 2 | `тар, ы` | No | `PENDING_NATIVE_REVIEW` |
+| `админ` | 1 | 1 | `нің` | No | `CONFIRMED_LOANWORD` |
+| `айлағ` | 1 | 1 | `ы` | No | `PENDING_NATIVE_REVIEW` |
+| `айныт` | 1 | 1 | `ты` | No | `PENDING_NATIVE_REVIEW` |
+| `айқайла` | 1 | 1 | `йды` | No | `PENDING_NATIVE_REVIEW` |
+| `алар` | 1 | 1 | `да` | No | `PENDING_NATIVE_REVIEW` |
+| `алаң` | 1 | 1 | `ы` | No | `PENDING_NATIVE_REVIEW` |
+| `алфавит` | 1 | 1 | `тер` | No | `PENDING_NATIVE_REVIEW` |
 
 ## Stem Context Snippets for Review
 

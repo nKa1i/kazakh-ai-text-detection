@@ -84,7 +84,12 @@ RESERVED_NATIVE_ROOTS = {
     "әзір", "әзірле", "әзірлен", "піс", "піспе", "тұлға", "нұсқа", "үнемі", "үнем",
     "шек", "шекті", "қар", "ұнамай", "түсінбеді", "болма", "мақта", "дана", "ақын",
     "құрмет", "арнал", "қорша", "жетеле",
-    "жігіт", "сатушы", "сырт", "ұрпақ", "дайында",
+    "жігіт", "сату", "сатушы", "сырт", "ұрпақ", "дайында", "соң", "әкім",
+    "жарты", "септік", "қызметкер", "ара", "бөл", "негіз", "өнім", "өтін",
+    "үшінші", "соңғы", "жоғарғы", "бұрынғы", "өйткені", "әрдайым", "ешкім",
+    "қолжетімді", "осында", "әкімші", "ағартушы", "қалаушы", "өкін", "ұста",
+    "жоқпын", "жауапгершілік", "сөйлесу", "жұмысшы", "ағарт", "қалау",
+    "тегін", "латын", "қаптал", "ұжым", "жара", "атындағы", "даяшы",
     # Safe high-frequency native roots & function words from pre-2022 corpora
     "тиіс", "кез", "ішінде", "кезінде", "аясында", "алдын", "пайда", "толық",
     "қайта", "ата", "атал", "атап", "бастап", "аралас", "әлеумет",
@@ -115,14 +120,38 @@ _CLIPPED_NATIVE_STEMS: FrozenSet[str] = frozenset({
     "алд", "болд", "келд", "күтт", "бард", "дед",
     "дәстүрл", "ыңғайл", "сапал", "кассадағ", "ішіндег", "жұмы",
     "орн", "ұнам", "болм", "қарапай", "дей",
+    "берс", "жарт", "үшінш", "соңғ", "жоғарғ", "әкімш",
+    "сыртқ", "бұрынғ", "кешег", "тамақғ", "тұрғ",
+    "болш", "келш", "келг",
+    "берд", "бермед", "көрд", "қалд", "жазд", "сұрад",
+    "өйткен", "әрдай", "ешк", "қолжет", "осын",
+    "ағартуш", "қалауш", "жоқп",
 })
 
 _NATIVE_DERIVATION_SUFFIXES: Tuple[str, ...] = (
     "дыр", "дір", "тыр", "тір", "лық", "лік", "дық", "дік", "тық", "тік",
-    "шылық", "шілік", "ыныш", "ініш", "ныш", "ніш", "гер",
+    "шылық", "шілік", "ыныш", "ініш", "ныш", "ніш",
     "ушы", "уші",
     "ыл", "іл", "ын", "ін", "ас", "ес", "лас", "лес", "дас", "дес", "тас", "тес",
     "ыс", "іс", "ық", "ік", "у", "т", "та", "те", "ла", "ле", "да", "де",
+)
+
+_HARMONIC_DIRECT_DERIVATION_SUFFIXES: Tuple[str, ...] = (
+    "шылық", "шілік", "ушы", "уші", "шы", "ші",
+)
+
+_DISHARMONIC_DIRECT_DERIVATION_SUFFIXES: Tuple[str, ...] = (
+    "гершілік", "кершілік", "гер", "кер",
+)
+
+_RECOMPOSED_NATIVE_ENDINGS: Tuple[str, ...] = (
+    "мадым", "медім", "падым", "педім", "бадым", "бедім",
+    "асыздар", "есіздер", "атын", "етін", "йтын", "йтін",
+    "мады", "меді", "пады", "педі", "бады", "беді",
+    "асыз", "есіз", "ады", "еді", "йды", "йді",
+    "дым", "дім", "тым", "тім",
+    "сын", "сін", "ғым", "гім", "пын", "пін",
+    "шы", "ші", "ғы", "гі", "қы", "кі",
 )
 
 _NATIVE_INFLECTION_SUFFIXES: Tuple[str, ...] = (
@@ -237,6 +266,34 @@ class RegressionGuard:
             return False
         return candidate not in _INVARIANT_VOICING_EXCLUSIONS and candidate in self.reserved_roots
 
+    def _recomposed_matches_native(self, norm: str, suffix_tail: str) -> bool:
+        """Check if recomposing norm + suffix_tail forms a reserved root or inflected reserved root."""
+        if not suffix_tail:
+            return False
+        recomposed = norm + suffix_tail
+        if recomposed in self.reserved_roots:
+            return True
+        for ending in _RECOMPOSED_NATIVE_ENDINGS:
+            if recomposed.endswith(ending) and len(recomposed) >= len(ending) + 2:
+                base = recomposed[: -len(ending)]
+                if _is_harmonic_suffix(base, ending) and base in self.reserved_roots:
+                    return True
+        return False
+
+    def _matches_reserved_derivation(self, stem: str) -> bool:
+        """Check -шы/-ші and disharmonic -гер/-кер/-гершілік/-кершілік only on reserved bases."""
+        for sfx in _DISHARMONIC_DIRECT_DERIVATION_SUFFIXES:
+            if stem.endswith(sfx) and len(stem) > len(sfx) + 1:
+                base = stem[: -len(sfx)]
+                if base in self.reserved_roots:
+                    return True
+        for sfx in _HARMONIC_DIRECT_DERIVATION_SUFFIXES:
+            if stem.endswith(sfx) and len(stem) > len(sfx) + 1:
+                base = stem[: -len(sfx)]
+                if _is_harmonic_suffix(base, sfx) and base in self.reserved_roots:
+                    return True
+        return False
+
     def is_inflected_native_variant(
         self,
         candidate_root: str,
@@ -253,14 +310,22 @@ class RegressionGuard:
             return True
 
         first_s = ""
-        full_s = ""
         if peeled_suffixes:
-            first_s = str(peeled_suffixes[0]).lstrip("-").strip().lower()
-            full_s = "".join(str(s).lstrip("-").strip().lower() for s in peeled_suffixes)
-            if first_s and (norm + first_s) in self.reserved_roots:
-                return True
-            if full_s and (norm + full_s) in self.reserved_roots:
-                return True
+            cleaned_suffixes = [
+                str(s).lstrip("-").strip().lower()
+                for s in peeled_suffixes
+                if str(s).lstrip("-").strip()
+            ]
+            if cleaned_suffixes:
+                first_s = cleaned_suffixes[0]
+                full_s = "".join(cleaned_suffixes)
+                if self._recomposed_matches_native(norm, first_s) or (
+                    full_s != first_s and self._recomposed_matches_native(norm, full_s)
+                ):
+                    return True
+
+        if self._matches_reserved_derivation(norm):
+            return True
 
         # Check voicing alternations on the stem itself (e.g., мектеб -> мектеп, аяғ -> аяқ),
         # while protecting short 3-char loanwords ending in -г/-б without vowel-initial suffix evidence
@@ -292,6 +357,8 @@ class RegressionGuard:
                 if base1 in _NATIVE_CONVERB_VERB_ROOTS:
                     return True
             elif self._matches_reserved(base1, allow_voicing=allow_voicing1):
+                return True
+            elif self._matches_reserved_derivation(base1):
                 return True
 
             for sfx2 in _ALL_NATIVE_SUFFIXES:

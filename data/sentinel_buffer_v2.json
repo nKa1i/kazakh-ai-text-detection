@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-11-14T14:24:29.844906+00:00",
-  "pending_count": 388,
+  "updated_at": "2026-11-14T14:44:55.226722+00:00",
+  "pending_count": 324,
   "candidates": {
     "админ": {
       "posts": [
@@ -36,17 +36,6 @@
       "harmony": "hard",
       "coda": "voiceless"
     },
-    "айтасыз": {
-      "posts": [
-        "rev2gis_34"
-      ],
-      "affixes": [
-        "дар"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "айқайла": {
       "posts": [
         "rev2gis_31"
@@ -75,17 +64,6 @@
       ],
       "affixes": [
         "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "алдырд": {
-      "posts": [
-        "rev2gis_132"
-      ],
-      "affixes": [
-        "ым"
       ],
       "count": 1,
       "harmony": "hard",
@@ -145,41 +123,6 @@
         "да"
       ],
       "count": 3,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "ара": {
-      "posts": [
-        "mangi_qa_00141",
-        "rev2gis_75"
-      ],
-      "affixes": [
-        "да",
-        "сы"
-      ],
-      "count": 2,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "аралық": {
-      "posts": [
-        "rev2gis_92"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "арамыз": {
-      "posts": [
-        "rev2gis_69"
-      ],
-      "affixes": [
-        "да"
-      ],
-      "count": 1,
       "harmony": "hard",
       "coda": "voiced"
     },
@@ -271,17 +214,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "атын": {
-      "posts": [
-        "mangi_qa_00022"
-      ],
-      "affixes": [
-        "да"
-      ],
-      "count": 2,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "атқарма": {
       "posts": [
         "rev2gis_97"
@@ -326,31 +258,9 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "ашад": {
-      "posts": [
-        "mangi_trans_en_kz_00145"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "ашытқ": {
       "posts": [
         "mangi_inst_00090"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiceless"
-    },
-    "ағартуш": {
-      "posts": [
-        "mangi_qa_00032"
       ],
       "affixes": [
         "ы"
@@ -481,51 +391,6 @@
       "harmony": "soft",
       "coda": "voiced"
     },
-    "берд": {
-      "posts": [
-        "4021564081974413652_77725357944"
-      ],
-      "affixes": [
-        "ім"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
-    "берм": {
-      "posts": [
-        "rev2gis_113"
-      ],
-      "affixes": [
-        "еді"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
-    "бермед": {
-      "posts": [
-        "rev2gis_113"
-      ],
-      "affixes": [
-        "ім"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
-    "берс": {
-      "posts": [
-        "rev2gis_101",
-        "rev2gis_9"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 2,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
     "биік": {
       "posts": [
         "rev2gis_94"
@@ -565,17 +430,6 @@
       ],
       "affixes": [
         "қа"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiceless"
-    },
-    "болш": {
-      "posts": [
-        "DTuzUemCE14"
-      ],
-      "affixes": [
-        "ы"
       ],
       "count": 1,
       "harmony": "hard",
@@ -713,17 +567,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "бұрынғ": {
-      "posts": [
-        "rev2gis_133"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "бұтақ": {
       "posts": [
         "DTuzUemCE14"
@@ -743,18 +586,6 @@
         "ге"
       ],
       "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
-    "бөл": {
-      "posts": [
-        "mangi_gram_00069",
-        "mangi_gram_00085"
-      ],
-      "affixes": [
-        "іңіз"
-      ],
-      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     },
@@ -867,28 +698,6 @@
       "count": 1,
       "harmony": "hard",
       "coda": "voiceless"
-    },
-    "даяш": {
-      "posts": [
-        "rev2gis_30"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiceless"
-    },
-    "даяшы": {
-      "posts": [
-        "rev2gis_24"
-      ],
-      "affixes": [
-        "лар"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
     },
     "дегес": {
       "posts": [
@@ -1034,17 +843,6 @@
       "harmony": "soft",
       "coda": "voiceless"
     },
-    "ертеңг": {
-      "posts": [
-        "mangi_inst_00046"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "еті": {
       "posts": [
         "rev2gis_32"
@@ -1062,28 +860,6 @@
       ],
       "affixes": [
         "ның"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "ешк": {
-      "posts": [
-        "DflYgx_DSqT"
-      ],
-      "affixes": [
-        "ім"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
-    "жазд": {
-      "posts": [
-        "rev2gis_119"
-      ],
-      "affixes": [
-        "ым"
       ],
       "count": 1,
       "harmony": "hard",
@@ -1155,35 +931,12 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "жара": {
-      "posts": [
-        "rev2gis_113"
-      ],
-      "affixes": [
-        "ны",
-        "ға"
-      ],
-      "count": 2,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "жарамды": {
       "posts": [
         "rev2gis_113"
       ],
       "affixes": [
         "да"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "жараңыз": {
-      "posts": [
-        "rev2gis_113"
-      ],
-      "affixes": [
-        "дың"
       ],
       "count": 1,
       "harmony": "hard",
@@ -1199,18 +952,6 @@
       "count": 1,
       "harmony": "hard",
       "coda": "voiced"
-    },
-    "жарт": {
-      "posts": [
-        "rev2gis_119",
-        "rev2gis_44"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 2,
-      "harmony": "hard",
-      "coda": "voiceless"
     },
     "жарыс": {
       "posts": [
@@ -1233,17 +974,6 @@
       "count": 1,
       "harmony": "hard",
       "coda": "voiced"
-    },
-    "жауапгершілік": {
-      "posts": [
-        "rev2gis_119"
-      ],
-      "affixes": [
-        "сіз"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
     },
     "жашт": {
       "posts": [
@@ -1322,28 +1052,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "жоғарғ": {
-      "posts": [
-        "rev2gis_99"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "жоқп": {
-      "posts": [
-        "rev2gis_63"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiceless"
-    },
     "жумабаевна": {
       "posts": [
         "rev2gis_75"
@@ -1394,17 +1102,6 @@
       ],
       "affixes": [
         "да"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "жұмысшы": {
-      "posts": [
-        "rev2gis_97"
-      ],
-      "affixes": [
-        "лар"
       ],
       "count": 1,
       "harmony": "hard",
@@ -1500,17 +1197,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "келг": {
-      "posts": [
-        "rev2gis_31"
-      ],
-      "affixes": [
-        "ім"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "келгенімізде": {
       "posts": [
         "rev2gis_43"
@@ -1522,39 +1208,6 @@
       "harmony": "soft",
       "coda": "voiced"
     },
-    "келгес": {
-      "posts": [
-        "rev2gis_113"
-      ],
-      "affixes": [
-        "ің"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
-    "келм": {
-      "posts": [
-        "rev2gis_128"
-      ],
-      "affixes": [
-        "еді"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
-    "келш": {
-      "posts": [
-        "DTuzUemCE14"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
     "кетчуп": {
       "posts": [
         "rev2gis_45"
@@ -1565,17 +1218,6 @@
       "count": 1,
       "harmony": "soft",
       "coda": "voiceless"
-    },
-    "кешег": {
-      "posts": [
-        "rev2gis_21"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
     },
     "кешк": {
       "posts": [
@@ -1654,17 +1296,6 @@
       "harmony": "soft",
       "coda": "voiced"
     },
-    "көрд": {
-      "posts": [
-        "rev2gis_113"
-      ],
-      "affixes": [
-        "ім"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "көрмес": {
       "posts": [
         "rev2gis_117"
@@ -1675,17 +1306,6 @@
       "count": 1,
       "harmony": "soft",
       "coda": "voiceless"
-    },
-    "көрші": {
-      "posts": [
-        "rev2gis_96"
-      ],
-      "affixes": [
-        "лер"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
     },
     "көтермейсіз": {
       "posts": [
@@ -1708,17 +1328,6 @@
       "count": 1,
       "harmony": "soft",
       "coda": "voiced"
-    },
-    "лат": {
-      "posts": [
-        "mangi_qa_00016"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 2,
-      "harmony": "hard",
-      "coda": "voiceless"
     },
     "лекопластер": {
       "posts": [
@@ -2050,18 +1659,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "негіз": {
-      "posts": [
-        "mangi_qa_00032",
-        "mangi_qa_00068"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 2,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "несие": {
       "posts": [
         "rev2gis_30"
@@ -2189,17 +1786,6 @@
       ],
       "affixes": [
         "дан"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "осын": {
-      "posts": [
-        "rev2gis_124"
-      ],
-      "affixes": [
-        "да"
       ],
       "count": 1,
       "harmony": "hard",
@@ -2645,19 +2231,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "септік": {
-      "posts": [
-        "mangi_gram_00057",
-        "mangi_gram_00058",
-        "mangi_gram_00071"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 3,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "серуен": {
       "posts": [
         "mangi_trans_en_kz_00109"
@@ -2768,28 +2341,6 @@
       "harmony": "hard",
       "coda": "voiceless"
     },
-    "соң": {
-      "posts": [
-        "rev2gis_128"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "соңғ": {
-      "posts": [
-        "rev2gis_55"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "стандарт": {
       "posts": [
         "rev2gis_55"
@@ -2867,17 +2418,6 @@
       "harmony": "hard",
       "coda": "voiceless"
     },
-    "сыртқ": {
-      "posts": [
-        "rev2gis_48"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiceless"
-    },
     "сіңдңр": {
       "posts": [
         "rev2gis_79"
@@ -2910,17 +2450,6 @@
       "count": 1,
       "harmony": "soft",
       "coda": "voiceless"
-    },
-    "сұрад": {
-      "posts": [
-        "rev2gis_121"
-      ],
-      "affixes": [
-        "ым"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
     },
     "сұраул": {
       "posts": [
@@ -2966,17 +2495,6 @@
       "harmony": "soft",
       "coda": "voiced"
     },
-    "сөйлесу": {
-      "posts": [
-        "rev2gis_22"
-      ],
-      "affixes": [
-        "ді"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "тазаланба": {
       "posts": [
         "rev2gis_27"
@@ -3010,17 +2528,6 @@
       "harmony": "hard",
       "coda": "voiceless"
     },
-    "тамақғ": {
-      "posts": [
-        "rev2gis_6"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiceless"
-    },
     "тарақ": {
       "posts": [
         "rev2gis_123"
@@ -3041,29 +2548,6 @@
       ],
       "count": 1,
       "harmony": "hard",
-      "coda": "voiced"
-    },
-    "таңғ": {
-      "posts": [
-        "rev2gis_32"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "тег": {
-      "posts": [
-        "rev2gis_31",
-        "rev2gis_43"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 2,
-      "harmony": "soft",
       "coda": "voiced"
     },
     "тесе": {
@@ -3198,17 +2682,6 @@
       "harmony": "soft",
       "coda": "voiceless"
     },
-    "түрк": {
-      "posts": [
-        "mangi_qa_00016"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
     "түрікменс": {
       "posts": [
         "mangi_qa_00124"
@@ -3252,17 +2725,6 @@
       "count": 1,
       "harmony": "hard",
       "coda": "voiceless"
-    },
-    "тұрғ": {
-      "posts": [
-        "mangi_qa_00079"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
     },
     "тұщ": {
       "posts": [
@@ -3585,17 +3047,6 @@
       "harmony": "soft",
       "coda": "voiceless"
     },
-    "ішет": {
-      "posts": [
-        "rev2gis_69"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
     "ғалымжан": {
       "posts": [
         "rev2gis_7"
@@ -3662,28 +3113,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "қалауш": {
-      "posts": [
-        "mangi_qa_00032"
-      ],
-      "affixes": [
-        "ы"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiceless"
-    },
-    "қалд": {
-      "posts": [
-        "rev2gis_133"
-      ],
-      "affixes": [
-        "ым"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "қант": {
       "posts": [
         "rev2gis_33"
@@ -3694,17 +3123,6 @@
       "count": 1,
       "harmony": "hard",
       "coda": "voiceless"
-    },
-    "қаптал": {
-      "posts": [
-        "rev2gis_120"
-      ],
-      "affixes": [
-        "дар"
-      ],
-      "count": 2,
-      "harmony": "hard",
-      "coda": "voiced"
     },
     "қас": {
       "posts": [
@@ -3827,17 +3245,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "қолжет": {
-      "posts": [
-        "rev2gis_36"
-      ],
-      "affixes": [
-        "ім"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
     "қорғау": {
       "posts": [
         "mangi_trans_en_kz_00060"
@@ -3880,19 +3287,6 @@
       ],
       "count": 1,
       "harmony": "hard",
-      "coda": "voiced"
-    },
-    "қызметкер": {
-      "posts": [
-        "rev2gis_15",
-        "rev2gis_31",
-        "rev2gis_8"
-      ],
-      "affixes": [
-        "лер"
-      ],
-      "count": 3,
-      "harmony": "soft",
       "coda": "voiced"
     },
     "қызықпайт": {
@@ -3961,17 +3355,6 @@
       "harmony": "hard",
       "coda": "voiced"
     },
-    "үйренг": {
-      "posts": [
-        "mangi_trans_ru_kz_00092"
-      ],
-      "affixes": [
-        "ім"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "үйрет": {
       "posts": [
         "rev2gis_90"
@@ -3992,40 +3375,6 @@
       ],
       "count": 1,
       "harmony": "soft",
-      "coda": "voiced"
-    },
-    "үшінш": {
-      "posts": [
-        "mangi_inst_00058"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
-    "ұжым": {
-      "posts": [
-        "rev2gis_77"
-      ],
-      "affixes": [
-        "дар",
-        "ы"
-      ],
-      "count": 2,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
-    "ұстад": {
-      "posts": [
-        "rev2gis_120"
-      ],
-      "affixes": [
-        "ым"
-      ],
-      "count": 1,
-      "harmony": "hard",
       "coda": "voiced"
     },
     "ұсын": {
@@ -4127,17 +3476,6 @@
       "harmony": "soft",
       "coda": "voiced"
     },
-    "әкімш": {
-      "posts": [
-        "rev2gis_22"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiceless"
-    },
     "әліпби": {
       "posts": [
         "mangi_qa_00016"
@@ -4160,17 +3498,6 @@
       "harmony": "soft",
       "coda": "voiceless"
     },
-    "әрдай": {
-      "posts": [
-        "rev2gis_36"
-      ],
-      "affixes": [
-        "ым"
-      ],
-      "count": 1,
-      "harmony": "hard",
-      "coda": "voiced"
-    },
     "өзек": {
       "posts": [
         "mangi_inst_00079"
@@ -4182,34 +3509,12 @@
       "harmony": "soft",
       "coda": "voiceless"
     },
-    "өйткен": {
-      "posts": [
-        "mangi_inst_00058"
-      ],
-      "affixes": [
-        "і"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
     "өкінбейсіз": {
       "posts": [
         "rev2gis_130"
       ],
       "affixes": [
         "дер"
-      ],
-      "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
-    "өкінд": {
-      "posts": [
-        "rev2gis_108"
-      ],
-      "affixes": [
-        "ім"
       ],
       "count": 1,
       "harmony": "soft",
@@ -4236,18 +3541,6 @@
       "count": 1,
       "harmony": "soft",
       "coda": "voiceless"
-    },
-    "өнім": {
-      "posts": [
-        "mangi_inst_00090",
-        "rev2gis_21"
-      ],
-      "affixes": [
-        "дер"
-      ],
-      "count": 2,
-      "harmony": "soft",
-      "coda": "voiced"
     },
     "өніңіз": {
       "posts": [
@@ -4279,18 +3572,6 @@
         "дер"
       ],
       "count": 1,
-      "harmony": "soft",
-      "coda": "voiced"
-    },
-    "өтін": {
-      "posts": [
-        "mangi_trans_en_kz_00156",
-        "mangi_trans_ru_kz_00011"
-      ],
-      "affixes": [
-        "е"
-      ],
-      "count": 2,
       "harmony": "soft",
       "coda": "voiced"
     }

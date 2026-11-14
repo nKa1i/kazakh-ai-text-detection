@@ -1,15 +1,15 @@
 {
-  "run_timestamp": "2026-11-14T14:24:29.574857+00:00",
+  "run_timestamp": "2026-11-14T14:44:54.942705+00:00",
   "batches_processed": 1,
   "comments_scored": 42,
   "ai_spam_rejected": 12,
   "human_accepted": 30,
   "promoted_stems": [],
-  "pending_buffer_size": 388,
+  "pending_buffer_size": 324,
   "guard_rejections": [],
   "history": [
     {
-      "run_timestamp": "2026-11-14T14:24:26.637787+00:00",
+      "run_timestamp": "2026-11-14T14:44:51.891256+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 11,
@@ -18,11 +18,11 @@
         "адрес",
         "пост"
       ],
-      "pending_buffer_size": 41,
+      "pending_buffer_size": 37,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-14T14:24:27.072567+00:00",
+      "run_timestamp": "2026-11-14T14:44:52.329460+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 18,
@@ -30,11 +30,11 @@
       "promoted_stems": [
         "лимонад"
       ],
-      "pending_buffer_size": 71,
+      "pending_buffer_size": 64,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-14T14:24:27.439215+00:00",
+      "run_timestamp": "2026-11-14T14:44:52.736430+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 1,
@@ -45,11 +45,11 @@
         "салат",
         "заказ"
       ],
-      "pending_buffer_size": 167,
+      "pending_buffer_size": 142,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-14T14:24:28.022710+00:00",
+      "run_timestamp": "2026-11-14T14:44:53.327780+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 1,
@@ -60,11 +60,11 @@
         "кассир",
         "салон"
       ],
-      "pending_buffer_size": 262,
+      "pending_buffer_size": 219,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-14T14:24:28.729261+00:00",
+      "run_timestamp": "2026-11-14T14:44:54.037989+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 16,
@@ -72,27 +72,27 @@
       "promoted_stems": [
         "стил"
       ],
-      "pending_buffer_size": 308,
+      "pending_buffer_size": 254,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-14T14:24:29.195833+00:00",
+      "run_timestamp": "2026-11-14T14:44:54.557891+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 13,
       "human_accepted": 37,
       "promoted_stems": [],
-      "pending_buffer_size": 360,
+      "pending_buffer_size": 300,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-14T14:24:29.574857+00:00",
+      "run_timestamp": "2026-11-14T14:44:54.942705+00:00",
       "batches_processed": 1,
       "comments_scored": 42,
       "ai_spam_rejected": 12,
       "human_accepted": 30,
       "promoted_stems": [],
-      "pending_buffer_size": 388,
+      "pending_buffer_size": 324,
       "guard_rejections": []
     }
   ]

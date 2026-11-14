@@ -77,11 +77,28 @@ class TestRegressionGuard(unittest.TestCase):
             ("екінш", ["-і"]),
             ("бірінш", ["-і"]),
             ("болғ", ["-ан"]),
+            ("берд", ["-ім"]),
+            ("бермед", ["-ім"]),
+            ("болш", ["-ы"]),
+            ("сыртқ", ["-ы"]),
+            ("берс", ["-і", "-н"]),
+            ("тег", ["-і", "-н"]),
+            ("жоқп", ["-ы", "-н"]),
+            ("таңғ", ["-ы"]),
+            ("ертеңг", ["-і"]),
+            ("келг", ["-ім"]),
         ]
         for stem, peeled in cases:
             self.assertTrue(
                 guard.is_inflected_native_variant(stem, peeled_suffixes=peeled),
                 f"Expected clipped stem '{stem}' + {peeled} to recompose to a native word",
+            )
+
+        # True loanword inflections of 'тег' remain unblocked
+        for allowed_peeled in (["-і"], ["-тер"]):
+            self.assertFalse(
+                guard.is_inflected_native_variant("тег", peeled_suffixes=allowed_peeled),
+                f"Loanword 'тег' + {allowed_peeled} must remain unblocked",
             )
 
     def test_confirmed_and_social_loanwords_are_not_blocked(self):
@@ -160,8 +177,44 @@ class TestRegressionGuard(unittest.TestCase):
 
     def test_causative_t_collision_roots_not_reserved(self):
         guard = RegressionGuard()
-        for non_reserved in ("биле", "сала", "би", "сал"):
+        for non_reserved in ("биле", "би", "сала", "сал", "клиен", "официан", "паке", "сай", "тор", "тег"):
             self.assertFalse(guard.is_reserved_native(non_reserved))
+            self.assertFalse(guard.is_inflected_native_variant(non_reserved))
+
+    def test_systemic_buffer_native_clipped_and_derivation_blocking(self):
+        from src.auto_fst.overlay import COMMON_LOANWORD_ROOTS
+
+        guard = RegressionGuard()
+        must_block = [
+            "берс", "жарт", "септік", "қызметкер", "қызметкерлер",
+            "ара", "бөл", "негіз", "өнім", "өтін",
+            "берд", "бермед", "көрд", "қалд", "жазд", "сұрад",
+            "сыртқ", "бұрынғ", "кешег", "жоғарғ", "үшінш",
+            "болш", "келш", "келг", "сөйлесу", "жұмысшы", "жұмысшылар",
+            "жауапгершілік", "жауапгер", "жауапгерлер",
+        ]
+        for stem in must_block:
+            blocked = guard.is_reserved_native(stem) or guard.is_inflected_native_variant(stem)
+            self.assertTrue(blocked, f"Expected buffer native/clipped stem '{stem}' to be blocked")
+
+        promoted_social = [
+            "адрес", "барбершоп", "заказ", "кассир", "клиент", "лаваш",
+            "лимонад", "мастер", "пост", "салат", "салон", "стил",
+        ]
+        must_allow = (
+            [
+                "суши", "души", "блогер", "бургер", "тег", "тип", "баг",
+                "кола", "бартер", "апельсин",
+            ]
+            + promoted_social
+            + sorted(COMMON_LOANWORD_ROOTS)
+        )
+        for loan in must_allow:
+            self.assertFalse(guard.is_reserved_native(loan), f"Loanword '{loan}' must not be reserved")
+            self.assertFalse(
+                guard.is_inflected_native_variant(loan),
+                f"Loanword '{loan}' must not trigger is_inflected_native_variant()",
+            )
 
     def test_build_native_stoplist_rejects_holdout_benchmark_sources(self):
         from scripts.build_native_stoplist import validate_source_isolation

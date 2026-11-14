@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generated_at": "2026-11-14T14:25:47.960151+00:00",
+  "generated_at": "2026-11-14T14:45:22.807394+00:00",
   "lexicon_path": "data/discovered_lexicon_v2.json",
   "staged_dir": "data/social_staged_v2",
   "total_stems": 12,
@@ -468,7 +468,7 @@
     }
   ],
   "buffer_path": "data/sentinel_buffer_v2.json",
-  "pending_buffer_candidates_count": 388,
+  "pending_buffer_candidates_count": 324,
   "buffer_native_leak_count": 0,
   "top_pending_candidates": [
     {
@@ -479,30 +479,6 @@
         "да"
       ],
       "harmony": "hard",
-      "coda": "voiced",
-      "guard_blocked": false,
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
-    },
-    {
-      "stem": "септік",
-      "distinct_posts": 3,
-      "count": 3,
-      "affixes": [
-        "і"
-      ],
-      "harmony": "soft",
-      "coda": "voiced",
-      "guard_blocked": false,
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
-    },
-    {
-      "stem": "қызметкер",
-      "distinct_posts": 3,
-      "count": 3,
-      "affixes": [
-        "лер"
-      ],
-      "harmony": "soft",
       "coda": "voiced",
       "guard_blocked": false,
       "reviewer_verdict": "PENDING_NATIVE_REVIEW"
@@ -520,48 +496,11 @@
       "reviewer_verdict": "CONFIRMED_LOANWORD"
     },
     {
-      "stem": "ара",
-      "distinct_posts": 2,
-      "count": 2,
-      "affixes": [
-        "да",
-        "сы"
-      ],
-      "harmony": "hard",
-      "coda": "voiced",
-      "guard_blocked": false,
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
-    },
-    {
       "stem": "бармен",
       "distinct_posts": 2,
       "count": 2,
       "affixes": [
         "ге"
-      ],
-      "harmony": "soft",
-      "coda": "voiced",
-      "guard_blocked": false,
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
-    },
-    {
-      "stem": "берс",
-      "distinct_posts": 2,
-      "count": 2,
-      "affixes": [
-        "і"
-      ],
-      "harmony": "soft",
-      "coda": "voiceless",
-      "guard_blocked": false,
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
-    },
-    {
-      "stem": "бөл",
-      "distinct_posts": 2,
-      "count": 2,
-      "affixes": [
-        "іңіз"
       ],
       "harmony": "soft",
       "coda": "voiced",
@@ -581,18 +520,6 @@
       "reviewer_verdict": "PENDING_NATIVE_REVIEW"
     },
     {
-      "stem": "жарт",
-      "distinct_posts": 2,
-      "count": 2,
-      "affixes": [
-        "ы"
-      ],
-      "harmony": "hard",
-      "coda": "voiceless",
-      "guard_blocked": false,
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
-    },
-    {
       "stem": "кадр",
       "distinct_posts": 2,
       "count": 2,
@@ -605,50 +532,124 @@
       "reviewer_verdict": "PENDING_NATIVE_REVIEW"
     },
     {
-      "stem": "негіз",
-      "distinct_posts": 2,
+      "stem": "сайт",
+      "distinct_posts": 1,
       "count": 2,
       "affixes": [
+        "ы"
+      ],
+      "harmony": "hard",
+      "coda": "voiceless",
+      "guard_blocked": false,
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
+    },
+    {
+      "stem": "университет",
+      "distinct_posts": 1,
+      "count": 2,
+      "affixes": [
+        "тер",
         "і"
       ],
       "harmony": "soft",
+      "coda": "voiceless",
+      "guard_blocked": false,
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
+    },
+    {
+      "stem": "эпос",
+      "distinct_posts": 1,
+      "count": 2,
+      "affixes": [
+        "тар",
+        "ы"
+      ],
+      "harmony": "hard",
+      "coda": "voiceless",
+      "guard_blocked": false,
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
+    },
+    {
+      "stem": "админ",
+      "distinct_posts": 1,
+      "count": 1,
+      "affixes": [
+        "нің"
+      ],
+      "harmony": "soft",
+      "coda": "voiced",
+      "guard_blocked": false,
+      "reviewer_verdict": "CONFIRMED_LOANWORD"
+    },
+    {
+      "stem": "айлағ",
+      "distinct_posts": 1,
+      "count": 1,
+      "affixes": [
+        "ы"
+      ],
+      "harmony": "hard",
       "coda": "voiced",
       "guard_blocked": false,
       "reviewer_verdict": "PENDING_NATIVE_REVIEW"
     },
     {
-      "stem": "тег",
-      "distinct_posts": 2,
-      "count": 2,
+      "stem": "айныт",
+      "distinct_posts": 1,
+      "count": 1,
       "affixes": [
-        "і"
+        "ты"
       ],
-      "harmony": "soft",
+      "harmony": "hard",
+      "coda": "voiceless",
+      "guard_blocked": false,
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
+    },
+    {
+      "stem": "айқайла",
+      "distinct_posts": 1,
+      "count": 1,
+      "affixes": [
+        "йды"
+      ],
+      "harmony": "hard",
       "coda": "voiced",
       "guard_blocked": false,
       "reviewer_verdict": "PENDING_NATIVE_REVIEW"
     },
     {
-      "stem": "өнім",
-      "distinct_posts": 2,
-      "count": 2,
+      "stem": "алар",
+      "distinct_posts": 1,
+      "count": 1,
       "affixes": [
-        "дер"
+        "да"
       ],
-      "harmony": "soft",
+      "harmony": "hard",
       "coda": "voiced",
       "guard_blocked": false,
       "reviewer_verdict": "PENDING_NATIVE_REVIEW"
     },
     {
-      "stem": "өтін",
-      "distinct_posts": 2,
-      "count": 2,
+      "stem": "алаң",
+      "distinct_posts": 1,
+      "count": 1,
       "affixes": [
-        "е"
+        "ы"
+      ],
+      "harmony": "hard",
+      "coda": "voiced",
+      "guard_blocked": false,
+      "reviewer_verdict": "PENDING_NATIVE_REVIEW"
+    },
+    {
+      "stem": "алфавит",
+      "distinct_posts": 1,
+      "count": 1,
+      "affixes": [
+        "тер"
       ],
       "harmony": "soft",
-      "coda": "voiced",
+      "coda": "voiceless",
       "guard_blocked": false,
       "reviewer_verdict": "PENDING_NATIVE_REVIEW"
     }

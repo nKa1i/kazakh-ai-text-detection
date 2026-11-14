@@ -241,6 +241,45 @@ class TestAutoFSTInducer(unittest.TestCase):
         for forbidden in ("барам", "берем", "жүрм", "өтінем", "вмес", "еке", "бар", "бер", "жүр", "екен", "лимон", "лимона"):
             self.assertNotIn(forbidden, induced_stems, f"False stem '{forbidden}' leaked into induced stems")
 
+    def test_past_1sg_imperative_peeling_and_loanword_preservation(self):
+        native_verb_expectations = {
+            "бердім": ("бер", ["ді", "м"]),
+            "көрдім": ("көр", ["ді", "м"]),
+            "қалдым": ("қал", ["ды", "м"]),
+            "бермедім": ("бер", ["ме", "ді", "м"]),
+            "берсін": ("бер", ["сін"]),
+            "болсын": ("бол", ["сын"]),
+        }
+        for tok, (exp_stem, exp_sfx) in native_verb_expectations.items():
+            res = self.inducer.induce_stem(tok)
+            self.assertIsNotNone(res, f"Expected '{tok}' to peel cleanly to '{exp_stem}'")
+            self.assertEqual(res.stem, exp_stem)
+            self.assertEqual(res.suffixes, exp_sfx)
+            self.assertTrue(
+                self.inducer.guard.is_reserved_native(res.stem),
+                f"Peeled verb stem '{res.stem}' from '{tok}' must be caught by RegressionGuard",
+            )
+
+        for bare_loan in ("апельсин", "термин", "кассир"):
+            self.assertIsNone(
+                self.inducer.induce_stem(bare_loan),
+                f"Loanword '{bare_loan}' must not be mis-sliced",
+            )
+
+        loan_inflection_cases = {
+            "лимонадтары": "лимонад",
+            "лимонадым": "лимонад",
+            "адресі": "адрес",
+            "клиенттері": "клиент",
+            "стилімді": "стил",
+            "постым": "пост",
+            "тестім": "тест",
+        }
+        for tok, exp_stem in loan_inflection_cases.items():
+            res = self.inducer.induce_stem(tok)
+            self.assertIsNotNone(res, f"Loanword inflection '{tok}' should peel cleanly")
+            self.assertEqual(res.stem, exp_stem)
+
 
 if __name__ == '__main__':
     unittest.main()
