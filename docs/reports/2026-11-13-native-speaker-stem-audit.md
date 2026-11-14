@@ -1,6 +1,6 @@
 # Track 1 Native-Speaker Stem Audit Worksheet
 
-- Generated at: `2026-11-14T14:16:14.546596+00:00`
+- Generated at: `2026-11-14T14:19:03.725148+00:00`
 - Lexicon source: `data/discovered_lexicon.json`
 - Staged corpus: `data/threads_staged`
 - Total promoted stems: **10**

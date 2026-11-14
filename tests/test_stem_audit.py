@@ -18,6 +18,7 @@ if PROJECT_ROOT not in sys.path:
 
 from src.auto_fst.stem_audit import (
     CONFIRMED_NATIVE_SPEAKER_VERDICTS,
+    _collect_snippets_for_stem,
     _load_all_staged_records,
     _preliminary_classification_and_note,
     build_native_speaker_stem_audit,
@@ -49,7 +50,7 @@ class TestStemAuditVerdicts(unittest.TestCase):
         rescued_loanwords = {
             "адрес", "лимонад", "курьер", "сервис", "касса", "бонус", "донер",
             "пицца", "кофе", "суши", "такси", "чек", "пакет", "меню", "шеф",
-            "кафе", "хостес", "администратор", "менеджер", "бариста", "терминал",
+            "кафе", "хостес", "админ", "администратор", "менеджер", "бариста", "терминал",
         }
 
         for stem in v1_loanwords | v2_pre_hardening_loanwords | rescued_loanwords:
@@ -429,6 +430,187 @@ class TestStemAuditVerdicts(unittest.TestCase):
             for item in payload["stems"]:
                 self.assertEqual(item["preliminary_classification"], "genuine_loanword")
                 self.assertNotIn("requires native", item["linguistic_note"].lower())
+
+    def test_collect_snippets_prioritizes_preferred_posts_without_unrelated_fallback(self):
+        comments = [
+            {
+                "batch_id": "b1",
+                "comment_id": "c_other_match",
+                "post_id": "post_other",
+                "text": "Баристалар таңертең келді",
+                "tokens": ["баристалар", "таңертең", "келді"],
+            },
+            {
+                "batch_id": "b1",
+                "comment_id": "c_pref_unrelated",
+                "post_id": "post_pref",
+                "text": "Бүгін ауа райы тамаша",
+                "tokens": ["бүгін", "ауа", "райы", "тамаша"],
+            },
+            {
+                "batch_id": "b1",
+                "comment_id": "c_pref_match",
+                "post_id": "post_pref",
+                "text": "Жаңа бариста өте жақсы кофе дайындайды",
+                "tokens": ["жаңа", "бариста", "өте", "жақсы", "кофе", "дайындайды"],
+            },
+        ]
+
+        snippets = _collect_snippets_for_stem(
+            "бариста",
+            comments,
+            limit=2,
+            preferred_post_ids={"post_pref"},
+        )
+        self.assertEqual([s["comment_id"] for s in snippets], ["c_pref_match", "c_other_match"])
+
+        # When preferred post has ONLY an unrelated comment, never return it as a blind fallback
+        no_match_snippets = _collect_snippets_for_stem(
+            "терминал",
+            comments,
+            limit=2,
+            preferred_post_ids={"post_pref"},
+        )
+        self.assertEqual(no_match_snippets, [])
+
+        # End-to-end check with buffer_path + staged dir verifying prioritization, no blind fallback,
+        # and merging of missing buffer affixes into observed_affixes
+        with tempfile.TemporaryDirectory() as tmpdir:
+            staged_dir = os.path.join(tmpdir, "staged")
+            os.makedirs(staged_dir, exist_ok=True)
+            with open(os.path.join(staged_dir, "batch_001.json"), "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "batch_id": "batch_001",
+                        "verified": True,
+                        "items": [
+                            {
+                                "comment_id": "c_other",
+                                "post_id": "post_other",
+                                "text_anonymized": "Баристалар таңертең келді",
+                                "verified": True,
+                                "discarded": False,
+                            },
+                            {
+                                "comment_id": "c_pref_unrel",
+                                "post_id": "post_pref",
+                                "text_anonymized": "Бүгін ауа райы тамаша",
+                                "verified": True,
+                                "discarded": False,
+                            },
+                            {
+                                "comment_id": "c_pref_hit",
+                                "post_id": "post_pref",
+                                "text_anonymized": "Жаңа бариста өте жақсы кофе дайындайды",
+                                "verified": True,
+                                "discarded": False,
+                            },
+                        ],
+                    },
+                    f,
+                    ensure_ascii=False,
+                )
+            lex_path = os.path.join(tmpdir, "lex.json")
+            buf_path = os.path.join(tmpdir, "buf.json")
+            with open(lex_path, "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "version": "1.0.0",
+                        "roots": {
+                            "бариста": {
+                                "harmony": "hard",
+                                "coda": "voiced",
+                                "promotion_rule": "cross_post_recurrence",
+                                "occurrences": 2,
+                                "distinct_posts": 2,
+                                "observed_affixes": ["лар"],
+                            },
+                            "терминал": {
+                                "harmony": "hard",
+                                "coda": "voiced",
+                                "promotion_rule": "cross_post_recurrence",
+                                "occurrences": 2,
+                                "distinct_posts": 2,
+                                "observed_affixes": ["да"],
+                            },
+                        },
+                    },
+                    f,
+                    ensure_ascii=False,
+                )
+            with open(buf_path, "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "version": "1.0.0",
+                        "candidates": {
+                            "бариста": {
+                                "posts": ["post_pref"],
+                                "affixes": ["лар", "мен"],
+                                "count": 2,
+                                "harmony": "hard",
+                                "coda": "voiced",
+                            },
+                            "терминал": {
+                                "posts": ["post_pref"],
+                                "affixes": ["да"],
+                                "count": 1,
+                                "harmony": "hard",
+                                "coda": "voiced",
+                            },
+                        },
+                    },
+                    f,
+                    ensure_ascii=False,
+                )
+
+            payload = export_stem_audit(
+                lexicon_path=lex_path,
+                staged_dir=staged_dir,
+                buffer_path=buf_path,
+                json_out_path=os.path.join(tmpdir, "audit.json"),
+                md_out_path=os.path.join(tmpdir, "audit.md"),
+            )
+            by_stem = {e["stem"]: e for e in payload["stems"]}
+            self.assertEqual(
+                [s["comment_id"] for s in by_stem["бариста"]["context_snippets"]],
+                ["c_pref_hit", "c_other"],
+            )
+            self.assertEqual(by_stem["бариста"]["observed_affixes"], ["лар", "мен"])
+            self.assertEqual(by_stem["терминал"]["context_snippets"], [])
+
+    def test_collect_snippets_matches_voiced_stem_alternations(self):
+        comments = [
+            {
+                "batch_id": "b1",
+                "comment_id": "c_sheber",
+                "post_id": "p1",
+                "text": "Олардың шеберлігі өте жоғары деңгейде",
+                "tokens": ["олардың", "шеберлігі", "өте", "жоғары", "деңгейде"],
+            },
+            {
+                "batch_id": "b1",
+                "comment_id": "c_urpaq",
+                "post_id": "p2",
+                "text": "Жас ұрпағымызды қолдауымыз керек",
+                "tokens": ["жас", "ұрпағымызды", "қолдауымыз", "керек"],
+            },
+            {
+                "batch_id": "b1",
+                "comment_id": "c_kitap",
+                "post_id": "p3",
+                "text": "Бұл кітабы өте қызықты екен",
+                "tokens": ["бұл", "кітабы", "өте", "қызықты", "екен"],
+            },
+        ]
+
+        sheber_snips = _collect_snippets_for_stem("шеберлік", comments, limit=2)
+        self.assertEqual([s["comment_id"] for s in sheber_snips], ["c_sheber"])
+
+        urpaq_snips = _collect_snippets_for_stem("ұрпақ", comments, limit=2)
+        self.assertEqual([s["comment_id"] for s in urpaq_snips], ["c_urpaq"])
+
+        kitap_snips = _collect_snippets_for_stem("кітап", comments, limit=2)
+        self.assertEqual([s["comment_id"] for s in kitap_snips], ["c_kitap"])
 
     def test_build_native_speaker_stem_audit_preserves_legacy_pending_default(self):
         with tempfile.TemporaryDirectory() as tmpdir:

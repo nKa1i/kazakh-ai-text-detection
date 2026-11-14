@@ -753,16 +753,38 @@ def _preliminary_classification_and_note(
     )
 
 
+_STEM_VOICING_MAP: Dict[str, str] = {
+    "қ": "ғ",
+    "к": "г",
+    "п": "б",
+}
+
+
 def _collect_snippets_for_stem(
     stem: str,
     comments: List[Dict[str, Any]],
     limit: int = 2,
     preferred_post_ids: Optional[Set[str]] = None,
 ) -> List[Dict[str, str]]:
-    """Collect up to `limit` unique verified context snippets matching `stem`."""
+    """
+    Collect up to `limit` unique verified context snippets matching `stem`
+    (or its voiced stem-final alternation `қ->ғ`, `к->г`, `п->б` for stems >= 3 chars).
+    `preferred_post_ids` prioritizes matching comments from those posts first,
+    without ever falling back to unrelated comments that lack the stem.
+    """
     stem_lower = stem.strip().lower()
+    if not stem_lower:
+        return []
+
+    prefixes = [stem_lower]
+    if len(stem_lower) >= 3 and stem_lower[-1] in _STEM_VOICING_MAP:
+        prefixes.append(stem_lower[:-1] + _STEM_VOICING_MAP[stem_lower[-1]])
+
     snippets: List[Dict[str, str]] = []
     seen_texts: Set[str] = set()
+
+    def _matches_tokens(tokens: Sequence[str]) -> bool:
+        return any(tok.startswith(prefix) for tok in tokens for prefix in prefixes)
 
     def _append_comment(c: Dict[str, Any]) -> None:
         seen_texts.add(c["text"])
@@ -779,7 +801,7 @@ def _collect_snippets_for_stem(
         for c in comments:
             if c["text"] in seen_texts or c["post_id"] not in preferred_post_ids:
                 continue
-            if any(tok == stem_lower or tok.startswith(stem_lower) for tok in c["tokens"]):
+            if _matches_tokens(c["tokens"]):
                 _append_comment(c)
                 if len(snippets) >= limit:
                     return snippets
@@ -787,19 +809,10 @@ def _collect_snippets_for_stem(
     for c in comments:
         if c["text"] in seen_texts:
             continue
-        if any(tok == stem_lower or tok.startswith(stem_lower) for tok in c["tokens"]):
+        if _matches_tokens(c["tokens"]):
             _append_comment(c)
             if len(snippets) >= limit:
                 return snippets
-
-    if preferred_post_ids:
-        for c in comments:
-            if c["text"] in seen_texts:
-                continue
-            if c["post_id"] in preferred_post_ids:
-                _append_comment(c)
-                if len(snippets) >= limit:
-                    break
 
     return snippets
 
@@ -981,7 +994,11 @@ def build_native_speaker_stem_audit(
         if isinstance(buf_entry, dict):
             posts_list = buf_entry.get("posts") or []
             preferred_posts = {str(p) for p in posts_list if p}
-            buf_affixes = ", ".join(buf_entry.get("affixes") or []) or "-"
+            buf_affix_list = [str(a) for a in (buf_entry.get("affixes") or []) if str(a).strip()]
+            for a in buf_affix_list:
+                if a not in observed_affixes:
+                    observed_affixes.append(a)
+            buf_affixes = ", ".join(buf_affix_list) or "-"
             note = (
                 f"{note} [Buffer metadata: count={buf_entry.get('count', 0)}, "
                 f"distinct_posts={buf_entry.get('distinct_posts', 0)}, affixes={buf_affixes}]"
