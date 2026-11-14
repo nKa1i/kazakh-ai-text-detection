@@ -491,61 +491,120 @@ def train_dual_stream_detector(
     alpha_kd = float(alpha_kd)
     T_kd = float(temperature_kd)
 
+    # 5.5 Pre-encode all training inputs once to accelerate multi-epoch training
+    all_train_texts = [str(r.get("text") or "") for r in train_records]
+    full_tok_res = tokenizer(all_train_texts, max_length=max_seq_len, return_tensors="pt")
+    train_input_ids = full_tok_res["input_ids"].to(device)
+    train_attention_mask = full_tok_res["attention_mask"].to(device)
+
+    full_morph_batch = morpheme_tokenizer.batch_encode(all_train_texts, max_length=max_seq_len)
+    if not isinstance(full_morph_batch, torch.Tensor):
+        train_morph_ids = torch.tensor(full_morph_batch, dtype=torch.long, device=device)
+    else:
+        train_morph_ids = full_morph_batch.to(device)
+
+    if ling_feat_dim > 0:
+        from models.stylometric_features import extract_stylometric_matrix
+        full_ling_mat = extract_stylometric_matrix(
+            all_train_texts,
+            fst_overlay=getattr(morpheme_tokenizer, "fst", None),
+            mean=ling_mean_list,
+            std=ling_std_list,
+        )
+        train_ling_feats = torch.tensor(full_ling_mat, dtype=torch.float32, device=device)
+    else:
+        train_ling_feats = None
+
+    train_labels = torch.tensor(
+        [int(r.get("label", 0)) for r in train_records], dtype=torch.long, device=device
+    )
+
+    if use_genre_balance and id_to_weight is not None:
+        train_weights = torch.tensor(
+            [id_to_weight.get(str(r.get("id", "")), 1.0) for r in train_records],
+            dtype=torch.float32,
+            device=device,
+        )
+    else:
+        train_weights = None
+
+    # Pre-cache teacher logits and features for all training records if available
+    train_t_logits = None
+    if teacher_cache is not None and "id_to_oof_logit" in teacher_cache:
+        id_to_oof = teacher_cache["id_to_oof_logit"]
+        cached_t_logits = []
+        for r in train_records:
+            rid = str(r.get("id", ""))
+            if rid in id_to_oof:
+                cached_t_logits.append(id_to_oof[rid])
+            else:
+                lbl = int(r.get("label", 0))
+                cached_t_logits.append([-2.0, 2.0] if lbl == 1 else [2.0, -2.0])
+        train_t_logits = torch.tensor(np.array(cached_t_logits), dtype=torch.float32, device=device)
+    elif teacher_probs is not None:
+        cached_t_probs = [
+            float(teacher_probs.get(r.get("id", ""), float(r.get("label", 0))))
+            for r in train_records
+        ]
+        t_arr = np.array([[1.0 - p, p] for p in cached_t_probs], dtype=np.float32)
+        log_teacher = np.log(np.clip(t_arr, 1e-7, 1.0))
+        train_t_logits = torch.tensor(log_teacher, dtype=torch.float32, device=device)
+
+    train_t_feats = None
+    if teacher_cache is not None and "id_to_feature" in teacher_cache and lambda_feat > 0.0:
+        id_to_feat = teacher_cache["id_to_feature"]
+        t_dim = int(teacher_cache.get("teacher_dim", 768))
+        cached_t_feats = []
+        for r in train_records:
+            rid = str(r.get("id", ""))
+            if rid in id_to_feat:
+                cached_t_feats.append(id_to_feat[rid])
+            else:
+                cached_t_feats.append(np.zeros((t_dim,), dtype=np.float32))
+        t_feats_raw = torch.tensor(np.array(cached_t_feats), dtype=torch.float32, device=device)
+        train_t_feats = F.normalize(t_feats_raw, p=2, dim=-1)
+
     epoch_rng = random.Random(seed)
+    n_train_records = len(train_records)
 
     for epoch in range(epochs):
         model.train()
-        shuffled_train = list(train_records)
-        epoch_rng.shuffle(shuffled_train)
+        indices = list(range(n_train_records))
+        epoch_rng.shuffle(indices)
 
         epoch_loss_sum = 0.0
         n_train_batches = 0
 
-        for i in range(0, len(shuffled_train), batch_size):
-            chunk = shuffled_train[i : i + batch_size]
-            b_texts = [str(r.get("text") or "") for r in chunk]
-            b_labels = torch.tensor(
-                [int(r.get("label", 0)) for r in chunk], dtype=torch.long, device=device
-            )
+        for i in range(0, n_train_records, batch_size):
+            chunk_indices = indices[i : i + batch_size]
+            idx_t = torch.tensor(chunk_indices, dtype=torch.long, device=device)
 
-            tok_res = tokenizer(b_texts, max_length=max_seq_len, return_tensors="pt")
-            input_ids = tok_res["input_ids"].to(device)
-            attention_mask = tok_res["attention_mask"].to(device)
+            b_input_ids = train_input_ids[idx_t]
+            b_attention_mask = train_attention_mask[idx_t]
+            b_morph_ids = train_morph_ids[idx_t]
+            b_labels = train_labels[idx_t]
 
             if token_dropout_prob > 0.0:
-                input_ids = input_ids.clone()
-                non_special = (input_ids > 3) & (attention_mask == 1)
-                drop_mask = (torch.rand_like(input_ids, dtype=torch.float32) < token_dropout_prob) & non_special
-                input_ids[drop_mask] = 3
-
-            morph_batch = morpheme_tokenizer.batch_encode(b_texts, max_length=max_seq_len)
-            if not isinstance(morph_batch, torch.Tensor):
-                morph_ids = torch.tensor(morph_batch, dtype=torch.long, device=device)
-            else:
-                morph_ids = morph_batch.to(device)
+                b_input_ids = b_input_ids.clone()
+                non_special = (b_input_ids > 3) & (b_attention_mask == 1)
+                drop_mask = (torch.rand_like(b_input_ids, dtype=torch.float32) < token_dropout_prob) & non_special
+                b_input_ids[drop_mask] = 3
 
             kwargs: Dict[str, Any] = {}
-            if ling_feat_dim > 0:
-                from models.stylometric_features import extract_stylometric_matrix
-                b_ling_mat = extract_stylometric_matrix(
-                    b_texts,
-                    fst_overlay=getattr(morpheme_tokenizer, "fst", None),
-                    mean=ling_mean_list,
-                    std=ling_std_list,
-                )
-                kwargs["ling_feats"] = torch.tensor(b_ling_mat, dtype=torch.float32, device=device)
+            if ling_feat_dim > 0 and train_ling_feats is not None:
+                kwargs["ling_feats"] = train_ling_feats[idx_t]
 
             optimizer.zero_grad()
             out = model(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                morpheme_ids=morph_ids,
+                input_ids=b_input_ids,
+                attention_mask=b_attention_mask,
+                morpheme_ids=b_morph_ids,
                 labels=b_labels,
                 **kwargs,
             )
 
-            if use_genre_balance and id_to_weight is not None:
-                b_w = torch.tensor([id_to_weight.get(str(r.get("id", "")), 1.0) for r in chunk], dtype=torch.float32, device=device)
+            if use_genre_balance and train_weights is not None:
+                b_w = train_weights[idx_t]
                 unreduced_ce = F.cross_entropy(out["logits"], b_labels, reduction="none")
                 ce_loss = (unreduced_ce * b_w).sum() / torch.clamp(b_w.sum(), min=1e-6)
             else:
@@ -553,36 +612,9 @@ def train_dual_stream_detector(
 
             supcon_loss = out.get("supcon_loss", 0.0)
 
-            if teacher_cache is not None and "id_to_oof_logit" in teacher_cache:
-                id_to_oof = teacher_cache["id_to_oof_logit"]
-                b_t_logits = []
-                for r in chunk:
-                    rid = str(r.get("id", ""))
-                    if rid in id_to_oof:
-                        b_t_logits.append(id_to_oof[rid])
-                    else:
-                        lbl = int(r.get("label", 0))
-                        b_t_logits.append([-2.0, 2.0] if lbl == 1 else [2.0, -2.0])
-                t_logits_t = torch.tensor(np.array(b_t_logits), dtype=torch.float32, device=device)
+            if train_t_logits is not None:
+                t_logits_t = train_t_logits[idx_t]
                 soft_teacher = F.softmax(t_logits_t / T_kd, dim=-1)
-                loss_kd = F.kl_div(
-                    F.log_softmax(out["logits"] / T_kd, dim=-1),
-                    soft_teacher,
-                    reduction="batchmean",
-                ) * (T_kd * T_kd)
-                cls_loss = (1.0 - alpha_kd) * ce_loss + alpha_kd * loss_kd
-            elif teacher_probs is not None:
-                b_teachers = [
-                    float(teacher_probs.get(r.get("id", ""), float(r.get("label", 0))))
-                    for r in chunk
-                ]
-                teacher_t = torch.tensor(
-                    [[1.0 - p, p] for p in b_teachers],
-                    dtype=torch.float32,
-                    device=device,
-                )
-                log_teacher = torch.log(torch.clamp(teacher_t, min=1e-7))
-                soft_teacher = F.softmax(log_teacher / T_kd, dim=-1)
                 loss_kd = F.kl_div(
                     F.log_softmax(out["logits"] / T_kd, dim=-1),
                     soft_teacher,
@@ -594,23 +626,8 @@ def train_dual_stream_detector(
 
             batch_loss = cls_loss + lambda_supcon * supcon_loss
 
-            if (
-                teacher_cache is not None
-                and "id_to_feature" in teacher_cache
-                and lambda_feat > 0.0
-                and "teacher_pred" in out
-            ):
-                id_to_feat = teacher_cache["id_to_feature"]
-                t_dim = int(teacher_cache.get("teacher_dim", 768))
-                b_t_feats = []
-                for r in chunk:
-                    rid = str(r.get("id", ""))
-                    if rid in id_to_feat:
-                        b_t_feats.append(id_to_feat[rid])
-                    else:
-                        b_t_feats.append(np.zeros((t_dim,), dtype=np.float32))
-                t_feats = torch.tensor(np.array(b_t_feats), dtype=torch.float32, device=device)
-                t_feats = F.normalize(t_feats, p=2, dim=-1)
+            if train_t_feats is not None and "teacher_pred" in out:
+                t_feats = train_t_feats[idx_t]
                 s_feats = out["teacher_pred"]
                 cos_dist = (1.0 - (s_feats * t_feats).sum(dim=-1)).mean()
                 l1_dist = F.smooth_l1_loss(s_feats, t_feats)
