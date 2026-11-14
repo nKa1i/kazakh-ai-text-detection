@@ -21,15 +21,24 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
 try:
-    from models.stylometric_features import extract_stylometric_matrix
+    from models.stylometric_features import (
+        STYLOMETRIC_FEATURE_DIM,
+        extract_stylometric_matrix,
+    )
 except ImportError:
     try:
-        from stylometric_features import extract_stylometric_matrix
+        from stylometric_features import (
+            STYLOMETRIC_FEATURE_DIM,
+            extract_stylometric_matrix,
+        )
     except ImportError:
         _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
         if _ROOT not in sys.path:
             sys.path.insert(0, _ROOT)
-        from models.stylometric_features import extract_stylometric_matrix
+        from models.stylometric_features import (
+            STYLOMETRIC_FEATURE_DIM,
+            extract_stylometric_matrix,
+        )
 
 DEFAULT_TEACHER_MODEL = "kz-transformers/kaz-roberta-conversational"
 
@@ -45,27 +54,20 @@ def _load_held_out_hashes(root_dir: str) -> set[str]:
     if os.path.isfile(test_csv):
         with open(test_csv, "r", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                h = str(r.get("sha256") or "").strip()
-                if not h:
-                    h = _sha256_text(r.get("text", ""))
-                if h:
-                    hashes.add(h)
+                if r.get("sha256"):
+                    hashes.add(str(r["sha256"]).strip())
+                if r.get("text"):
+                    hashes.add(_sha256_text(r["text"]))
     if os.path.isfile(cd_json):
         with open(cd_json, "r", encoding="utf-8") as f:
             data = json.load(f)
-            if isinstance(data, list):
-                items = data
-            elif isinstance(data, dict):
-                items = data.get("samples", data.get("items", data.get("records", [])))
-            else:
-                items = []
+            items = data if isinstance(data, list) else data.get("samples", [])
             for r in items:
                 if isinstance(r, dict):
-                    h = str(r.get("sha256") or "").strip()
-                    if not h:
-                        h = _sha256_text(r.get("text", ""))
-                    if h:
-                        hashes.add(h)
+                    if r.get("sha256"):
+                        hashes.add(str(r["sha256"]).strip())
+                    if r.get("text"):
+                        hashes.add(_sha256_text(r["text"]))
     return hashes
 
 
@@ -82,7 +84,12 @@ def validate_teacher_source_isolation(train_csv_path: str, root_dir: Optional[st
     with open(train_csv_path, "r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     held_hashes = _load_held_out_hashes(root_dir)
-    train_hashes = {str(r.get("sha256") or _sha256_text(r.get("text", ""))) for r in rows}
+    train_hashes: set[str] = set()
+    for r in rows:
+        if r.get("sha256"):
+            train_hashes.add(str(r["sha256"]).strip())
+        if r.get("text"):
+            train_hashes.add(_sha256_text(r["text"]))
     overlap = train_hashes & held_hashes
     if overlap:
         raise ValueError(f"Detected {len(overlap)} overlapping hashes between {train_csv_path} and held-out splits")
@@ -111,9 +118,10 @@ def extract_kazroberta_embeddings(
 
     model.eval()
     all_vecs: List[np.ndarray] = []
+    bs = max(1, int(batch_size))
     with torch.no_grad():
-        for start in range(0, len(texts), max(1, int(batch_size))):
-            batch = [str(t or "") for t in texts[start : start + batch_size]]
+        for start in range(0, len(texts), bs):
+            batch = [str(t or "") for t in texts[start : start + bs]]
             enc = tok(batch, padding=True, truncation=True, max_length=int(max_length), return_tensors="pt")
             out = model(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"])
             hidden = out.last_hidden_state
@@ -153,30 +161,49 @@ def build_oof_teacher_cache(
     dim = int(tr_emb.shape[1]) if tr_emb.shape[0] > 0 else 768
     va_emb = fn(va_texts).astype(np.float32) if len(va_texts) > 0 else np.zeros((0, dim), dtype=np.float32)
 
-    tr_sty = extract_stylometric_matrix(tr_texts).astype(np.float32) if len(tr_texts) > 0 else np.zeros((0, 24), dtype=np.float32)
-    va_sty = extract_stylometric_matrix(va_texts).astype(np.float32) if len(va_texts) > 0 else np.zeros((0, 24), dtype=np.float32)
+    tr_sty = extract_stylometric_matrix(tr_texts).astype(np.float32) if len(tr_texts) > 0 else np.zeros((0, STYLOMETRIC_FEATURE_DIM), dtype=np.float32)
+    va_sty = extract_stylometric_matrix(va_texts).astype(np.float32) if len(va_texts) > 0 else np.zeros((0, STYLOMETRIC_FEATURE_DIM), dtype=np.float32)
 
-    X_tr = np.hstack([tr_emb, tr_sty]) if len(tr_texts) > 0 else np.zeros((0, dim + 24), dtype=np.float32)
-    X_va = np.hstack([va_emb, va_sty]) if len(va_texts) > 0 else np.zeros((0, dim + 24), dtype=np.float32)
+    X_tr = np.hstack([tr_emb, tr_sty]) if len(tr_texts) > 0 else np.zeros((0, dim + STYLOMETRIC_FEATURE_DIM), dtype=np.float32)
+    X_va = np.hstack([va_emb, va_sty]) if len(va_texts) > 0 else np.zeros((0, dim + STYLOMETRIC_FEATURE_DIM), dtype=np.float32)
 
     oof_probs = np.zeros(len(train_records), dtype=np.float64)
     val_prob_folds = np.zeros(len(val_records), dtype=np.float64)
 
-    if len(train_records) > 0 and len(np.unique(y_tr)) > 1:
-        n_splits_actual = max(2, min(int(n_splits), int(np.min(np.bincount(y_tr)))))
-        skf = StratifiedKFold(n_splits=n_splits_actual, shuffle=True, random_state=int(seed))
-        for tr_idx, hold_idx in skf.split(X_tr, y_tr):
-            scaler = StandardScaler()
-            X_f_tr = scaler.fit_transform(X_tr[tr_idx])
-            X_f_hold = scaler.transform(X_tr[hold_idx])
-            clf = LogisticRegression(C=float(C_reg), max_iter=1000, random_state=int(seed))
-            clf.fit(X_f_tr, y_tr[tr_idx])
-            classes = list(clf.classes_)
-            pos_col = classes.index(1) if 1 in classes else 0
-            oof_probs[hold_idx] = clf.predict_proba(X_f_hold)[:, pos_col]
-            if len(va_texts) > 0:
-                X_f_va = scaler.transform(X_va)
-                val_prob_folds += clf.predict_proba(X_f_va)[:, pos_col] / float(n_splits_actual)
+    if len(train_records) > 0:
+        unique_classes = np.unique(y_tr)
+        if len(unique_classes) < 2:
+            prior = float(np.mean(y_tr))
+            oof_probs.fill(prior)
+            val_prob_folds.fill(prior)
+        else:
+            min_class_count = int(np.min(np.bincount(y_tr)))
+            if min_class_count < 2:
+                scaler = StandardScaler()
+                X_f_tr = scaler.fit_transform(X_tr)
+                clf = LogisticRegression(C=float(C_reg), max_iter=1000, random_state=int(seed))
+                clf.fit(X_f_tr, y_tr)
+                classes = list(clf.classes_)
+                pos_col = classes.index(1) if 1 in classes else 0
+                oof_probs = clf.predict_proba(X_f_tr)[:, pos_col]
+                if len(va_texts) > 0:
+                    X_f_va = scaler.transform(X_va)
+                    val_prob_folds = clf.predict_proba(X_f_va)[:, pos_col]
+            else:
+                n_splits_actual = max(2, min(int(n_splits), min_class_count))
+                skf = StratifiedKFold(n_splits=n_splits_actual, shuffle=True, random_state=int(seed))
+                for tr_idx, hold_idx in skf.split(X_tr, y_tr):
+                    scaler = StandardScaler()
+                    X_f_tr = scaler.fit_transform(X_tr[tr_idx])
+                    X_f_hold = scaler.transform(X_tr[hold_idx])
+                    clf = LogisticRegression(C=float(C_reg), max_iter=1000, random_state=int(seed))
+                    clf.fit(X_f_tr, y_tr[tr_idx])
+                    classes = list(clf.classes_)
+                    pos_col = classes.index(1) if 1 in classes else 0
+                    oof_probs[hold_idx] = clf.predict_proba(X_f_hold)[:, pos_col]
+                    if len(va_texts) > 0:
+                        X_f_va = scaler.transform(X_va)
+                        val_prob_folds += clf.predict_proba(X_f_va)[:, pos_col] / float(n_splits_actual)
 
     tr_oof_logits = _binary_margin_to_2class_logits(oof_probs)
     va_probe_logits = _binary_margin_to_2class_logits(val_prob_folds) if len(va_texts) > 0 else np.zeros((0, 2), dtype=np.float32)
