@@ -138,6 +138,8 @@ class TestRegressionGuard(unittest.TestCase):
             "тиіс", "ішінде", "кезінде", "аясында", "алдын", "пайда",
             "толық", "қайта", "атап", "бастап", "әлеуметтік",
             "оның", "оны", "бұған", "бұдан", "бүгінгі", "пен",
+            "жігіт", "жігіттер", "сату", "сатушы", "сатушылар", "күтуші",
+            "сырт", "ұрпақ", "ұрпағы", "дайында", "дайындау",
         ]
         for stem in corpus_and_social_native:
             blocked = guard.is_reserved_native(stem) or guard.is_inflected_native_variant(stem)

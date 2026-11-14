@@ -1,320 +1,99 @@
 {
-  "run_timestamp": "2026-11-14T06:24:32.466418+00:00",
+  "run_timestamp": "2026-11-14T14:24:29.574857+00:00",
   "batches_processed": 1,
   "comments_scored": 42,
   "ai_spam_rejected": 12,
   "human_accepted": 30,
   "promoted_stems": [],
-  "pending_buffer_size": 510,
-  "guard_rejections": [
-    [
-      "жаса",
-      "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-    ],
-    [
-      "жасал",
-      "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-    ]
-  ],
+  "pending_buffer_size": 388,
+  "guard_rejections": [],
   "history": [
     {
-      "run_timestamp": "2026-11-13T12:01:16.754682+00:00",
+      "run_timestamp": "2026-11-14T14:24:26.637787+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 11,
       "human_accepted": 39,
       "promoted_stems": [
-        "біреу",
-        "болғ"
+        "адрес",
+        "пост"
       ],
-      "pending_buffer_size": 67,
+      "pending_buffer_size": 41,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-13T12:01:17.234965+00:00",
+      "run_timestamp": "2026-11-14T14:24:27.072567+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 18,
       "human_accepted": 32,
       "promoted_stems": [
-        "тамақ",
-        "дәм",
-        "ресторан"
+        "лимонад"
       ],
-      "pending_buffer_size": 114,
+      "pending_buffer_size": 71,
       "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-13T12:01:17.736274+00:00",
+      "run_timestamp": "2026-11-14T14:24:27.439215+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 1,
       "human_accepted": 49,
       "promoted_stems": [
-        "ала",
-        "қорқыныш",
-        "лаваш",
-        "қыздар",
-        "көрсет",
-        "салат",
-        "тапсырыс",
-        "алма",
-        "күту",
-        "істе",
-        "жібер"
-      ],
-      "pending_buffer_size": 254,
-      "guard_rejections": []
-    },
-    {
-      "run_timestamp": "2026-11-13T12:01:18.585605+00:00",
-      "batches_processed": 1,
-      "comments_scored": 50,
-      "ai_spam_rejected": 1,
-      "human_accepted": 49,
-      "promoted_stems": [
-        "орын",
-        "лайық",
-        "жүр",
-        "сияқ",
-        "шық",
         "клиент",
-        "шаш",
-        "ұйық",
-        "клиенттер",
-        "кассир",
-        "дәрігер",
+        "лаваш",
+        "салат",
+        "заказ"
+      ],
+      "pending_buffer_size": 167,
+      "guard_rejections": []
+    },
+    {
+      "run_timestamp": "2026-11-14T14:24:28.022710+00:00",
+      "batches_processed": 1,
+      "comments_scored": 50,
+      "ai_spam_rejected": 1,
+      "human_accepted": 49,
+      "promoted_stems": [
+        "барбершоп",
         "мастер",
-        "алған",
-        "отыр",
+        "кассир",
         "салон"
       ],
-      "pending_buffer_size": 381,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ]
-      ]
+      "pending_buffer_size": 262,
+      "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-13T12:01:19.435802+00:00",
+      "run_timestamp": "2026-11-14T14:24:28.729261+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 16,
       "human_accepted": 34,
       "promoted_stems": [
-        "шашым",
-        "ұқып",
-        "тұр",
-        "жасау",
-        "есім"
+        "стил"
       ],
-      "pending_buffer_size": 432,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
+      "pending_buffer_size": 308,
+      "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-13T12:01:20.044114+00:00",
-      "batches_processed": 1,
-      "comments_scored": 50,
-      "ai_spam_rejected": 13,
-      "human_accepted": 37,
-      "promoted_stems": [
-        "таң",
-        "орналас",
-        "түр",
-        "шеберлік",
-        "күш",
-        "жыл",
-        "жолдар",
-        "үйрену",
-        "маңыз"
-      ],
-      "pending_buffer_size": 487,
-      "guard_rejections": [
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ],
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ]
-      ]
-    },
-    {
-      "run_timestamp": "2026-11-13T12:01:20.615251+00:00",
-      "batches_processed": 1,
-      "comments_scored": 42,
-      "ai_spam_rejected": 12,
-      "human_accepted": 30,
-      "promoted_stems": [
-        "апат",
-        "қажет",
-        "атақ",
-        "қыс"
-      ],
-      "pending_buffer_size": 510,
-      "guard_rejections": [
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ],
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ]
-      ]
-    },
-    {
-      "run_timestamp": "2026-11-14T06:24:28.726898+00:00",
-      "batches_processed": 1,
-      "comments_scored": 50,
-      "ai_spam_rejected": 11,
-      "human_accepted": 39,
-      "promoted_stems": [],
-      "pending_buffer_size": 512,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
-    },
-    {
-      "run_timestamp": "2026-11-14T06:24:29.273384+00:00",
-      "batches_processed": 1,
-      "comments_scored": 50,
-      "ai_spam_rejected": 18,
-      "human_accepted": 32,
-      "promoted_stems": [],
-      "pending_buffer_size": 513,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
-    },
-    {
-      "run_timestamp": "2026-11-14T06:24:29.859689+00:00",
-      "batches_processed": 1,
-      "comments_scored": 50,
-      "ai_spam_rejected": 1,
-      "human_accepted": 49,
-      "promoted_stems": [
-        "ала",
-        "көрсет"
-      ],
-      "pending_buffer_size": 511,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
-    },
-    {
-      "run_timestamp": "2026-11-14T06:24:30.662733+00:00",
-      "batches_processed": 1,
-      "comments_scored": 50,
-      "ai_spam_rejected": 1,
-      "human_accepted": 49,
-      "promoted_stems": [
-        "шық",
-        "отыр"
-      ],
-      "pending_buffer_size": 511,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
-    },
-    {
-      "run_timestamp": "2026-11-14T06:24:31.493585+00:00",
-      "batches_processed": 1,
-      "comments_scored": 50,
-      "ai_spam_rejected": 16,
-      "human_accepted": 34,
-      "promoted_stems": [
-        "тұр"
-      ],
-      "pending_buffer_size": 510,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
-    },
-    {
-      "run_timestamp": "2026-11-14T06:24:31.988171+00:00",
+      "run_timestamp": "2026-11-14T14:24:29.195833+00:00",
       "batches_processed": 1,
       "comments_scored": 50,
       "ai_spam_rejected": 13,
       "human_accepted": 37,
       "promoted_stems": [],
-      "pending_buffer_size": 510,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
+      "pending_buffer_size": 360,
+      "guard_rejections": []
     },
     {
-      "run_timestamp": "2026-11-14T06:24:32.466418+00:00",
+      "run_timestamp": "2026-11-14T14:24:29.574857+00:00",
       "batches_processed": 1,
       "comments_scored": 42,
       "ai_spam_rejected": 12,
       "human_accepted": 30,
       "promoted_stems": [],
-      "pending_buffer_size": 510,
-      "guard_rejections": [
-        [
-          "жаса",
-          "Regression detected on sentence 'Каспиден доставкасы өте тез болды, оплатасын жасадым.': Expected 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жасад -ым.', got 'каспи -ден доставка -сы өте тез бол -ды, оплата -сын жаса -дым.'."
-        ],
-        [
-          "жасал",
-          "Regression detected on sentence 'Бұл жазбаларыңыздан AI арқылы жасалғандықтан, оларды тексеру керек.': Expected 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандықтан, олар -ды тексеру керек.', got 'Бұл жазба -лар -ыңыз -дан AI арқыл -ы жасал -ғандық -тан, олар -ды тексеру керек.'."
-        ]
-      ]
+      "pending_buffer_size": 388,
+      "guard_rejections": []
     }
   ]
 }

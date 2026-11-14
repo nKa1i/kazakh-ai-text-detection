@@ -51,6 +51,7 @@ class TestStemAuditVerdicts(unittest.TestCase):
             "адрес", "лимонад", "курьер", "сервис", "касса", "бонус", "донер",
             "пицца", "кофе", "суши", "такси", "чек", "пакет", "меню", "шеф",
             "кафе", "хостес", "админ", "администратор", "менеджер", "бариста", "терминал",
+            "барбершоп", "заказ", "пост", "стил",
         }
 
         for stem in v1_loanwords | v2_pre_hardening_loanwords | rescued_loanwords:
@@ -624,6 +625,33 @@ class TestStemAuditVerdicts(unittest.TestCase):
             self.assertEqual(payload["pending_native_review"], 10)
             for item in payload["stems"]:
                 self.assertEqual(item["reviewer_verdict"], "PENDING_NATIVE_REVIEW")
+
+    def test_v2_export_has_zero_pending_and_zero_native_false_positives(self):
+        lex_v2 = os.path.join(PROJECT_ROOT, "data", "discovered_lexicon_v2.json")
+        buf_v2 = os.path.join(PROJECT_ROOT, "data", "sentinel_buffer_v2.json")
+        if not os.path.isfile(lex_v2):
+            self.skipTest("v2 discovered_lexicon_v2.json not present")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            json_out = os.path.join(tmpdir, "v2_audit.json")
+            md_out = os.path.join(tmpdir, "v2_audit.md")
+            payload = export_stem_audit(
+                lexicon_path=lex_v2,
+                staged_dir=os.path.join(PROJECT_ROOT, "data", "social_staged_v2"),
+                buffer_path=buf_v2 if os.path.isfile(buf_v2) else None,
+                json_out_path=json_out,
+                md_out_path=md_out,
+            )
+            self.assertEqual(payload["total_stems"], 12)
+            self.assertEqual(payload["confirmed_loanword"], 12)
+            self.assertEqual(payload["confirmed_native_false_positive"], 0)
+            self.assertEqual(payload["pending_native_review"], 0)
+            self.assertEqual(payload.get("buffer_native_leak_count", 0), 0)
+            for item in payload["stems"]:
+                self.assertEqual(item["reviewer_verdict"], "CONFIRMED_LOANWORD")
+                self.assertFalse(item["in_hardened_reserved_guard"])
+                self.assertGreaterEqual(len(item["context_snippets"]), 1)
+            with open(md_out, "r", encoding="utf-8") as f:
+                self.assertIsNone(EMOJI_RE.search(f.read()))
 
 
 if __name__ == "__main__":

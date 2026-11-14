@@ -1,139 +1,79 @@
 {
-  "evaluated_at": "2026-11-14T06:29:32.095175+00:00",
+  "evaluated_at": "2026-11-14T14:24:46.418467+00:00",
   "inference_backend": "onnx",
   "calibrated_threshold": 0.25,
   "lexicon_summary": {
-    "promoted_roots_count": 45,
+    "promoted_roots_count": 12,
     "promoted_roots": [
-      "ала",
-      "алма",
-      "алған",
-      "апат",
-      "атақ",
-      "болғ",
-      "біреу",
-      "дәм",
-      "дәрігер",
-      "есім",
-      "жасау",
-      "жолдар",
-      "жыл",
-      "жібер",
-      "жүр",
+      "адрес",
+      "барбершоп",
+      "заказ",
       "кассир",
       "клиент",
-      "клиенттер",
-      "күту",
-      "күш",
       "лаваш",
-      "лайық",
+      "лимонад",
       "мастер",
-      "маңыз",
-      "орналас",
-      "орын",
-      "ресторан",
+      "пост",
       "салат",
       "салон",
-      "сияқ",
-      "тамақ",
-      "тапсырыс",
-      "таң",
-      "түр",
-      "шаш",
-      "шашым",
-      "шеберлік",
-      "істе",
-      "қажет",
-      "қорқыныш",
-      "қыздар",
-      "қыс",
-      "үйрену",
-      "ұйық",
-      "ұқып"
+      "стил"
     ],
-    "pending_buffer_count": 510,
+    "pending_buffer_count": 388,
     "roots_detail": {
-      "біреу": {
+      "адрес": {
         "harmony": "soft",
-        "coda": "voiced",
+        "coda": "voiceless",
         "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 3,
         "distinct_posts": 2,
         "suffix_count": 2,
         "observed_affixes": [
-          "ге",
-          "дің"
+          "ті",
+          "і"
         ],
-        "induced_at": "2026-11-13T12:01:17.219280+00:00"
+        "induced_at": "2026-11-14T14:24:27.030915+00:00"
       },
-      "болғ": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ым",
-          "ың"
-        ],
-        "induced_at": "2026-11-13T12:01:17.219280+00:00"
-      },
-      "тамақ": {
+      "пост": {
         "harmony": "hard",
         "coda": "voiceless",
         "origin": "threads_sentinel",
         "promotion_rule": "voiceless_coda_assimilation",
         "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "та",
+          "тың"
+        ],
+        "induced_at": "2026-11-14T14:24:27.036081+00:00"
+      },
+      "лимонад": {
+        "harmony": "hard",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 3,
         "distinct_posts": 2,
         "suffix_count": 1,
         "observed_affixes": [
           "тар"
         ],
-        "induced_at": "2026-11-13T12:01:17.549575+00:00"
+        "induced_at": "2026-11-14T14:24:27.423268+00:00"
       },
-      "дәм": {
+      "клиент": {
         "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 11,
-        "distinct_posts": 9,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ді",
-          "і"
-        ],
-        "induced_at": "2026-11-13T12:01:17.708551+00:00"
-      },
-      "ресторан": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ның",
-          "ы"
-        ],
-        "induced_at": "2026-11-13T12:01:17.710550+00:00"
-      },
-      "қорқыныш": {
-        "harmony": "hard",
         "coda": "voiceless",
         "origin": "threads_sentinel",
         "promotion_rule": "voiceless_coda_assimilation",
         "occurrences": 2,
         "distinct_posts": 2,
-        "suffix_count": 1,
+        "suffix_count": 2,
         "observed_affixes": [
-          "ты"
+          "пен",
+          "тер"
         ],
-        "induced_at": "2026-11-13T12:01:17.902216+00:00"
+        "induced_at": "2026-11-14T14:24:27.938225+00:00"
       },
       "лаваш": {
         "harmony": "hard",
@@ -146,21 +86,7 @@
         "observed_affixes": [
           "тар"
         ],
-        "induced_at": "2026-11-13T12:01:18.010297+00:00"
-      },
-      "қыздар": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 3,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ы",
-          "ға"
-        ],
-        "induced_at": "2026-11-13T12:01:18.200854+00:00"
+        "induced_at": "2026-11-14T14:24:27.963453+00:00"
       },
       "салат": {
         "harmony": "hard",
@@ -174,186 +100,49 @@
           "тар",
           "тың"
         ],
-        "induced_at": "2026-11-13T12:01:18.256375+00:00"
+        "induced_at": "2026-11-14T14:24:27.972662+00:00"
       },
-      "тапсырыс": {
+      "заказ": {
+        "harmony": "hard",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "да",
+          "ды"
+        ],
+        "induced_at": "2026-11-14T14:24:27.988750+00:00"
+      },
+      "барбершоп": {
         "harmony": "hard",
         "coda": "voiceless",
         "origin": "threads_sentinel",
         "promotion_rule": "voiceless_coda_assimilation",
         "occurrences": 2,
         "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "ты"
-        ],
-        "induced_at": "2026-11-13T12:01:18.284603+00:00"
-      },
-      "алма": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
         "suffix_count": 2,
         "observed_affixes": [
-          "йды",
-          "ты"
+          "та",
+          "қа"
         ],
-        "induced_at": "2026-11-13T12:01:18.542368+00:00"
+        "induced_at": "2026-11-14T14:24:28.661895+00:00"
       },
-      "күту": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ге",
-          "мен"
-        ],
-        "induced_at": "2026-11-13T12:01:18.545894+00:00"
-      },
-      "істе": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ген",
-          "йді"
-        ],
-        "induced_at": "2026-11-13T12:01:18.550420+00:00"
-      },
-      "жібер": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ген",
-          "ді"
-        ],
-        "induced_at": "2026-11-13T12:01:18.553415+00:00"
-      },
-      "орын": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 4,
-        "distinct_posts": 4,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ы",
-          "ым"
-        ],
-        "induced_at": "2026-11-13T12:01:18.756881+00:00"
-      },
-      "лайық": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "ты"
-        ],
-        "induced_at": "2026-11-13T12:01:18.798884+00:00"
-      },
-      "жүр": {
+      "мастер": {
         "harmony": "soft",
         "coda": "voiced",
         "origin": "threads_sentinel",
         "promotion_rule": "cross_post_recurrence",
         "occurrences": 3,
         "distinct_posts": 3,
-        "suffix_count": 3,
-        "observed_affixes": [
-          "ген",
-          "ді",
-          "еді"
-        ],
-        "induced_at": "2026-11-13T12:01:18.806874+00:00"
-      },
-      "сияқ": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "ты"
-        ],
-        "induced_at": "2026-11-13T12:01:18.955124+00:00"
-      },
-      "клиент": {
-        "harmony": "soft",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
         "suffix_count": 2,
         "observed_affixes": [
-          "ке",
-          "пен"
+          "дің",
+          "лер"
         ],
-        "induced_at": "2026-11-13T12:01:19.023127+00:00"
-      },
-      "шаш": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 3,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ты",
-          "ы"
-        ],
-        "induced_at": "2026-11-13T12:01:19.087852+00:00"
-      },
-      "ұйық": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "та"
-        ],
-        "induced_at": "2026-11-13T12:01:19.311180+00:00"
-      },
-      "клиенттер": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "мен",
-          "ің"
-        ],
-        "induced_at": "2026-11-13T12:01:19.383962+00:00"
+        "induced_at": "2026-11-14T14:24:28.669411+00:00"
       },
       "кассир": {
         "harmony": "soft",
@@ -367,49 +156,7 @@
           "дің",
           "лер"
         ],
-        "induced_at": "2026-11-13T12:01:19.386965+00:00"
-      },
-      "дәрігер": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "дің",
-          "лер"
-        ],
-        "induced_at": "2026-11-13T12:01:19.388961+00:00"
-      },
-      "мастер": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ге",
-          "дің"
-        ],
-        "induced_at": "2026-11-13T12:01:19.391962+00:00"
-      },
-      "алған": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ды",
-          "ы"
-        ],
-        "induced_at": "2026-11-13T12:01:19.392962+00:00"
+        "induced_at": "2026-11-14T14:24:28.699280+00:00"
       },
       "салон": {
         "harmony": "hard",
@@ -423,50 +170,9 @@
           "ның",
           "ы"
         ],
-        "induced_at": "2026-11-13T12:01:19.399976+00:00"
+        "induced_at": "2026-11-14T14:24:28.702282+00:00"
       },
-      "шашым": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 4,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ды",
-          "ның"
-        ],
-        "induced_at": "2026-11-13T12:01:19.519015+00:00"
-      },
-      "ұқып": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "ты"
-        ],
-        "induced_at": "2026-11-13T12:01:19.585646+00:00"
-      },
-      "жасау": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 3,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ы",
-          "ға"
-        ],
-        "induced_at": "2026-11-13T12:01:19.705952+00:00"
-      },
-      "есім": {
+      "стил": {
         "harmony": "soft",
         "coda": "voiced",
         "origin": "threads_sentinel",
@@ -475,232 +181,39 @@
         "distinct_posts": 2,
         "suffix_count": 2,
         "observed_affixes": [
-          "ді",
-          "нің"
+          "і",
+          "ім"
         ],
-        "induced_at": "2026-11-13T12:01:19.996098+00:00"
-      },
-      "таң": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 3,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "да",
-          "ның"
-        ],
-        "induced_at": "2026-11-13T12:01:20.153839+00:00"
-      },
-      "орналас": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "қан"
-        ],
-        "induced_at": "2026-11-13T12:01:20.229861+00:00"
-      },
-      "түр": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 3,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "лер",
-          "і"
-        ],
-        "induced_at": "2026-11-13T12:01:20.264902+00:00"
-      },
-      "шеберлік": {
-        "harmony": "soft",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ке",
-          "і"
-        ],
-        "induced_at": "2026-11-13T12:01:20.310489+00:00"
-      },
-      "күш": {
-        "harmony": "soft",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 13,
-        "distinct_posts": 10,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ті",
-          "і"
-        ],
-        "induced_at": "2026-11-13T12:01:20.316952+00:00"
-      },
-      "жыл": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 6,
-        "distinct_posts": 6,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ы",
-          "ға"
-        ],
-        "induced_at": "2026-11-13T12:01:20.487678+00:00"
-      },
-      "жолдар": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "дың",
-          "ы"
-        ],
-        "induced_at": "2026-11-13T12:01:20.563896+00:00"
-      },
-      "үйрену": {
-        "harmony": "soft",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ден",
-          "і"
-        ],
-        "induced_at": "2026-11-13T12:01:20.567928+00:00"
-      },
-      "маңыз": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "multi_post_paradigm",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ды",
-          "ы"
-        ],
-        "induced_at": "2026-11-13T12:01:20.571959+00:00"
-      },
-      "апат": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "тар",
-          "қа"
-        ],
-        "induced_at": "2026-11-13T12:01:20.669972+00:00"
-      },
-      "қажет": {
-        "harmony": "soft",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "ті"
-        ],
-        "induced_at": "2026-11-13T12:01:20.733629+00:00"
-      },
-      "атақ": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "voiceless_coda_assimilation",
-        "occurrences": 2,
-        "distinct_posts": 2,
-        "suffix_count": 1,
-        "observed_affixes": [
-          "ты"
-        ],
-        "induced_at": "2026-11-13T12:01:20.827177+00:00"
-      },
-      "қыс": {
-        "harmony": "hard",
-        "coda": "voiceless",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 3,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ы",
-          "қа"
-        ],
-        "induced_at": "2026-11-13T12:01:20.988228+00:00"
-      },
-      "ала": {
-        "harmony": "hard",
-        "coda": "voiced",
-        "origin": "threads_sentinel",
-        "promotion_rule": "cross_post_recurrence",
-        "occurrences": 3,
-        "distinct_posts": 3,
-        "suffix_count": 2,
-        "observed_affixes": [
-          "ды",
-          "сың"
-        ],
-        "induced_at": "2026-11-14T06:24:29.992407+00:00"
+        "induced_at": "2026-11-14T14:24:29.169793+00:00"
       }
     }
   },
   "social_adaptation": {
     "batches_evaluated": 7,
     "comments_evaluated": 342,
-    "total_root_tokens": 3592,
-    "oov_stems_before": 2785,
-    "oov_stems_after": 2489,
-    "oov_reduction_count": 296,
-    "oov_reduction_rate": 0.1063,
-    "newly_segmented_tokens": 143,
-    "newly_recognized_occurrences": 325,
+    "total_root_tokens": 3584,
+    "oov_stems_before": 2098,
+    "oov_stems_after": 2048,
+    "oov_reduction_count": 50,
+    "oov_reduction_rate": 0.0238,
+    "newly_segmented_tokens": 27,
+    "newly_recognized_occurrences": 67,
     "fpr_before": 0.2047,
     "fpr_after": 0.2018,
     "mean_ai_prob_before": 0.1761,
-    "mean_ai_prob_after": 0.1752,
+    "mean_ai_prob_after": 0.1751,
     "mean_gate_before": 0.5526,
-    "mean_gate_after": 0.5526,
-    "delta_gate": 0.0,
+    "mean_gate_after": 0.5525,
+    "delta_gate": -0.0001,
     "mean_morph_weight_before": 0.4474,
-    "mean_morph_weight_after": 0.4474,
+    "mean_morph_weight_after": 0.4475,
     "inference_backend": "onnx",
     "calibrated_threshold": 0.25
   },
   "shadow_benchmark": {
     "documents_evaluated": 500,
     "roc_auc_before": 0.88,
-    "roc_auc_after": 0.8803,
+    "roc_auc_after": 0.88,
     "fpr_at_95_tpr_before": 0.544,
     "fpr_at_95_tpr_after": 0.544,
     "f1_before": 0.806,
@@ -708,28 +221,11 @@
     "accuracy_before": 0.806,
     "accuracy_after": 0.806,
     "zero_regression_verified": true,
-    "quarantined_stems": [
-      {
-        "stem": "көрсет",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8807 (baseline 0.8800), FPR@95%TPR=0.5440 (baseline 0.5440), FPR@tau=0.1880 (baseline 0.1840)"
-      },
-      {
-        "stem": "шық",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8782 (baseline 0.8800), FPR@95%TPR=0.5640 (baseline 0.5440), FPR@tau=0.1840 (baseline 0.1840)"
-      },
-      {
-        "stem": "отыр",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8811 (baseline 0.8800), FPR@95%TPR=0.5480 (baseline 0.5440), FPR@tau=0.1880 (baseline 0.1840)"
-      },
-      {
-        "stem": "тұр",
-        "reason": "Induced benchmark regression: ROC-AUC=0.8778 (baseline 0.8800), FPR@95%TPR=0.5640 (baseline 0.5440), FPR@tau=0.1840 (baseline 0.1840)"
-      }
-    ],
+    "quarantined_stems": [],
     "per_domain_after": {
       "news": {
         "domain": "news",
-        "roc_auc": 0.7728,
+        "roc_auc": 0.7824,
         "fpr_at_95_tpr": 0.98,
         "f1_score": 0.719,
         "accuracy": 0.72,
@@ -755,8 +251,8 @@
       },
       "official_legal": {
         "domain": "official_legal",
-        "roc_auc": 0.7944,
-        "fpr_at_95_tpr": 0.54,
+        "roc_auc": 0.79,
+        "fpr_at_95_tpr": 0.66,
         "f1_score": 0.6862,
         "accuracy": 0.69,
         "fpr_at_calibrated_tau": 0.2,
@@ -768,11 +264,11 @@
       },
       "fiction_literature": {
         "domain": "fiction_literature",
-        "roc_auc": 0.912,
-        "fpr_at_95_tpr": 0.5,
-        "f1_score": 0.8199,
-        "accuracy": 0.82,
-        "fpr_at_calibrated_tau": 0.2,
+        "roc_auc": 0.9112,
+        "fpr_at_95_tpr": 0.52,
+        "f1_score": 0.83,
+        "accuracy": 0.83,
+        "fpr_at_calibrated_tau": 0.18,
         "tpr_at_calibrated_tau": 0.84,
         "recommended_threshold": 0.25,
         "is_threshold_safe": false,
@@ -781,11 +277,11 @@
       },
       "social_casual": {
         "domain": "social_casual",
-        "roc_auc": 0.8764,
-        "fpr_at_95_tpr": 0.42,
-        "f1_score": 0.8279,
-        "accuracy": 0.83,
-        "fpr_at_calibrated_tau": 0.28,
+        "roc_auc": 0.874,
+        "fpr_at_95_tpr": 0.46,
+        "f1_score": 0.8174,
+        "accuracy": 0.82,
+        "fpr_at_calibrated_tau": 0.3,
         "tpr_at_calibrated_tau": 0.94,
         "recommended_threshold": 0.25,
         "is_threshold_safe": false,

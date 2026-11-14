@@ -393,6 +393,22 @@ CONFIRMED_NATIVE_SPEAKER_VERDICTS: Dict[str, Tuple[str, str]] = {
         "CONFIRMED_LOANWORD",
         "Confirmed Russian/international loanword ('терминал', terminal); genuine social-media FST lexicon entry.",
     ),
+    "барбершоп": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed English/Russian-origin loanword ('барбершоп', barbershop); observed in 2GIS reviews ('барбершопта', 'барбершопқа').",
+    ),
+    "заказ": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('заказ', order); genuine social-media FST lexicon entry ('заказда', 'заказды').",
+    ),
+    "пост": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian/social-media loanword ('пост', post); genuine social-media FST lexicon entry ('посттағы', 'посттың').",
+    ),
+    "стил": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed assimilated stem of Russian/international loanword ('стиль', style); Kazakh drops trailing soft sign 'ь' before vowel-initial suffixes ('стилімді', 'стилі'), analogous to 'сеть'/'сет'.",
+    ),
 }
 
 

@@ -5,7 +5,7 @@
   ],
   "rows_scanned": 7397,
   "rows_kept": 7394,
-  "reserved_native_roots_count": 592,
+  "reserved_native_roots_count": 598,
   "frequent_token_count": 500,
   "uncovered_top_tokens": [
     {
