@@ -1,12 +1,13 @@
 """
 Dual-Stream Morphological and Semantic Contrastive Detector for Kazakh AI Text Detection.
 
-Combines a contextual RoBERTa semantic stream with an explicit FST morpheme stream
+Combines a contextual RoBERTa / Transformer semantic stream with an explicit FST morpheme stream
 via dynamic gated fusion, multi-task supervised contrastive learning, and cross-entropy.
 """
 
 import os
 import sys
+from typing import Any, Dict, Optional
 
 try:
     import torch
@@ -32,7 +33,14 @@ except ImportError:
 try:
     from .losses import InvarianceLoss, SupConLoss
 except ImportError:
-    from models.losses import InvarianceLoss, SupConLoss
+    try:
+        from models.losses import InvarianceLoss, SupConLoss
+    except ImportError:
+        try:
+            from losses import InvarianceLoss, SupConLoss
+        except ImportError:
+            InvarianceLoss = None
+            SupConLoss = None
 
 
 
@@ -110,6 +118,12 @@ class MorphemeEncoder(_BaseModule):
         if HAS_TORCH:
             self.embedding = nn.Embedding(self.vocab_size, self.embed_dim)
             self.pos_embedding = nn.Embedding(self.max_pos, self.embed_dim)
+            # Ensure nhead divides embed_dim cleanly
+            if self.embed_dim % self.nhead != 0:
+                for cand in [8, 4, 2, 1]:
+                    if self.embed_dim % cand == 0:
+                        self.nhead = cand
+                        break
             encoder_layer = nn.TransformerEncoderLayer(
                 d_model=self.embed_dim,
                 nhead=self.nhead,
@@ -117,7 +131,11 @@ class MorphemeEncoder(_BaseModule):
                 dropout=self.dropout,
                 batch_first=True
             )
-            self.transformer = nn.TransformerEncoder(encoder_layer, num_layers=self.num_layers)
+            self.transformer = nn.TransformerEncoder(
+                encoder_layer,
+                num_layers=self.num_layers,
+                enable_nested_tensor=False,
+            )
         else:
             self.embedding = None
             self.pos_embedding = None
@@ -160,16 +178,18 @@ class MorphoContrastiveDetector(_BaseModule):
     """
     Dual-Stream Network with Dynamic Gated Cross-Attention Fusion.
 
-    Stream 1 (Semantic): Pretrained KazRoBERTa backbone providing h_sem in R^{B, 768}.
-    Stream 2 (Morphology): MorphemeEncoder processing FST morpheme IDs providing h_morph in R^{B, 768}.
+    Stream 1 (Semantic): Pretrained KazRoBERTa / ContextualSemanticBackbone providing h_sem in R^{B, embed_dim}.
+    Stream 2 (Morphology): MorphemeEncoder processing FST morpheme IDs fused with optional
+                           stylometric linguistic features (ling_feats) providing h_morph_eff in R^{B, embed_dim}.
     Dynamic Gated Fusion:
-        gate = sigmoid(W_gate [h_sem; h_morph])
-        h_fused = gate * h_sem + (1 - gate) * h_morph
+        gate = sigmoid(W_gate [h_sem; h_morph_eff])
+        h_fused = gate * h_sem + (1 - gate) * h_morph_eff
     Heads:
         Classification Head: Dropout(0.2) -> Linear(embed_dim, 2)
         Projection Head: Linear(embed_dim, 256) -> ReLU() -> Linear(256, proj_dim) (L2-normalized)
+        Optional Teacher Proj Head: Linear(embed_dim, embed_dim * 2) -> GELU() -> Linear(embed_dim * 2, teacher_feat_dim)
     Loss:
-        L_total = L_CE + lambda_supcon * L_SupCon
+        L_total = L_CE + lambda_supcon * L_SupCon (+ lambda_inv * L_Inv)
     """
 
     def __init__(
@@ -182,7 +202,9 @@ class MorphoContrastiveDetector(_BaseModule):
         lambda_inv: float = 0.5,
         temperature: float = 0.07,
         dropout_rate: float = 0.2,
-        roberta_model=None
+        roberta_model=None,
+        ling_feat_dim: int = 0,
+        teacher_feat_dim: int = 0,
     ):
         if HAS_TORCH:
             super().__init__()
@@ -194,6 +216,8 @@ class MorphoContrastiveDetector(_BaseModule):
         self.lambda_inv = float(lambda_inv)
         self.temperature = float(temperature)
         self.dropout_rate = float(dropout_rate)
+        self.ling_feat_dim = int(ling_feat_dim)
+        self.teacher_feat_dim = int(teacher_feat_dim)
 
         if HAS_TORCH:
             if roberta_model is not None:
@@ -207,6 +231,28 @@ class MorphoContrastiveDetector(_BaseModule):
                 vocab_size=self.morpheme_vocab_size,
                 embed_dim=self.embed_dim
             )
+
+            # Linguistic feature projection & fusion into morphology stream
+            if self.ling_feat_dim > 0:
+                self.ling_encoder = nn.Sequential(
+                    nn.Linear(self.ling_feat_dim, self.embed_dim),
+                    nn.LayerNorm(self.embed_dim),
+                    nn.GELU(),
+                )
+                self.morph_ling_proj = nn.Linear(self.embed_dim * 2, self.embed_dim)
+            else:
+                self.ling_encoder = None
+                self.morph_ling_proj = None
+
+            # Optional distillation teacher projection head
+            if self.teacher_feat_dim > 0:
+                self.teacher_proj = nn.Sequential(
+                    nn.Linear(self.embed_dim, self.embed_dim * 2),
+                    nn.GELU(),
+                    nn.Linear(self.embed_dim * 2, self.teacher_feat_dim),
+                )
+            else:
+                self.teacher_proj = None
 
             # Gated fusion layer
             self.gate_fc = nn.Linear(self.embed_dim * 2, self.embed_dim)
@@ -224,8 +270,8 @@ class MorphoContrastiveDetector(_BaseModule):
                 nn.Linear(256, self.proj_dim)
             )
 
-            self.supcon_loss_fn = SupConLoss(temperature=self.temperature)
-            self.inv_loss_fn = InvarianceLoss()
+            self.supcon_loss_fn = SupConLoss(temperature=self.temperature) if SupConLoss is not None else None
+            self.inv_loss_fn = InvarianceLoss() if InvarianceLoss is not None else None
             self.ce_loss_fn = nn.CrossEntropyLoss()
         else:
             self.roberta = None
@@ -233,11 +279,14 @@ class MorphoContrastiveDetector(_BaseModule):
                 vocab_size=self.morpheme_vocab_size,
                 embed_dim=self.embed_dim
             )
+            self.ling_encoder = None
+            self.morph_ling_proj = None
+            self.teacher_proj = None
             self.gate_fc = None
             self.classifier = None
             self.projection_head = None
-            self.supcon_loss_fn = SupConLoss(temperature=self.temperature)
-            self.inv_loss_fn = InvarianceLoss()
+            self.supcon_loss_fn = SupConLoss(temperature=self.temperature) if SupConLoss is not None else None
+            self.inv_loss_fn = InvarianceLoss() if InvarianceLoss is not None else None
             self.ce_loss_fn = None
 
     def forward(
@@ -248,19 +297,21 @@ class MorphoContrastiveDetector(_BaseModule):
         labels=None,
         adv_input_ids=None,
         adv_attention_mask=None,
-        adv_morpheme_ids=None
+        adv_morpheme_ids=None,
+        ling_feats=None,
     ) -> dict:
         """
         Forward pass computing dual representations, gated fusion, logits, projection, and loss.
 
         Args:
-            input_ids (Tensor): [B, L_text] KazRoBERTa token IDs.
+            input_ids (Tensor): [B, L_text] KazRoBERTa / backbone token IDs.
             attention_mask (Tensor, optional): [B, L_text] attention mask.
             morpheme_ids (Tensor): [B, L_morph] FST morpheme token IDs.
             labels (Tensor, optional): [B] Ground truth binary labels (0=human, 1=ai).
-            adv_input_ids (Tensor, optional): [B, L_adv] Perturbed KazRoBERTa token IDs.
+            adv_input_ids (Tensor, optional): [B, L_adv] Perturbed token IDs.
             adv_attention_mask (Tensor, optional): [B, L_adv] Perturbed attention mask.
             adv_morpheme_ids (Tensor, optional): [B, L_adv_morph] Perturbed FST morpheme token IDs.
+            ling_feats (Tensor, optional): [B, ling_feat_dim] Stylometric linguistic features.
 
         Returns:
             dict containing:
@@ -268,6 +319,7 @@ class MorphoContrastiveDetector(_BaseModule):
                 "proj": [B, proj_dim] L2-normalized projection representation
                 "gate": [B, embed_dim] semantic gate activation weights
                 "h_fused": [B, embed_dim] fused latent representation
+                "teacher_pred": (optional) [B, teacher_feat_dim] normalized teacher prediction
                 "loss": (optional) combined CE + SupCon + Inv loss
                 "ce_loss": (optional) cross-entropy loss
                 "supcon_loss": (optional) supervised contrastive loss
@@ -289,6 +341,8 @@ class MorphoContrastiveDetector(_BaseModule):
                 "gate": gate,
                 "h_fused": h_fused
             }
+            if self.teacher_feat_dim > 0:
+                res["teacher_pred"] = _DummyTensor((batch_size, self.teacher_feat_dim))
             if adv_input_ids is not None:
                 res["proj_adv"] = _DummyTensor((batch_size, self.proj_dim))
                 res["gate_adv"] = _DummyTensor((batch_size, self.embed_dim), fill_val=0.5)
@@ -300,7 +354,7 @@ class MorphoContrastiveDetector(_BaseModule):
                 res["supcon_loss"] = _DummyLoss(0.0)
             return res
 
-        # Stream 1: Contextual Semantic Representation
+        # Stream 1: Contextual Semantic Representation (Untouched by ling_feats)
         if attention_mask is None and input_ids is not None:
             attention_mask = (input_ids != 0).long()
 
@@ -320,10 +374,25 @@ class MorphoContrastiveDetector(_BaseModule):
             morph_mask = None
         h_morph = self.morph_encoder(morpheme_ids, attention_mask=morph_mask)
 
+        # Fuse ling_feats into Stream 2 before gate
+        if self.ling_feat_dim > 0 and self.ling_encoder is not None:
+            if ling_feats is None:
+                ling_feats = torch.zeros(
+                    (h_morph.shape[0], self.ling_feat_dim),
+                    device=h_morph.device,
+                    dtype=h_morph.dtype,
+                )
+            elif ling_feats.dtype != h_morph.dtype:
+                ling_feats = ling_feats.to(h_morph.dtype)
+            h_ling = self.ling_encoder(ling_feats)
+            h_morph_eff = self.morph_ling_proj(torch.cat([h_morph, h_ling], dim=-1))
+        else:
+            h_morph_eff = h_morph
+
         # Dynamic Gated Fusion
-        combined = torch.cat([h_sem, h_morph], dim=-1)
+        combined = torch.cat([h_sem, h_morph_eff], dim=-1)
         gate = torch.sigmoid(self.gate_fc(combined))
-        h_fused = gate * h_sem + (1.0 - gate) * h_morph
+        h_fused = gate * h_sem + (1.0 - gate) * h_morph_eff
 
         # Dual Task Heads
         logits = self.classifier(h_fused)
@@ -336,11 +405,15 @@ class MorphoContrastiveDetector(_BaseModule):
             "h_fused": h_fused
         }
 
+        # Optional Teacher Representation Projection
+        if self.teacher_proj is not None:
+            result["teacher_pred"] = F.normalize(self.teacher_proj(h_sem), p=2, dim=-1)
+
         # Multi-Task Loss Computation
         total_loss = None
         if labels is not None:
             ce_loss = self.ce_loss_fn(logits, labels)
-            supcon_loss = self.supcon_loss_fn(proj, labels)
+            supcon_loss = self.supcon_loss_fn(proj, labels) if self.supcon_loss_fn is not None else 0.0
             total_loss = ce_loss + self.lambda_supcon * supcon_loss
             result["ce_loss"] = ce_loss
             result["supcon_loss"] = supcon_loss
@@ -364,12 +437,17 @@ class MorphoContrastiveDetector(_BaseModule):
                 adv_morph_mask = None
             h_morph_adv = self.morph_encoder(adv_morpheme_ids, attention_mask=adv_morph_mask)
 
-            combined_adv = torch.cat([h_sem_adv, h_morph_adv], dim=-1)
+            if self.ling_feat_dim > 0 and self.ling_encoder is not None:
+                h_morph_adv_eff = self.morph_ling_proj(torch.cat([h_morph_adv, h_ling], dim=-1))
+            else:
+                h_morph_adv_eff = h_morph_adv
+
+            combined_adv = torch.cat([h_sem_adv, h_morph_adv_eff], dim=-1)
             gate_adv = torch.sigmoid(self.gate_fc(combined_adv))
-            h_fused_adv = gate_adv * h_sem_adv + (1.0 - gate_adv) * h_morph_adv
+            h_fused_adv = gate_adv * h_sem_adv + (1.0 - gate_adv) * h_morph_adv_eff
             proj_adv = F.normalize(self.projection_head(h_fused_adv), p=2, dim=-1)
 
-            inv_loss = self.inv_loss_fn(proj, proj_adv)
+            inv_loss = self.inv_loss_fn(proj, proj_adv) if self.inv_loss_fn is not None else 0.0
             gate_diff = gate_adv - gate
 
             result["proj_adv"] = proj_adv
@@ -436,3 +514,90 @@ class MorphoContrastiveDetector(_BaseModule):
     if not HAS_TORCH:
         def __call__(self, *args, **kwargs):
             return self.forward(*args, **kwargs)
+
+
+def build_dual_stream_detector_from_config(
+    cfg: Dict[str, Any],
+    include_teacher_head: bool = True,
+) -> MorphoContrastiveDetector:
+    """
+    Factory constructing a MorphoContrastiveDetector from a configuration dict.
+    Supports both v1 (KazRoBERTa or standard backbone) and v2 (multiscale Transformer backbone,
+    24-D stylometric linguistic feature fusion, and optional teacher projection).
+    """
+    vocab_size = int(cfg.get("vocab_size", 8192))
+    embed_dim = int(cfg.get("embed_dim", 128))
+    max_seq_len = int(cfg.get("max_seq_len", cfg.get("max_pos", 256)))
+    morpheme_vocab_size = int(cfg.get("morpheme_vocab_size", 250))
+    proj_dim = int(cfg.get("proj_dim", 128))
+    dropout = float(cfg.get("dropout", cfg.get("dropout_rate", 0.15)))
+    lambda_supcon = float(cfg.get("lambda_supcon", 0.5))
+    lambda_inv = float(cfg.get("lambda_inv", 0.5))
+    temperature = float(cfg.get("temperature", 0.07))
+
+    num_transformer_layers = int(cfg.get("num_transformer_layers", 0))
+    nhead = int(cfg.get("nhead", 4))
+    use_multiscale_conv = bool(cfg.get("use_multiscale_conv", False))
+    if cfg.get("backbone_type") == "multiscale_transformer_v2" and "use_multiscale_conv" not in cfg:
+        use_multiscale_conv = True
+
+    ling_feat_dim = int(cfg.get("ling_feat_dim", 0))
+    teacher_feat_dim = int(cfg.get("teacher_feat_dim", 0)) if include_teacher_head else 0
+
+    if not HAS_TORCH:
+        return MorphoContrastiveDetector(
+            morpheme_vocab_size=morpheme_vocab_size,
+            embed_dim=embed_dim,
+            proj_dim=proj_dim,
+            lambda_supcon=lambda_supcon,
+            lambda_inv=lambda_inv,
+            temperature=temperature,
+            dropout_rate=dropout,
+            roberta_model=None,
+            ling_feat_dim=ling_feat_dim,
+            teacher_feat_dim=teacher_feat_dim,
+        )
+
+    try:
+        from src.models.contextual_backbone import ContextualSemanticBackbone
+    except ImportError:
+        try:
+            from models.contextual_backbone import ContextualSemanticBackbone
+        except ImportError:
+            from contextual_backbone import ContextualSemanticBackbone
+
+    backbone = ContextualSemanticBackbone(
+        vocab_size=vocab_size,
+        embed_dim=embed_dim,
+        max_pos=max_seq_len,
+        dropout=dropout,
+        num_transformer_layers=num_transformer_layers,
+        nhead=nhead,
+        use_multiscale_conv=use_multiscale_conv,
+    )
+
+    detector = MorphoContrastiveDetector(
+        morpheme_vocab_size=morpheme_vocab_size,
+        embed_dim=embed_dim,
+        proj_dim=proj_dim,
+        lambda_supcon=lambda_supcon,
+        lambda_inv=lambda_inv,
+        temperature=temperature,
+        dropout_rate=dropout,
+        roberta_model=backbone,
+        ling_feat_dim=ling_feat_dim,
+        teacher_feat_dim=teacher_feat_dim,
+    )
+
+    morph_nhead = int(cfg.get("morph_nhead", 4 if embed_dim % 4 == 0 else (2 if embed_dim % 2 == 0 else 1)))
+    detector.morph_encoder = MorphemeEncoder(
+        vocab_size=morpheme_vocab_size,
+        embed_dim=embed_dim,
+        num_layers=int(cfg.get("morph_num_layers", 2)),
+        nhead=morph_nhead,
+        dim_feedforward=int(cfg.get("morph_dim_feedforward", embed_dim * 2)),
+        dropout=dropout,
+        max_pos=max_seq_len,
+    )
+
+    return detector

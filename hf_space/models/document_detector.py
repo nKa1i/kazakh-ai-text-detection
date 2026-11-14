@@ -28,6 +28,15 @@ except ImportError:
             DeterministicKazakhTokenizer = None
 
 try:
+    from models.stylometric_features import STYLOMETRIC_FEATURE_DIM, extract_stylometric_matrix
+except ImportError:
+    try:
+        from stylometric_features import STYLOMETRIC_FEATURE_DIM, extract_stylometric_matrix
+    except ImportError:
+        STYLOMETRIC_FEATURE_DIM = 24
+        extract_stylometric_matrix = None
+
+try:
     import onnxruntime as ort
     HAS_ORT = True
 except ImportError:
@@ -426,6 +435,9 @@ class ONNXDualStreamDetector:
         resolved_max_seq_len = user_max_seq_len
         self.vocab_size = int(vocab_size) if vocab_size is not None else None
         self.morpheme_vocab_size = int(morpheme_vocab_size) if morpheme_vocab_size is not None else None
+        self.ling_feat_dim: Optional[int] = None
+        self.ling_feat_mean: Optional[List[float]] = None
+        self.ling_feat_std: Optional[List[float]] = None
 
         self._last_inference_backend: str = "uninitialized"
         self._last_inference_error: Optional[str] = None
@@ -501,6 +513,12 @@ class ONNXDualStreamDetector:
                             self.morpheme_vocab_size = int(cfg["morpheme_vocab_size"])
                         if resolved_max_seq_len is None and "max_seq_len" in cfg:
                             resolved_max_seq_len = int(cfg["max_seq_len"])
+                        if "ling_feat_dim" in cfg:
+                            self.ling_feat_dim = int(cfg["ling_feat_dim"])
+                        if "ling_feat_mean" in cfg:
+                            self.ling_feat_mean = [float(x) for x in cfg["ling_feat_mean"]]
+                        if "ling_feat_std" in cfg:
+                            self.ling_feat_std = [float(x) for x in cfg["ling_feat_std"]]
                         if abs(self.calibrated_threshold - 0.9980) < 1e-6 and "calibrated_threshold" in cfg:
                             self.calibrated_threshold = float(cfg["calibrated_threshold"])
                             self.aggregator.calibrated_threshold = self.calibrated_threshold
@@ -515,6 +533,17 @@ class ONNXDualStreamDetector:
                     pass
 
         # If max_seq_len not specified by user or config, inspect ONNX input shape
+        if self.session is not None:
+            try:
+                for inp in self.session.get_inputs():
+                    if inp.name == "ling_feats" and self.ling_feat_dim is None:
+                        if len(inp.shape) >= 2 and isinstance(inp.shape[1], int) and inp.shape[1] > 0:
+                            self.ling_feat_dim = int(inp.shape[1])
+                        else:
+                            self.ling_feat_dim = STYLOMETRIC_FEATURE_DIM
+            except Exception:
+                pass
+
         if resolved_max_seq_len is None and self.session is not None:
             try:
                 inputs = self.session.get_inputs()
@@ -625,6 +654,22 @@ class ONNXDualStreamDetector:
             ort_inputs["attention_mask"] = np.ascontiguousarray(attention_mask, dtype=np.int64)
         if "morph_ids" in expected_inputs:
             ort_inputs["morph_ids"] = np.ascontiguousarray(morph_ids, dtype=np.int64)
+        if "ling_feats" in expected_inputs:
+            dim = self.ling_feat_dim if self.ling_feat_dim is not None else STYLOMETRIC_FEATURE_DIM
+            if extract_stylometric_matrix is not None:
+                try:
+                    fst_overlay = getattr(self.morpheme_tokenizer, "fst", None)
+                    mat = extract_stylometric_matrix(
+                        texts,
+                        fst_overlay=fst_overlay,
+                        mean=self.ling_feat_mean,
+                        std=self.ling_feat_std,
+                    )
+                    ort_inputs["ling_feats"] = np.ascontiguousarray(mat, dtype=np.float32)
+                except Exception:
+                    ort_inputs["ling_feats"] = np.zeros((len(texts), dim), dtype=np.float32)
+            else:
+                ort_inputs["ling_feats"] = np.zeros((len(texts), dim), dtype=np.float32)
 
         try:
             ort_outs = self.session.run(None, ort_inputs)
