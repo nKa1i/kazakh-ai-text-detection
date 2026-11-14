@@ -105,19 +105,19 @@ All downstream Phase 4 verification scripts were executed against the active pro
 - Artifact updated: `data/onnx_cpu_benchmark_results.json`
 
 ### 5.2 Cross-Domain Robustness (`scripts/evaluate_cross_domain_robustness.py`)
-- Evaluated Samples: 500 across 5 genres (academic, consumer_reviews, fiction_literature, news, official_legal)
+- Evaluated Samples: 500 across 5 genres (academic, fiction_literature, news, official_legal, social_casual)
 - Inference Backend: onnx
 - Calibrated Threshold: 0.25
 - Aggregate ROC-AUC: 0.8803
 - Aggregate FPR@95%TPR: 0.5440
 - Aggregate F1: 0.8060
 - Per-genre ROC-AUC:
-  - academic: 0.9427
-  - consumer_reviews: 0.9495
-  - fiction_literature: 0.9344
+  - academic: 0.9980
+  - fiction_literature: 0.9112
   - news: 0.7844
   - official_legal: 0.7908
-- Artifact updated: `data/cross_domain_evaluation_v2.json`
+  - social_casual: 0.8772
+- Artifact unchanged/verified: `data/cross_domain_evaluation_v2.json`
 
 ### 5.3 Statistical Significance (`scripts/evaluate_statistical_significance.py --v2`)
 - Test Samples: 400
@@ -133,7 +133,7 @@ All downstream Phase 4 verification scripts were executed against the active pro
 - Batches Replayed: 7
 - Verified Comments Scored: 342
 - AI Spam Rejected: 72
-- Promoted Novel Stems: 5 (`['ала', 'көрсет', 'шық', 'отыр', 'тұр']`)
+- Promoted Novel Stems Active in Overlay: 45 (1 newly promoted in replay: `'ала'`; 4 candidates quarantined by shadow guard: `['көрсет', 'шық', 'отыр', 'тұр']`)
 - Pending Buffer Candidates: 510
 - Social OOV Reduction: 2,785 -> 2,489 (-296 words)
 - Shadow Benchmark ROC-AUC: 0.8803 (Zero Regression: True)
