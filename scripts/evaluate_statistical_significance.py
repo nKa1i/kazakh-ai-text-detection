@@ -580,10 +580,14 @@ def _score_pytorch_documents(
     calibrated_threshold: float,
     top_k_cfg: int = 2,
     batch_size: int = 64,
+    ling_feat_mean: Optional[Sequence[float]] = None,
+    ling_feat_std: Optional[Sequence[float]] = None,
+    ling_feat_dim: int = 0,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Evaluates a PyTorch Dual-Stream (or GateOverrideWrapper) model using the exact
     same chunking, tokenization, and DocumentAggregator pooling as ONNXDualStreamDetector.
+    Supports optional 24-D stylometric linguistic feature extraction.
     """
     import torch
     import torch.nn.functional as F
@@ -601,6 +605,18 @@ def _score_pytorch_documents(
         flat_chunks.extend(chunks)
 
     flat_texts = [c.text for c in flat_chunks]
+    eff_ling_dim = ling_feat_dim
+    if eff_ling_dim == 0:
+        eff_ling_dim = getattr(pt_model, "ling_feat_dim", 0)
+    if eff_ling_dim == 0 and hasattr(pt_model, "base_model"):
+        eff_ling_dim = getattr(pt_model.base_model, "ling_feat_dim", 0)
+
+    device = (
+        next(pt_model.parameters()).device
+        if hasattr(pt_model, "parameters") and list(pt_model.parameters())
+        else torch.device("cpu")
+    )
+
     if flat_texts:
         with torch.no_grad():
             for start in range(0, len(flat_texts), batch_size):
@@ -613,14 +629,31 @@ def _score_pytorch_documents(
                     max_length=max_seq_len,
                     return_tensors="pt",
                 )
-                input_ids = enc["input_ids"]
-                attention_mask = enc["attention_mask"]
-                morpheme_ids = morph_tokenizer.batch_encode(batch_texts, max_length=max_seq_len)
+                input_ids = enc["input_ids"].to(device)
+                attention_mask = enc["attention_mask"].to(device)
+                morph_batch = morph_tokenizer.batch_encode(batch_texts, max_length=max_seq_len)
+                if not isinstance(morph_batch, torch.Tensor):
+                    morpheme_ids = torch.tensor(morph_batch, dtype=torch.long, device=device)
+                else:
+                    morpheme_ids = morph_batch.to(device)
+
+                kwargs: Dict[str, Any] = {}
+                if eff_ling_dim > 0:
+                    from models.stylometric_features import extract_stylometric_matrix
+                    fst_overlay = getattr(morph_tokenizer, "fst", None)
+                    ling_mat = extract_stylometric_matrix(
+                        batch_texts,
+                        fst_overlay=fst_overlay,
+                        mean=ling_feat_mean,
+                        std=ling_feat_std,
+                    )
+                    kwargs["ling_feats"] = torch.tensor(ling_mat, dtype=torch.float32, device=device)
 
                 out = pt_model(
                     input_ids=input_ids,
                     attention_mask=attention_mask,
                     morpheme_ids=morpheme_ids,
+                    **kwargs,
                 )
                 p_batch = F.softmax(out["logits"], dim=-1)[:, 1].cpu().numpy()
                 g_batch = out["gate"].mean(dim=-1).cpu().numpy()
@@ -677,9 +710,8 @@ def evaluate_statistical_significance_v2(
 
     from api.morpheme_tokenizer import MorphemeTokenizer
     from models.document_detector import ONNXDualStreamDetector
-    from models.morpho_contrastive_detector import MorphemeEncoder, MorphoContrastiveDetector
+    from models.morpho_contrastive_detector import build_dual_stream_detector_from_config
     from scripts.train_and_export_dual_stream_onnx import GateOverrideWrapper
-    from src.models.contextual_backbone import ContextualSemanticBackbone
     from src.models.kazakh_tokenizer import DeterministicKazakhTokenizer
 
     with open(config_path, "r", encoding="utf-8") as f:
@@ -691,32 +723,11 @@ def evaluate_statistical_significance_v2(
     max_seq_len = int(cfg["max_seq_len"])
     calibrated_threshold = float(cfg.get("calibrated_threshold", 0.25))
     lambda_supcon = float(cfg.get("lambda_supcon", 0.3))
+    ling_feat_dim = int(cfg.get("ling_feat_dim", 0))
+    ling_feat_mean = cfg.get("ling_feat_mean")
+    ling_feat_std = cfg.get("ling_feat_std")
 
-    backbone = ContextualSemanticBackbone(
-        vocab_size=vocab_size,
-        embed_dim=embed_dim,
-        max_pos=max(256, max_seq_len),
-        dropout=0.1,
-    )
-    proj_dim = min(64, embed_dim) if embed_dim <= 64 else 128
-    model = MorphoContrastiveDetector(
-        roberta_model=backbone,
-        morpheme_vocab_size=morph_vocab_size,
-        embed_dim=embed_dim,
-        proj_dim=proj_dim,
-        lambda_supcon=lambda_supcon,
-        dropout_rate=0.1,
-    )
-    nhead = 4 if embed_dim % 4 == 0 else max(1, math.gcd(embed_dim, 4))
-    model.morph_encoder = MorphemeEncoder(
-        vocab_size=morph_vocab_size,
-        embed_dim=embed_dim,
-        num_layers=1,
-        nhead=nhead,
-        dim_feedforward=embed_dim * 2,
-        dropout=0.1,
-        max_pos=max(256, max_seq_len),
-    )
+    model = build_dual_stream_detector_from_config(cfg, include_teacher_head=False)
 
     state_dict = torch.load(weights_path, map_location="cpu", weights_only=True)
     model.load_state_dict(state_dict, strict=True)
@@ -755,6 +766,9 @@ def evaluate_statistical_significance_v2(
         calibrated_threshold=calibrated_threshold,
         top_k_cfg=2,
         batch_size=64,
+        ling_feat_mean=ling_feat_mean,
+        ling_feat_std=ling_feat_std,
+        ling_feat_dim=ling_feat_dim,
     )
     probs_sem, _ = _score_pytorch_documents(
         pt_model=sem_model,
@@ -766,6 +780,9 @@ def evaluate_statistical_significance_v2(
         calibrated_threshold=calibrated_threshold,
         top_k_cfg=2,
         batch_size=64,
+        ling_feat_mean=ling_feat_mean,
+        ling_feat_std=ling_feat_std,
+        ling_feat_dim=ling_feat_dim,
     )
     gates_pt_list = gates_pt_arr.tolist()
 

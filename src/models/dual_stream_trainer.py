@@ -38,7 +38,11 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from api.morpheme_tokenizer import MorphemeTokenizer
-from models.morpho_contrastive_detector import MorphoContrastiveDetector, MorphemeEncoder
+from models.morpho_contrastive_detector import (
+    MorphoContrastiveDetector,
+    MorphemeEncoder,
+    build_dual_stream_detector_from_config,
+)
 from src.models.contextual_backbone import ContextualSemanticBackbone
 from src.models.kazakh_tokenizer import DeterministicKazakhTokenizer
 
@@ -139,6 +143,36 @@ def calibrate_youden_threshold(
     return float(np.clip(best_th, min_th, max_th))
 
 
+def compute_inverse_sqrt_genre_weights(records: List[Dict[str, Any]]) -> np.ndarray:
+    """
+    Computes per-sample inverse-square-root genre/class cell weights normalized to mean 1.0.
+    Calculates cell counts (domain/genre, label) strictly across the provided training records.
+    """
+    if not records:
+        return np.empty((0,), dtype=np.float32)
+
+    cell_counts: Dict[Tuple[str, int], int] = {}
+    for r in records:
+        g = str(r.get("domain") or r.get("genre") or "unknown")
+        l = int(r.get("label", 0))
+        key = (g, l)
+        cell_counts[key] = cell_counts.get(key, 0) + 1
+
+    raw_weights = []
+    for r in records:
+        g = str(r.get("domain") or r.get("genre") or "unknown")
+        l = int(r.get("label", 0))
+        cnt = cell_counts.get((g, l), 1)
+        w = 1.0 / math.sqrt(max(1, cnt))
+        raw_weights.append(w)
+
+    weights = np.asarray(raw_weights, dtype=np.float32)
+    mean_w = float(np.mean(weights))
+    if mean_w > 1e-12:
+        weights = weights / mean_w
+    return weights
+
+
 def evaluate_detector_on_split(
     model: Any,
     tokenizer: DeterministicKazakhTokenizer,
@@ -146,6 +180,8 @@ def evaluate_detector_on_split(
     records: List[Dict[str, Any]],
     threshold: float = 0.5,
     max_seq_len: int = 128,
+    ling_feat_mean: Optional[Sequence[float]] = None,
+    ling_feat_std: Optional[Sequence[float]] = None,
 ) -> Dict[str, Any]:
     """
     Evaluates MorphoContrastiveDetector on a split and computes classification,
@@ -161,6 +197,7 @@ def evaluate_detector_on_split(
             "calibrated_threshold": threshold,
             "accuracy_calibrated": 0.0,
             "f1_calibrated": 0.0,
+            "macro_f1": 0.0,
             "fpr_calibrated": 0.0,
             "fnr_calibrated": 0.0,
             "accuracy_05": 0.0,
@@ -182,6 +219,10 @@ def evaluate_detector_on_split(
     all_gates: List[np.ndarray] = []
     batch_size = 64
 
+    ling_dim = getattr(model, "ling_feat_dim", 0)
+    if ling_dim == 0 and hasattr(model, "base_model"):
+        ling_dim = getattr(model.base_model, "ling_feat_dim", 0)
+
     with torch.no_grad():
         for i in range(0, n_samples, batch_size):
             chunk = records[i : i + batch_size]
@@ -197,7 +238,24 @@ def evaluate_detector_on_split(
             else:
                 morph_ids = morph_batch.to(device)
 
-            out = model(input_ids=input_ids, attention_mask=attention_mask, morpheme_ids=morph_ids)
+            kwargs: Dict[str, Any] = {}
+            if ling_dim > 0:
+                from models.stylometric_features import extract_stylometric_matrix
+                fst_overlay = getattr(morpheme_tokenizer, "fst", None)
+                ling_mat = extract_stylometric_matrix(
+                    texts,
+                    fst_overlay=fst_overlay,
+                    mean=ling_feat_mean,
+                    std=ling_feat_std,
+                )
+                kwargs["ling_feats"] = torch.tensor(ling_mat, dtype=torch.float32, device=device)
+
+            out = model(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                morpheme_ids=morph_ids,
+                **kwargs,
+            )
             logits = out["logits"]
             probs = F.softmax(logits, dim=-1)[:, 1].detach().cpu().numpy()
             all_probs.extend(probs.tolist())
@@ -237,6 +295,7 @@ def evaluate_detector_on_split(
 
         accuracy_calibrated = float((tp + tn) / len(y_true)) if len(y_true) > 0 else 0.0
         f1_calibrated = float(f1_score(y_true, preds_cal, zero_division=0))
+        macro_f1 = float(f1_score(y_true, preds_cal, average="macro", zero_division=0))
         fpr_calibrated = float(fp / (fp + tn)) if (fp + tn) > 0 else 0.0
         fnr_calibrated = float(fn / (fn + tp)) if (fn + tp) > 0 else 0.0
 
@@ -274,6 +333,7 @@ def evaluate_detector_on_split(
         eer = 0.5
         accuracy_calibrated = 0.0
         f1_calibrated = 0.0
+        macro_f1 = 0.0
         fpr_calibrated = 0.0
         fnr_calibrated = 0.0
         accuracy_05 = 0.0
@@ -287,6 +347,7 @@ def evaluate_detector_on_split(
         "calibrated_threshold": threshold,
         "accuracy_calibrated": accuracy_calibrated,
         "f1_calibrated": f1_calibrated,
+        "macro_f1": macro_f1,
         "fpr_calibrated": fpr_calibrated,
         "fnr_calibrated": fnr_calibrated,
         "accuracy_05": accuracy_05,
@@ -312,11 +373,24 @@ def train_dual_stream_detector(
     teacher_probs: Optional[Dict[str, float]] = None,
     alpha_kd: float = 0.4,
     temperature_kd: float = 2.0,
+    tokenizer_mode: str = "v1",
+    backbone_type: str = "v1",
+    num_transformer_layers: int = 0,
+    nhead: int = 4,
+    use_multiscale_conv: bool = False,
+    use_stylometric_features: bool = False,
+    use_genre_balance: bool = False,
+    token_dropout_prob: float = 0.0,
+    teacher_cache: Optional[Dict[str, Any]] = None,
+    lambda_feat: float = 0.0,
+    weight_decay: float = 1e-2,
 ) -> Dict[str, Any]:
     """
     Trains MorphoContrastiveDetector with ContextualSemanticBackbone and MorphemeEncoder.
-    Fits DeterministicKazakhTokenizer strictly on train_records.
-    Supports optional teacher probability distillation from Kaggle KazRoBERTa logits.
+    Supports DeterministicKazakhTokenizer (v1 and subword_compact modes),
+    multiscale Transformer semantic representations, 24-D stylometric linguistic features,
+    genre-balanced inverse square-root loss weighting, token-level dropout augmentation,
+    unbiased out-of-fold KazRoBERTa logit distillation, and teacher feature projection alignment.
     Calibrates decision threshold strictly on val_records via Youden's J.
     """
     random.seed(seed)
@@ -328,7 +402,11 @@ def train_dual_stream_detector(
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     # 1. Fit tokenizer exclusively on train records
-    tokenizer = DeterministicKazakhTokenizer(vocab_size=vocab_size, max_length=max_seq_len)
+    tokenizer = DeterministicKazakhTokenizer(
+        vocab_size=vocab_size,
+        max_length=max_seq_len,
+        tokenizer_mode=tokenizer_mode,
+    )
     train_texts = [str(r.get("text") or "") for r in train_records if r.get("text")]
     tokenizer.fit_on_texts(train_texts)
 
@@ -336,36 +414,60 @@ def train_dual_stream_detector(
     morpheme_tokenizer = MorphemeTokenizer()
     morph_vocab_size = len(morpheme_tokenizer.vocab)
 
-    # 3. Model construction
-    backbone = ContextualSemanticBackbone(
-        vocab_size=vocab_size,
-        embed_dim=embed_dim,
-        max_pos=max(256, max_seq_len),
-        dropout=0.1,
-    )
-    proj_dim = min(64, embed_dim) if embed_dim <= 64 else 128
-    model = MorphoContrastiveDetector(
-        roberta_model=backbone,
-        morpheme_vocab_size=morph_vocab_size,
-        embed_dim=embed_dim,
-        proj_dim=proj_dim,
-        lambda_supcon=lambda_supcon,
-        dropout_rate=0.1,
-    )
-    nhead = 4 if embed_dim % 4 == 0 else max(1, math.gcd(embed_dim, 4))
-    model.morph_encoder = MorphemeEncoder(
-        vocab_size=morph_vocab_size,
-        embed_dim=embed_dim,
-        num_layers=1,
-        nhead=nhead,
-        dim_feedforward=embed_dim * 2,
-        dropout=0.1,
-        max_pos=max(256, max_seq_len),
-    )
+    # 3. Stylometric linguistic features
+    if use_stylometric_features:
+        from models.stylometric_features import (
+            STYLOMETRIC_FEATURE_DIM,
+            fit_stylometric_scaler,
+        )
+        ling_feat_dim = STYLOMETRIC_FEATURE_DIM
+        fst_ov = getattr(morpheme_tokenizer, "fst", None)
+        ling_mean_raw, ling_std_raw = fit_stylometric_scaler(train_texts, fst_overlay=fst_ov)
+        ling_mean_list = [float(x) for x in ling_mean_raw]
+        ling_std_list = [float(x) for x in ling_std_raw]
+    else:
+        ling_feat_dim = 0
+        ling_mean_list, ling_std_list = None, None
+
+    # 4. Genre balance weights strictly on train_records
+    if use_genre_balance:
+        genre_weights = compute_inverse_sqrt_genre_weights(train_records)
+        id_to_weight = {str(r.get("id", i)): float(genre_weights[i]) for i, r in enumerate(train_records)}
+    else:
+        id_to_weight = None
+
+    # 5. Model construction
+    teacher_dim = 0
+    if teacher_cache is not None and lambda_feat > 0.0:
+        teacher_dim = int(teacher_cache.get("teacher_dim", 768))
+
+    model_cfg = {
+        "architecture": "MorphoContrastiveDetector_DualStream",
+        "vocab_size": vocab_size,
+        "morpheme_vocab_size": morph_vocab_size,
+        "embed_dim": embed_dim,
+        "max_seq_len": max_seq_len,
+        "lambda_supcon": lambda_supcon,
+        "seed": seed,
+        "backbone_type": backbone_type,
+        "num_transformer_layers": num_transformer_layers,
+        "nhead": nhead,
+        "use_multiscale_conv": use_multiscale_conv,
+        "tokenizer_mode": tokenizer_mode,
+        "ling_feat_dim": ling_feat_dim,
+        "teacher_feat_dim": teacher_dim,
+        "proj_dim": min(64, embed_dim) if embed_dim <= 64 else 128,
+        "dropout": 0.1,
+    }
+    if ling_feat_dim > 0:
+        model_cfg["ling_feat_mean"] = ling_mean_list
+        model_cfg["ling_feat_std"] = ling_std_list
+
+    model = build_dual_stream_detector_from_config(model_cfg, include_teacher_head=(teacher_dim > 0))
     model.to(device)
 
-    # 4. Optimization
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-2)
+    # 6. Optimization
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     n_batches = max(1, (len(train_records) + batch_size - 1) // batch_size)
     total_steps = epochs * n_batches
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
@@ -399,11 +501,28 @@ def train_dual_stream_detector(
             input_ids = tok_res["input_ids"].to(device)
             attention_mask = tok_res["attention_mask"].to(device)
 
+            if token_dropout_prob > 0.0:
+                input_ids = input_ids.clone()
+                non_special = (input_ids > 3) & (attention_mask == 1)
+                drop_mask = (torch.rand_like(input_ids, dtype=torch.float32) < token_dropout_prob) & non_special
+                input_ids[drop_mask] = 3
+
             morph_batch = morpheme_tokenizer.batch_encode(b_texts, max_length=max_seq_len)
             if not isinstance(morph_batch, torch.Tensor):
                 morph_ids = torch.tensor(morph_batch, dtype=torch.long, device=device)
             else:
                 morph_ids = morph_batch.to(device)
+
+            kwargs: Dict[str, Any] = {}
+            if ling_feat_dim > 0:
+                from models.stylometric_features import extract_stylometric_matrix
+                b_ling_mat = extract_stylometric_matrix(
+                    b_texts,
+                    fst_overlay=getattr(morpheme_tokenizer, "fst", None),
+                    mean=ling_mean_list,
+                    std=ling_std_list,
+                )
+                kwargs["ling_feats"] = torch.tensor(b_ling_mat, dtype=torch.float32, device=device)
 
             optimizer.zero_grad()
             out = model(
@@ -411,12 +530,37 @@ def train_dual_stream_detector(
                 attention_mask=attention_mask,
                 morpheme_ids=morph_ids,
                 labels=b_labels,
+                **kwargs,
             )
 
-            ce_loss = out["ce_loss"]
-            supcon_loss = out["supcon_loss"]
+            if use_genre_balance and id_to_weight is not None:
+                b_w = torch.tensor([id_to_weight.get(str(r.get("id", "")), 1.0) for r in chunk], dtype=torch.float32, device=device)
+                unreduced_ce = F.cross_entropy(out["logits"], b_labels, reduction="none")
+                ce_loss = (unreduced_ce * b_w).mean()
+            else:
+                ce_loss = out["ce_loss"]
 
-            if teacher_probs is not None:
+            supcon_loss = out.get("supcon_loss", 0.0)
+
+            if teacher_cache is not None and "id_to_oof_logit" in teacher_cache:
+                id_to_oof = teacher_cache["id_to_oof_logit"]
+                b_t_logits = []
+                for r in chunk:
+                    rid = str(r.get("id", ""))
+                    if rid in id_to_oof:
+                        b_t_logits.append(id_to_oof[rid])
+                    else:
+                        lbl = int(r.get("label", 0))
+                        b_t_logits.append([-2.0, 2.0] if lbl == 1 else [2.0, -2.0])
+                t_logits_t = torch.tensor(np.array(b_t_logits), dtype=torch.float32, device=device)
+                soft_teacher = F.softmax(t_logits_t / T_kd, dim=-1)
+                loss_kd = F.kl_div(
+                    F.log_softmax(out["logits"] / T_kd, dim=-1),
+                    soft_teacher,
+                    reduction="batchmean",
+                ) * (T_kd * T_kd)
+                cls_loss = (1.0 - alpha_kd) * ce_loss + alpha_kd * loss_kd
+            elif teacher_probs is not None:
                 b_teachers = [
                     float(teacher_probs.get(r.get("id", ""), float(r.get("label", 0))))
                     for r in chunk
@@ -433,9 +577,34 @@ def train_dual_stream_detector(
                     soft_teacher,
                     reduction="batchmean",
                 ) * (T_kd * T_kd)
-                batch_loss = (1.0 - alpha_kd) * ce_loss + alpha_kd * loss_kd + lambda_supcon * supcon_loss
+                cls_loss = (1.0 - alpha_kd) * ce_loss + alpha_kd * loss_kd
             else:
-                batch_loss = ce_loss + lambda_supcon * supcon_loss
+                cls_loss = ce_loss
+
+            batch_loss = cls_loss + lambda_supcon * supcon_loss
+
+            if (
+                teacher_cache is not None
+                and "id_to_feature" in teacher_cache
+                and lambda_feat > 0.0
+                and "teacher_pred" in out
+            ):
+                id_to_feat = teacher_cache["id_to_feature"]
+                t_dim = int(teacher_cache.get("teacher_dim", 768))
+                b_t_feats = []
+                for r in chunk:
+                    rid = str(r.get("id", ""))
+                    if rid in id_to_feat:
+                        b_t_feats.append(id_to_feat[rid])
+                    else:
+                        b_t_feats.append(np.zeros((t_dim,), dtype=np.float32))
+                t_feats = torch.tensor(np.array(b_t_feats), dtype=torch.float32, device=device)
+                t_feats = F.normalize(t_feats, p=2, dim=-1)
+                s_feats = out["teacher_pred"]
+                cos_dist = (1.0 - (s_feats * t_feats).sum(dim=-1)).mean()
+                l1_dist = F.smooth_l1_loss(s_feats, t_feats)
+                feat_loss = cos_dist + l1_dist
+                batch_loss = batch_loss + lambda_feat * feat_loss
 
             batch_loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
@@ -455,6 +624,8 @@ def train_dual_stream_detector(
             records=val_records,
             threshold=0.5,
             max_seq_len=max_seq_len,
+            ling_feat_mean=ling_mean_list,
+            ling_feat_std=ling_std_list,
         )
         val_roc_auc = val_eval["roc_auc"]
 
@@ -480,6 +651,8 @@ def train_dual_stream_detector(
         records=val_records,
         threshold=0.5,
         max_seq_len=max_seq_len,
+        ling_feat_mean=ling_mean_list,
+        ling_feat_std=ling_std_list,
     )
     val_y_true = np.array([int(r.get("label", 0)) for r in val_records], dtype=int)
     val_y_scores = np.array(val_eval_best["probabilities"], dtype=float)
@@ -492,7 +665,33 @@ def train_dual_stream_detector(
         records=val_records,
         threshold=calibrated_threshold,
         max_seq_len=max_seq_len,
+        ling_feat_mean=ling_mean_list,
+        ling_feat_std=ling_std_list,
     )
+
+    clean_state_dict = {
+        k: v for k, v in best_state_dict.items() if not k.startswith("teacher_proj.")
+    }
+
+    model_config_fields = {
+        "architecture": "MorphoContrastiveDetector_DualStream",
+        "vocab_size": vocab_size,
+        "morpheme_vocab_size": morph_vocab_size,
+        "embed_dim": embed_dim,
+        "max_seq_len": max_seq_len,
+        "calibrated_threshold": calibrated_threshold,
+        "lambda_supcon": lambda_supcon,
+        "seed": seed,
+        "backbone_type": backbone_type,
+        "num_transformer_layers": num_transformer_layers,
+        "nhead": nhead,
+        "use_multiscale_conv": use_multiscale_conv,
+        "tokenizer_mode": tokenizer_mode,
+        "ling_feat_dim": ling_feat_dim,
+    }
+    if ling_feat_dim > 0:
+        model_config_fields["ling_feat_mean"] = ling_mean_list
+        model_config_fields["ling_feat_std"] = ling_std_list
 
     return {
         "model": model,
@@ -502,6 +701,8 @@ def train_dual_stream_detector(
         "best_val_roc_auc": best_val_roc_auc,
         "history": history,
         "val_metrics": final_val_metrics,
+        "clean_state_dict": clean_state_dict,
+        "model_config_fields": model_config_fields,
     }
 
 

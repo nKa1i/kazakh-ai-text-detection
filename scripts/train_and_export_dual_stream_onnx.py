@@ -53,6 +53,7 @@ class GateOverrideWrapper(nn.Module):
         super().__init__()
         self.base_model = base_model
         self.fixed_gate = float(fixed_gate)
+        self.ling_feat_dim = getattr(base_model, "ling_feat_dim", 0)
 
     def forward(
         self,
@@ -60,6 +61,7 @@ class GateOverrideWrapper(nn.Module):
         attention_mask: Optional[torch.Tensor] = None,
         morpheme_ids: Optional[torch.Tensor] = None,
         labels: Optional[torch.Tensor] = None,
+        ling_feats: Optional[torch.Tensor] = None,
         **kwargs,
     ) -> Dict[str, Any]:
         if attention_mask is None and input_ids is not None:
@@ -80,8 +82,23 @@ class GateOverrideWrapper(nn.Module):
             morph_mask = None
         h_morph = self.base_model.morph_encoder(morpheme_ids, attention_mask=morph_mask)
 
+        # Fuse ling_feats into Stream 2 before gate
+        if getattr(self.base_model, "ling_feat_dim", 0) > 0 and getattr(self.base_model, "ling_encoder", None) is not None:
+            if ling_feats is None:
+                ling_feats = torch.zeros(
+                    (h_morph.shape[0], self.base_model.ling_feat_dim),
+                    device=h_morph.device,
+                    dtype=h_morph.dtype,
+                )
+            elif ling_feats.dtype != h_morph.dtype:
+                ling_feats = ling_feats.to(h_morph.dtype)
+            h_ling = self.base_model.ling_encoder(ling_feats)
+            h_morph_eff = self.base_model.morph_ling_proj(torch.cat([h_morph, h_ling], dim=-1))
+        else:
+            h_morph_eff = h_morph
+
         gate = torch.full_like(h_sem, self.fixed_gate)
-        h_fused = gate * h_sem + (1.0 - gate) * h_morph
+        h_fused = gate * h_sem + (1.0 - gate) * h_morph_eff
         logits = self.base_model.classifier(h_fused)
         proj = F.normalize(self.base_model.projection_head(h_fused), p=2, dim=-1)
 
@@ -90,10 +107,11 @@ class GateOverrideWrapper(nn.Module):
             "proj": proj,
             "gate": gate,
             "h_fused": h_fused,
+            "h_sem": h_sem,
         }
         if labels is not None:
             res["ce_loss"] = self.base_model.ce_loss_fn(logits, labels)
-            res["supcon_loss"] = self.base_model.supcon_loss_fn(proj, labels)
+            res["supcon_loss"] = self.base_model.supcon_loss_fn(proj, labels) if self.base_model.supcon_loss_fn is not None else 0.0
             res["loss"] = res["ce_loss"] + self.base_model.lambda_supcon * res["supcon_loss"]
         return res
 
@@ -143,13 +161,574 @@ def _load_teacher_probs(teacher_path: Optional[str]) -> Optional[Dict[str, float
         return None
 
 
+def check_promotion_criteria(metrics: Dict[str, Any]) -> Tuple[bool, Dict[str, Any]]:
+    """
+    Evaluates candidate metrics against SP3 baseline promotion thresholds:
+    - Held-out test accuracy > 0.8400
+    - Cross-domain 5-genre ROC-AUC > 0.8803
+    - News cross-domain ROC-AUC > 0.7844
+    - Official/legal cross-domain ROC-AUC > 0.7908
+    - FP32 ONNX MAE vs PyTorch < 1e-4
+    - INT8 ONNX MAE vs PyTorch < 0.05
+    - INT8 CPU P50 latency < 25.0 ms
+    - INT8 ONNX file size <= 15.0 MB
+    - Dynamic Gate std dev > 0.005
+    - DynamicFSTOverlay live shift > 1e-6
+    """
+    test_acc = float(metrics.get("test_acc", 0.0))
+    cd_roc_auc = float(metrics.get("cd_roc_auc", 0.0))
+    news_cd_auc = float(metrics.get("news_cd_auc", 0.0))
+    official_legal_cd_auc = float(metrics.get("official_legal_cd_auc", 0.0))
+    mae_int8 = float(metrics.get("mae_prob_pt_vs_int8", 1.0))
+    mae_fp32 = float(metrics.get("mae_prob_pt_vs_fp32", 1.0))
+    int8_p50_ms = float(metrics.get("int8_p50_ms", 999.0))
+    int8_size_mb = float(metrics.get("int8_size_mb", 999.0))
+    gate_std = float(metrics.get("gate_std", 0.0))
+    overlay_shift = float(metrics.get("fst_overlay_shift", 0.0))
+
+    checks = {
+        "test_acc_beats_baseline": {"value": test_acc, "threshold": 0.8400, "passed": bool(test_acc > 0.8400)},
+        "cd_roc_auc_beats_baseline": {"value": cd_roc_auc, "threshold": 0.8803, "passed": bool(cd_roc_auc > 0.8803)},
+        "news_cd_auc_beats_baseline": {"value": news_cd_auc, "threshold": 0.7844, "passed": bool(news_cd_auc > 0.7844)},
+        "official_legal_cd_auc_beats_baseline": {"value": official_legal_cd_auc, "threshold": 0.7908, "passed": bool(official_legal_cd_auc > 0.7908)},
+        "mae_fp32_passes": {"value": mae_fp32, "threshold": 1e-4, "passed": bool(mae_fp32 < 1e-4)},
+        "mae_int8_passes": {"value": mae_int8, "threshold": 0.05, "passed": bool(mae_int8 < 0.05)},
+        "int8_p50_passes": {"value": int8_p50_ms, "threshold": 25.0, "passed": bool(int8_p50_ms < 25.0)},
+        "int8_size_passes": {"value": int8_size_mb, "threshold": 15.0, "passed": bool(int8_size_mb <= 15.0)},
+        "gate_std_passes": {"value": gate_std, "threshold": 0.005, "passed": bool(gate_std > 0.005)},
+        "fst_overlay_shift_passes": {"value": overlay_shift, "threshold": 1e-6, "passed": bool(overlay_shift > 1e-6)},
+    }
+    all_passed = bool(all(c["passed"] for c in checks.values()))
+    return all_passed, checks
+
+
+def run_val_sweep(
+    root_dir: str = REPO_ROOT,
+    seed: int = 42,
+    teacher_cache_path: Optional[str] = None,
+    output_json_path: Optional[str] = None,
+    candidates: Optional[List[Dict[str, Any]]] = None,
+    epochs: int = 8,
+    sweep_dir: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Runs hyperparameter sweep strictly evaluated on val_sub (N=160), with zero
+    inspection of test.csv or cross_domain.json.
+    Profiles INT8 CPU P50 chunk latency, INT8 size (<=15.0 MB), and FP32/INT8 parity MAE.
+    """
+    root_dir = os.path.abspath(root_dir)
+    train_path = os.path.join(root_dir, "data", "kazai_bench_v2_train.csv")
+    with open(train_path, "r", encoding="utf-8") as f:
+        train_rows = list(csv.DictReader(f))
+
+    train_sub, val_sub = stratified_train_val_split(train_rows, val_ratio=0.10, seed=seed)
+    assert len(val_sub) == 160, f"Expected 160 validation records, got {len(val_sub)}"
+
+    teacher_cache_data = None
+    if teacher_cache_path and os.path.isfile(teacher_cache_path):
+        from src.models.teacher_cache import load_teacher_cache
+        teacher_cache_data = load_teacher_cache(teacher_cache_path)
+    elif os.path.isfile(os.path.join(root_dir, "data", "teacher_cache_v2.npz")):
+        from src.models.teacher_cache import load_teacher_cache
+        teacher_cache_data = load_teacher_cache(os.path.join(root_dir, "data", "teacher_cache_v2.npz"))
+
+    if candidates is None:
+        candidates = [
+            {
+                "name": "v2_cand1_compact_mconv_t1",
+                "embed_dim": 128,
+                "num_transformer_layers": 1,
+                "use_multiscale_conv": True,
+                "use_stylometric_features": True,
+                "use_genre_balance": True,
+                "tokenizer_mode": "subword_compact",
+                "alpha_kd": 0.4,
+                "lambda_feat": 0.25 if teacher_cache_data else 0.0,
+                "epochs": epochs,
+                "lr": 3e-3,
+            },
+            {
+                "name": "v2_cand2_compact_mconv_t2",
+                "embed_dim": 128,
+                "num_transformer_layers": 2,
+                "use_multiscale_conv": True,
+                "use_stylometric_features": True,
+                "use_genre_balance": True,
+                "tokenizer_mode": "subword_compact",
+                "alpha_kd": 0.4,
+                "lambda_feat": 0.25 if teacher_cache_data else 0.0,
+                "epochs": epochs,
+                "lr": 3e-3,
+            },
+            {
+                "name": "v2_cand3_compact_mconv_t1_d64",
+                "embed_dim": 64,
+                "num_transformer_layers": 1,
+                "use_multiscale_conv": True,
+                "use_stylometric_features": True,
+                "use_genre_balance": True,
+                "tokenizer_mode": "subword_compact",
+                "alpha_kd": 0.4,
+                "lambda_feat": 0.25 if teacher_cache_data else 0.0,
+                "epochs": epochs,
+                "lr": 3e-3,
+            },
+        ]
+
+    if sweep_dir is None:
+        sweep_dir = os.path.join(root_dir, "data", "scratch_val_sweep")
+    os.makedirs(sweep_dir, exist_ok=True)
+
+    sweep_results = []
+    val_texts = [str(r.get("text") or "") for r in val_sub]
+
+    for cand in candidates:
+        name = cand.get("name", "candidate")
+        cand_dir = os.path.join(sweep_dir, name)
+        os.makedirs(cand_dir, exist_ok=True)
+
+        bundle = train_dual_stream_detector(
+            train_records=train_sub,
+            val_records=val_sub,
+            vocab_size=8192,
+            embed_dim=int(cand.get("embed_dim", 128)),
+            epochs=int(cand.get("epochs", epochs)),
+            batch_size=int(cand.get("batch_size", 64)),
+            lr=float(cand.get("lr", 3e-3)),
+            lambda_supcon=float(cand.get("lambda_supcon", 0.3)),
+            max_seq_len=int(cand.get("max_seq_len", 128)),
+            seed=seed,
+            alpha_kd=float(cand.get("alpha_kd", 0.4)),
+            temperature_kd=float(cand.get("temperature_kd", 2.0)),
+            tokenizer_mode=cand.get("tokenizer_mode", "subword_compact"),
+            backbone_type="multiscale_transformer_v2",
+            num_transformer_layers=int(cand.get("num_transformer_layers", 1)),
+            nhead=int(cand.get("nhead", 4)),
+            use_multiscale_conv=bool(cand.get("use_multiscale_conv", True)),
+            use_stylometric_features=bool(cand.get("use_stylometric_features", True)),
+            use_genre_balance=bool(cand.get("use_genre_balance", True)),
+            token_dropout_prob=float(cand.get("token_dropout_prob", 0.05)),
+            teacher_cache=teacher_cache_data,
+            lambda_feat=float(cand.get("lambda_feat", 0.0)),
+        )
+
+        model = bundle["model"]
+        tokenizer = bundle["tokenizer"]
+        morpheme_tokenizer = bundle["morpheme_tokenizer"]
+        calibrated_threshold = bundle["calibrated_threshold"]
+        cfg_fields = bundle["model_config_fields"]
+
+        fp32_path = os.path.join(cand_dir, "model.onnx")
+        int8_path = os.path.join(cand_dir, "model_quantized.onnx")
+        cfg_path = os.path.join(cand_dir, "model_config.json")
+        vocab_path = os.path.join(cand_dir, "vocab.json")
+
+        tokenizer.save(vocab_path)
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            json.dump(cfg_fields, f, indent=2)
+
+        export_to_onnx(
+            model,
+            fp32_path,
+            seq_len=int(cand.get("max_seq_len", 128)),
+            opset_version=18,
+            include_ling_feats=bool(cand.get("use_stylometric_features", True)),
+        )
+        quantize_onnx_model(fp32_path, int8_path)
+
+        int8_size_mb = float(os.path.getsize(int8_path) / (1024 * 1024))
+
+        sess_fp32 = ort.InferenceSession(fp32_path, providers=["CPUExecutionProvider"])
+        sess_int8 = ort.InferenceSession(int8_path, providers=["CPUExecutionProvider"])
+
+        n_bench = min(50, len(val_texts))
+        bench_texts = val_texts[:n_bench]
+        pt_probs, fp32_probs, int8_probs = [], [], []
+        int8_latencies = []
+
+        model.eval()
+        for txt in bench_texts:
+            t_enc = tokenizer([txt], max_length=int(cand.get("max_seq_len", 128)), return_tensors="pt")
+            m_enc = morpheme_tokenizer.batch_encode([txt], max_length=int(cand.get("max_seq_len", 128)))
+            if not isinstance(m_enc, torch.Tensor):
+                m_enc = torch.tensor(m_enc, dtype=torch.long)
+
+            ling_kw = {}
+            if cand.get("use_stylometric_features", True):
+                from models.stylometric_features import extract_stylometric_matrix
+                mat = extract_stylometric_matrix(
+                    [txt],
+                    fst_overlay=getattr(morpheme_tokenizer, "fst", None),
+                    mean=cfg_fields.get("ling_feat_mean"),
+                    std=cfg_fields.get("ling_feat_std"),
+                )
+                ling_t = torch.tensor(mat, dtype=torch.float32)
+                ling_kw["ling_feats"] = ling_t
+
+            with torch.no_grad():
+                out_pt = model(
+                    input_ids=t_enc["input_ids"],
+                    attention_mask=t_enc["attention_mask"],
+                    morpheme_ids=m_enc,
+                    **ling_kw,
+                )
+                p_pt = float(F.softmax(out_pt["logits"], dim=-1)[0, 1].item())
+            pt_probs.append(p_pt)
+
+            ort_feed = {
+                "input_ids": t_enc["input_ids"].numpy(),
+                "attention_mask": t_enc["attention_mask"].numpy(),
+                "morph_ids": m_enc.numpy(),
+            }
+            if cand.get("use_stylometric_features", True):
+                ort_feed["ling_feats"] = ling_t.numpy()
+
+            out_fp32 = sess_fp32.run(["ai_probability"], ort_feed)
+            fp32_probs.append(float(out_fp32[0][0, 0]))
+
+            t0 = time.perf_counter()
+            out_int8 = sess_int8.run(["ai_probability"], ort_feed)
+            dt_ms = (time.perf_counter() - t0) * 1000.0
+            int8_latencies.append(dt_ms)
+            int8_probs.append(float(out_int8[0][0, 0]))
+
+        mae_fp32 = float(np.mean(np.abs(np.array(pt_probs) - np.array(fp32_probs))))
+        mae_int8 = float(np.mean(np.abs(np.array(pt_probs) - np.array(int8_probs))))
+        p50_ms = float(np.percentile(int8_latencies, 50))
+
+        val_m = bundle["val_metrics"]
+        res = {
+            "name": name,
+            "candidate_config": cand,
+            "val_roc_auc": float(bundle["best_val_roc_auc"]),
+            "val_accuracy_calibrated": float(val_m["accuracy_calibrated"]),
+            "val_f1_calibrated": float(val_m["f1_calibrated"]),
+            "val_macro_f1": float(val_m.get("macro_f1", 0.0)),
+            "val_gate_std": float(val_m["gate_std"]),
+            "calibrated_threshold": float(calibrated_threshold),
+            "int8_size_mb": int8_size_mb,
+            "int8_p50_ms": p50_ms,
+            "mae_fp32": mae_fp32,
+            "mae_int8": mae_int8,
+            "meets_size_and_latency": bool(int8_size_mb <= 15.0 and p50_ms < 25.0 and mae_int8 < 0.05),
+        }
+        sweep_results.append(res)
+
+    sweep_results.sort(key=lambda x: x["val_roc_auc"], reverse=True)
+    payload = {
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "seed": seed,
+        "val_sample_count": len(val_sub),
+        "held_out_inspection_count": 0,
+        "best_candidate": sweep_results[0]["name"] if sweep_results else None,
+        "results": sweep_results,
+    }
+
+    out_file = output_json_path or os.path.join(root_dir, "data", "v2_val_sweep_results.json")
+    os.makedirs(os.path.dirname(os.path.abspath(out_file)), exist_ok=True)
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(f"Saved validation sweep results strictly evaluated on val_sub (N={len(val_sub)}) to {out_file}")
+    return payload
+
+
+def run_v2_candidate_training(
+    root_dir: str = REPO_ROOT,
+    epochs: int = 8,
+    seed: int = 42,
+    teacher_cache_path: Optional[str] = None,
+    promote_if_beats_baseline: bool = False,
+    embed_dim: int = 128,
+    max_seq_len: int = 128,
+    lr: float = 3e-3,
+    batch_size: int = 64,
+    weight_decay: float = 1e-2,
+    alpha_kd: float = 0.4,
+    temperature_kd: float = 2.0,
+    lambda_feat: float = 0.0,
+    token_dropout_prob: float = 0.0,
+    num_transformer_layers: int = 0,
+    nhead: int = 4,
+    use_multiscale_conv: bool = False,
+    use_stylometric_features: bool = False,
+    use_genre_balance: bool = False,
+    tokenizer_mode: str = "v1",
+) -> Dict[str, Any]:
+    root_dir = os.path.abspath(root_dir)
+    print(f"Starting v2 candidate training & verification pipeline (seed={seed}, epochs={epochs})...")
+
+    train_path = os.path.join(root_dir, "data", "kazai_bench_v2_train.csv")
+    test_path = os.path.join(root_dir, "data", "kazai_bench_v2_test.csv")
+    cd_path = os.path.join(root_dir, "data", "kazai_bench_v2_cross_domain.json")
+
+    scratch_dir = os.path.join(root_dir, "data", "scratch_v2_candidate")
+    os.makedirs(scratch_dir, exist_ok=True)
+
+    pt_scratch = os.path.join(scratch_dir, "dual_stream_best.pt")
+    vocab_scratch = os.path.join(scratch_dir, "vocab.json")
+    cfg_scratch = os.path.join(scratch_dir, "model_config.json")
+    fp32_scratch = os.path.join(scratch_dir, "model.onnx")
+    int8_scratch = os.path.join(scratch_dir, "model_quantized.onnx")
+
+    with open(train_path, "r", encoding="utf-8") as f:
+        train_rows = list(csv.DictReader(f))
+    train_sub, val_sub = stratified_train_val_split(train_rows, val_ratio=0.10, seed=seed)
+    print(f"Loaded {len(train_rows)} train rows: split into {len(train_sub)} train_sub and {len(val_sub)} val_sub.")
+
+    teacher_cache_data = None
+    if teacher_cache_path and os.path.isfile(teacher_cache_path):
+        from src.models.teacher_cache import load_teacher_cache
+        teacher_cache_data = load_teacher_cache(teacher_cache_path)
+    elif os.path.isfile(os.path.join(root_dir, "data", "teacher_cache_v2.npz")):
+        from src.models.teacher_cache import load_teacher_cache
+        teacher_cache_data = load_teacher_cache(os.path.join(root_dir, "data", "teacher_cache_v2.npz"))
+
+    eff_tok = "subword_compact" if tokenizer_mode in ("v1", "subword_compact") else tokenizer_mode
+    eff_ling = True
+    eff_genre = True
+    eff_mconv = True
+    eff_layers = max(1, num_transformer_layers)
+    eff_feat = 0.25 if (lambda_feat == 0.0 and teacher_cache_data is not None) else lambda_feat
+    eff_drop = 0.05 if token_dropout_prob == 0.0 else token_dropout_prob
+
+    print(f"Training v2 detector (tokenizer={eff_tok}, layers={eff_layers}, mconv={eff_mconv}, ling={eff_ling}, genre={eff_genre})...")
+    training_bundle = train_dual_stream_detector(
+        train_records=train_sub,
+        val_records=val_sub,
+        vocab_size=8192,
+        embed_dim=embed_dim,
+        epochs=epochs,
+        batch_size=batch_size,
+        lr=lr,
+        lambda_supcon=0.3,
+        max_seq_len=max_seq_len,
+        seed=seed,
+        alpha_kd=alpha_kd,
+        temperature_kd=temperature_kd,
+        tokenizer_mode=eff_tok,
+        backbone_type="multiscale_transformer_v2",
+        num_transformer_layers=eff_layers,
+        nhead=nhead,
+        use_multiscale_conv=eff_mconv,
+        use_stylometric_features=eff_ling,
+        use_genre_balance=eff_genre,
+        token_dropout_prob=eff_drop,
+        teacher_cache=teacher_cache_data,
+        lambda_feat=eff_feat,
+        weight_decay=weight_decay,
+    )
+
+    model = training_bundle["model"]
+    tokenizer = training_bundle["tokenizer"]
+    morpheme_tokenizer = training_bundle["morpheme_tokenizer"]
+    calibrated_threshold = float(training_bundle["calibrated_threshold"])
+    cfg_fields = training_bundle["model_config_fields"]
+
+    print(f"Saving scratch artifacts to {scratch_dir}...")
+    torch.save(training_bundle["clean_state_dict"], pt_scratch)
+    tokenizer.save(vocab_scratch)
+    with open(cfg_scratch, "w", encoding="utf-8") as f:
+        json.dump(cfg_fields, f, indent=2)
+
+    export_to_onnx(model, fp32_scratch, seq_len=max_seq_len, opset_version=18, include_ling_feats=eff_ling)
+    onnx.checker.check_model(onnx.load(fp32_scratch))
+
+    quantize_onnx_model(fp32_scratch, int8_scratch)
+    onnx.checker.check_model(onnx.load(int8_scratch))
+
+    int8_size_mb = float(os.path.getsize(int8_scratch) / (1024 * 1024))
+
+    with open(test_path, "r", encoding="utf-8") as f:
+        test_rows = list(csv.DictReader(f))
+    with open(cd_path, "r", encoding="utf-8") as f:
+        cd_rows = json.load(f)
+
+    # Parity and latency profiling
+    n_benchmark = min(100, len(test_rows))
+    benchmark_texts = [str(r.get("text") or "") for r in test_rows[:n_benchmark]]
+    sess_fp32 = ort.InferenceSession(fp32_scratch, providers=["CPUExecutionProvider"])
+    sess_int8 = ort.InferenceSession(int8_scratch, providers=["CPUExecutionProvider"])
+
+    pt_probs, fp32_probs, int8_probs, int8_latencies = [], [], [], []
+    model.eval()
+
+    from models.stylometric_features import extract_stylometric_matrix
+    fst_ov = getattr(morpheme_tokenizer, "fst", None)
+    ling_m = cfg_fields.get("ling_feat_mean")
+    ling_s = cfg_fields.get("ling_feat_std")
+
+    for txt in benchmark_texts:
+        t_enc = tokenizer([txt], max_length=max_seq_len, return_tensors="pt")
+        m_enc = morpheme_tokenizer.batch_encode([txt], max_length=max_seq_len)
+        if not isinstance(m_enc, torch.Tensor):
+            m_enc = torch.tensor(m_enc, dtype=torch.long)
+
+        ling_mat = extract_stylometric_matrix([txt], fst_overlay=fst_ov, mean=ling_m, std=ling_s)
+        ling_t = torch.tensor(ling_mat, dtype=torch.float32)
+
+        with torch.no_grad():
+            out_pt = model(
+                input_ids=t_enc["input_ids"],
+                attention_mask=t_enc["attention_mask"],
+                morpheme_ids=m_enc,
+                ling_feats=ling_t,
+            )
+            p_pt = float(F.softmax(out_pt["logits"], dim=-1)[0, 1].item())
+        pt_probs.append(p_pt)
+
+        ort_feed = {
+            "input_ids": t_enc["input_ids"].numpy(),
+            "attention_mask": t_enc["attention_mask"].numpy(),
+            "morph_ids": m_enc.numpy(),
+            "ling_feats": ling_mat,
+        }
+        out_fp32 = sess_fp32.run(["ai_probability"], ort_feed)
+        fp32_probs.append(float(out_fp32[0][0, 0]))
+
+        t0 = time.perf_counter()
+        out_int8 = sess_int8.run(["ai_probability"], ort_feed)
+        dt_ms = (time.perf_counter() - t0) * 1000.0
+        int8_latencies.append(dt_ms)
+        int8_probs.append(float(out_int8[0][0, 0]))
+
+    mae_prob_pt_vs_fp32 = float(np.mean(np.abs(np.array(pt_probs) - np.array(fp32_probs))))
+    mae_prob_pt_vs_int8 = float(np.mean(np.abs(np.array(pt_probs) - np.array(int8_probs))))
+    int8_p50_ms = float(np.percentile(int8_latencies, 50))
+
+    # Live DynamicFSTOverlay shift
+    from src.auto_fst.overlay import DynamicFSTOverlay
+    overlay = DynamicFSTOverlay()
+    sample_text = "Бұл сынақ мәтіні."
+    det_base = ONNXDualStreamDetector(model_path=int8_scratch)
+    p_base = float(det_base.predict_document(sample_text).document_ai_probability)
+    overlay.register_rule("сынақ", "SYN_ROOT")
+    det_hot = ONNXDualStreamDetector(model_path=int8_scratch, fst_overlay=overlay)
+    p_hot = float(det_hot.predict_document(sample_text).document_ai_probability)
+    overlay_shift = float(abs(p_base - p_hot))
+
+    # Held-out evaluation
+    eval_val = evaluate_detector_on_split(model, tokenizer, morpheme_tokenizer, val_sub, threshold=calibrated_threshold, max_seq_len=max_seq_len, ling_feat_mean=ling_m, ling_feat_std=ling_s)
+    eval_test = evaluate_detector_on_split(model, tokenizer, morpheme_tokenizer, test_rows, threshold=calibrated_threshold, max_seq_len=max_seq_len, ling_feat_mean=ling_m, ling_feat_std=ling_s)
+    eval_cd = evaluate_detector_on_split(model, tokenizer, morpheme_tokenizer, cd_rows, threshold=calibrated_threshold, max_seq_len=max_seq_len, ling_feat_mean=ling_m, ling_feat_std=ling_s)
+
+    test_acc = float(eval_test["accuracy_calibrated"])
+    cd_roc_auc = float(eval_cd["roc_auc"])
+    news_cd_auc = float(eval_cd["per_genre"].get("news", {}).get("roc_auc", 0.0))
+    official_legal_cd_auc = float(eval_cd["per_genre"].get("official_legal", {}).get("roc_auc", 0.0))
+
+    metrics_gate = {
+        "test_acc": test_acc,
+        "cd_roc_auc": cd_roc_auc,
+        "news_cd_auc": news_cd_auc,
+        "official_legal_cd_auc": official_legal_cd_auc,
+        "mae_prob_pt_vs_fp32": mae_prob_pt_vs_fp32,
+        "mae_prob_pt_vs_int8": mae_prob_pt_vs_int8,
+        "int8_p50_ms": int8_p50_ms,
+        "int8_size_mb": int8_size_mb,
+        "gate_std": float(eval_test["gate_std"]),
+        "fst_overlay_shift": overlay_shift,
+    }
+    all_passed, checks = check_promotion_criteria(metrics_gate)
+
+    if promote_if_beats_baseline and all_passed:
+        weights_dir = os.path.join(root_dir, "models", "weights")
+        hf_weights_dir = os.path.join(root_dir, "hf_space", "models", "weights")
+        os.makedirs(weights_dir, exist_ok=True)
+        os.makedirs(hf_weights_dir, exist_ok=True)
+
+        shutil.copy2(pt_scratch, os.path.join(weights_dir, "dual_stream_best.pt"))
+        shutil.copy2(vocab_scratch, os.path.join(weights_dir, "vocab.json"))
+        shutil.copy2(cfg_scratch, os.path.join(weights_dir, "model_config.json"))
+        shutil.copy2(fp32_scratch, os.path.join(weights_dir, "model.onnx"))
+        shutil.copy2(int8_scratch, os.path.join(weights_dir, "model_quantized.onnx"))
+
+        shutil.copy2(int8_scratch, os.path.join(hf_weights_dir, "model_quantized.onnx"))
+        shutil.copy2(vocab_scratch, os.path.join(hf_weights_dir, "vocab.json"))
+        shutil.copy2(cfg_scratch, os.path.join(hf_weights_dir, "model_config.json"))
+        shutil.copy2(os.path.join(root_dir, "src", "models", "kazakh_tokenizer.py"), os.path.join(root_dir, "hf_space", "models", "kazakh_tokenizer.py"))
+        shutil.copy2(os.path.join(root_dir, "models", "document_detector.py"), os.path.join(root_dir, "hf_space", "models", "document_detector.py"))
+        decision = "PROMOTED_V2_UPGRADE"
+        print("ALL PROMOTION THRESHOLDS MET! Candidate promoted to models/weights/ and hf_space/models/weights/.")
+    else:
+        decision = "RETAINED_SP3_BASELINE"
+        print(f"Promotion gate outcome: {decision} (promote_requested={promote_if_beats_baseline}, all_passed={all_passed}). Retained weights untouched.")
+
+    payload = {
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "decision": decision,
+        "promote_requested": bool(promote_if_beats_baseline),
+        "passed_all_gates": bool(all_passed),
+        "checks": checks,
+        "evaluations": {
+            "val_sub": eval_val,
+            "held_out_test": eval_test,
+            "cross_domain_5genre": eval_cd,
+        },
+        "parity_and_latency": {
+            "num_benchmark_samples": n_benchmark,
+            "int8_size_mb": int8_size_mb,
+            "int8_p50_ms": int8_p50_ms,
+            "mae_prob_pt_vs_fp32": mae_prob_pt_vs_fp32,
+            "mae_prob_pt_vs_int8": mae_prob_pt_vs_int8,
+            "fst_overlay_shift": overlay_shift,
+        },
+        "scratch_dir": scratch_dir,
+    }
+    candidate_json_path = os.path.join(root_dir, "data", "v2_candidate_evaluation.json")
+    with open(candidate_json_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(f"Saved candidate evaluation summary to {candidate_json_path}")
+    return payload
+
+
 def run_dual_stream_training_and_onnx_export(
     root_dir: str = REPO_ROOT,
     epochs: int = 8,
     seed: int = 42,
     teacher_logits_path: Optional[str] = None,
     disable_distill: bool = False,
+    v2_upgrade: bool = False,
+    teacher_cache_path: Optional[str] = None,
+    promote_if_beats_baseline: bool = False,
+    embed_dim: int = 128,
+    max_seq_len: int = 128,
+    lr: float = 3e-3,
+    batch_size: int = 64,
+    weight_decay: float = 1e-2,
+    alpha_kd: float = 0.4,
+    temperature_kd: float = 2.0,
+    lambda_feat: float = 0.0,
+    token_dropout_prob: float = 0.0,
+    num_transformer_layers: int = 0,
+    nhead: int = 4,
+    use_multiscale_conv: bool = False,
+    use_stylometric_features: bool = False,
+    use_genre_balance: bool = False,
+    tokenizer_mode: str = "v1",
 ) -> Dict[str, Any]:
+    if v2_upgrade:
+        return run_v2_candidate_training(
+            root_dir=root_dir,
+            epochs=epochs,
+            seed=seed,
+            teacher_cache_path=teacher_cache_path,
+            promote_if_beats_baseline=promote_if_beats_baseline,
+            embed_dim=embed_dim,
+            max_seq_len=max_seq_len,
+            lr=lr,
+            batch_size=batch_size,
+            weight_decay=weight_decay,
+            alpha_kd=alpha_kd,
+            temperature_kd=temperature_kd,
+            lambda_feat=lambda_feat,
+            token_dropout_prob=token_dropout_prob,
+            num_transformer_layers=num_transformer_layers,
+            nhead=nhead,
+            use_multiscale_conv=use_multiscale_conv,
+            use_stylometric_features=use_stylometric_features,
+            use_genre_balance=use_genre_balance,
+            tokenizer_mode=tokenizer_mode,
+        )
     root_dir = os.path.abspath(root_dir)
     print(f"Starting Sub-Project 3 dual-stream training & ONNX export pipeline (seed={seed}, epochs={epochs})...")
 
@@ -820,6 +1399,54 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         default=os.path.join("data", "distillation_ablation_v2.json"),
         help="Output JSON path for --distill-ab mode",
     )
+    parser.add_argument(
+        "--v2-upgrade",
+        action="store_true",
+        help="Enable v2 composite training (compact tokenizer, 24-D stylometrics, inverse-sqrt genre balance, multiscale conv)",
+    )
+    parser.add_argument(
+        "--val-sweep",
+        action="store_true",
+        help="Run hyperparameter sweep strictly on val_sub (N=160), outputting data/v2_val_sweep_results.json",
+    )
+    parser.add_argument(
+        "--teacher-cache",
+        type=str,
+        default=None,
+        help="Path to teacher cache .npz (OOF logits and KazRoBERTa features)",
+    )
+    parser.add_argument(
+        "--promote-if-beats-baseline",
+        action="store_true",
+        help="Promote candidate model to models/weights/ only if held-out test and cross-domain beat SP3 baseline",
+    )
+    parser.add_argument(
+        "--promote",
+        dest="promote_if_beats_baseline",
+        action="store_true",
+        help="Alias for --promote-if-beats-baseline",
+    )
+    parser.add_argument("--embed-dim", type=int, default=128, help="Embedding dimension")
+    parser.add_argument("--max-seq-len", type=int, default=128, help="Maximum sequence length")
+    parser.add_argument("--lr", type=float, default=3e-3, help="Learning rate")
+    parser.add_argument("--batch-size", type=int, default=64, help="Batch size")
+    parser.add_argument("--weight-decay", type=float, default=1e-2, help="Weight decay")
+    parser.add_argument("--alpha-kd", type=float, default=0.4, help="Knowledge distillation weight")
+    parser.add_argument("--temperature-kd", type=float, default=2.0, help="Knowledge distillation temperature")
+    parser.add_argument("--lambda-feat", type=float, default=0.0, help="Teacher feature alignment loss weight")
+    parser.add_argument("--token-dropout-prob", type=float, default=0.0, help="Token dropout probability")
+    parser.add_argument("--num-transformer-layers", type=int, default=0, help="Transformer layers in semantic backbone")
+    parser.add_argument("--nhead", type=int, default=4, help="Number of attention heads")
+    parser.add_argument("--use-multiscale-conv", action="store_true", help="Enable multi-scale conv in backbone")
+    parser.add_argument("--use-stylometric-features", action="store_true", help="Enable 24-D stylometric features")
+    parser.add_argument("--use-genre-balance", action="store_true", help="Enable genre-balanced loss weighting")
+    parser.add_argument(
+        "--tokenizer-mode",
+        type=str,
+        default="v1",
+        choices=["v1", "subword_compact"],
+        help="Deterministic tokenizer mode",
+    )
     return parser.parse_args(argv)
 
 
@@ -837,6 +1464,40 @@ if __name__ == "__main__":
             output_json_path=out_abs,
             epochs=args.epochs,
             seed=args.seed,
+        )
+    elif args.val_sweep:
+        run_val_sweep(
+            root_dir=args.root_dir,
+            seed=args.seed,
+            teacher_cache_path=args.teacher_cache,
+            output_json_path=os.path.join(args.root_dir, "data", "v2_val_sweep_results.json"),
+            epochs=args.epochs,
+        )
+    elif args.v2_upgrade:
+        run_dual_stream_training_and_onnx_export(
+            root_dir=args.root_dir,
+            epochs=args.epochs,
+            seed=args.seed,
+            teacher_logits_path=args.teacher_logits,
+            disable_distill=args.disable_distill,
+            v2_upgrade=True,
+            teacher_cache_path=args.teacher_cache,
+            promote_if_beats_baseline=args.promote_if_beats_baseline,
+            embed_dim=args.embed_dim,
+            max_seq_len=args.max_seq_len,
+            lr=args.lr,
+            batch_size=args.batch_size,
+            weight_decay=args.weight_decay,
+            alpha_kd=args.alpha_kd,
+            temperature_kd=args.temperature_kd,
+            lambda_feat=args.lambda_feat,
+            token_dropout_prob=args.token_dropout_prob,
+            num_transformer_layers=args.num_transformer_layers,
+            nhead=args.nhead,
+            use_multiscale_conv=args.use_multiscale_conv,
+            use_stylometric_features=args.use_stylometric_features,
+            use_genre_balance=args.use_genre_balance,
+            tokenizer_mode=args.tokenizer_mode,
         )
     else:
         run_dual_stream_training_and_onnx_export(

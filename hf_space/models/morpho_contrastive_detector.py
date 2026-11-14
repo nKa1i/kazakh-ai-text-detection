@@ -569,10 +569,11 @@ def build_dual_stream_detector_from_config(
         except ImportError:
             from contextual_backbone import ContextualSemanticBackbone
 
+    max_pos = int(cfg.get("max_pos", max(256, max_seq_len)))
     backbone = ContextualSemanticBackbone(
         vocab_size=vocab_size,
         embed_dim=embed_dim,
-        max_pos=max_seq_len,
+        max_pos=max_pos,
         dropout=dropout,
         num_transformer_layers=num_transformer_layers,
         nhead=nhead,
@@ -596,11 +597,11 @@ def build_dual_stream_detector_from_config(
     detector.morph_encoder = MorphemeEncoder(
         vocab_size=morpheme_vocab_size,
         embed_dim=embed_dim,
-        num_layers=int(cfg.get("morph_num_layers", 2)),
+        num_layers=int(cfg.get("morph_num_layers", 1)),
         nhead=morph_nhead,
         dim_feedforward=int(cfg.get("morph_dim_feedforward", embed_dim * 2)),
         dropout=dropout,
-        max_pos=max_seq_len,
+        max_pos=max_pos,
     )
 
     return detector
