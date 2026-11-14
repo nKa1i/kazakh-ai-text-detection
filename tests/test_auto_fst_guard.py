@@ -103,12 +103,27 @@ class TestRegressionGuard(unittest.TestCase):
             ok, reason = guard.validate_candidate(word)
             self.assertTrue(ok, f"Loanword '{word}' should pass validate_candidate(): {reason}")
 
-        extra_non_blocked_loans = ["торт", "сайт", "бармен", "бургер", "вайб", "чилл", "донат", "краш", "кринж"]
+        extra_non_blocked_loans = [
+            "торт", "сайт", "бармен", "бургер", "вайб", "чилл", "донат", "краш", "кринж",
+            "кола", "тег", "тип", "баг", "сап", "таз", "дан", "тен", "ден",
+            "бартер", "медицина",
+        ]
         for word in extra_non_blocked_loans:
             self.assertFalse(guard.is_reserved_native(word), f"Loanword '{word}' must not be reserved")
             self.assertFalse(guard.is_inflected_native_variant(word), f"Loanword '{word}' must not be blocked as inflected native")
             ok, reason = guard.validate_candidate(word)
             self.assertTrue(ok, f"Loanword '{word}' should pass validate_candidate(): {reason}")
+
+        # "бал" and "кеш" must not trigger native root/variant blocking (only golden-sentence prefix sandbox)
+        for word in ("бал", "кеш"):
+            self.assertFalse(guard.is_reserved_native(word), f"Loanword '{word}' must not be reserved")
+            self.assertFalse(
+                guard.is_inflected_native_variant(word),
+                f"Loanword '{word}' must not be blocked as inflected native",
+            )
+            ok, reason = guard.validate_candidate(word)
+            self.assertFalse(ok)
+            self.assertIn("Regression detected on sentence", reason)
 
     def test_pre2022_corpus_and_voicing_clipped_native_stems_are_blocked(self):
         guard = RegressionGuard()
@@ -117,12 +132,29 @@ class TestRegressionGuard(unittest.TestCase):
             "іске", "болады", "төлей", "жалп", "тағ", "қарапай",
             "нақ", "түсінбед", "дей", "адамның", "балалардың",
             "болм", "қазақстандағ", "мақтаған", "даналық", "құрмет",
+            "болатын", "келетін", "жасайтын", "аталған", "жазылған", "берілген",
+            "аралас", "достас", "достасты", "көмектес",
+            "баламыз", "қаламыз", "үйіміз", "баланы", "қаланы", "көшені",
+            "тиіс", "ішінде", "кезінде", "аясында", "алдын", "пайда",
+            "толық", "қайта", "атап", "бастап", "әлеуметтік",
+            "оның", "оны", "бұған", "бұдан", "бүгінгі", "пен",
         ]
         for stem in corpus_and_social_native:
             blocked = guard.is_reserved_native(stem) or guard.is_inflected_native_variant(stem)
             self.assertTrue(blocked, f"Expected corpus/voicing native stem '{stem}' to be blocked")
             ok, _ = guard.validate_candidate(stem)
             self.assertFalse(ok, f"Expected validate_candidate('{stem}') to reject native stem")
+
+    def test_is_kazakh_row_requires_positive_signal(self):
+        from scripts.build_native_stoplist import _is_kazakh_row
+
+        self.assertFalse(_is_kazakh_row({"predicted_language": "", "contains_kaz_symbols": ""}))
+        self.assertFalse(_is_kazakh_row({"predicted_language": "", "contains_kaz_symbols": "false"}))
+        self.assertFalse(_is_kazakh_row({"predicted_language": "rus", "contains_kaz_symbols": "1"}))
+        self.assertTrue(_is_kazakh_row({"predicted_language": "", "contains_kaz_symbols": "1"}))
+        self.assertTrue(_is_kazakh_row({"predicted_language": "", "contains_kaz_symbols": "true"}))
+        self.assertTrue(_is_kazakh_row({"predicted_language": "kaz", "contains_kaz_symbols": "0"}))
+        self.assertTrue(_is_kazakh_row({"predicted_language": "kk", "contains_kaz_symbols": ""}))
 
     def test_causative_t_collision_roots_not_reserved(self):
         guard = RegressionGuard()

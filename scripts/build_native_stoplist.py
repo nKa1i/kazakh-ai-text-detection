@@ -170,11 +170,7 @@ def _is_kazakh_row(row: Dict[str, Any]) -> bool:
     lang = str(row.get("predicted_language", "") or "").strip().lower()
     has_kaz = str(row.get("contains_kaz_symbols", "") or "").strip().lower()
     is_kaz_lang = lang.startswith("kk") or lang.startswith("kaz")
-    if lang and not is_kaz_lang:
-        return False
-    if has_kaz in {"false", "0", "no"} and not is_kaz_lang:
-        return False
-    return True
+    return is_kaz_lang or (not lang and has_kaz in {"true", "1", "yes"})
 
 
 def _format_source_label(path: str, project_root: str, main_root: str) -> str:

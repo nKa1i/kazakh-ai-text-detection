@@ -84,6 +84,10 @@ RESERVED_NATIVE_ROOTS = {
     "әзір", "әзірле", "әзірлен", "піс", "піспе", "тұлға", "нұсқа", "үнемі", "үнем",
     "шек", "шекті", "қар", "ұнамай", "түсінбеді", "болма", "мақта", "дана", "ақын",
     "құрмет", "арнал", "қорша", "жетеле",
+    # Safe high-frequency native roots & function words from pre-2022 corpora
+    "тиіс", "кез", "ішінде", "кезінде", "аясында", "алдын", "пайда", "толық",
+    "қайта", "ата", "атал", "атап", "бастап", "аралас", "әлеумет",
+    "оның", "оны", "бұған", "бұдан", "бүгінгі", "пен", "бен",
     # Russian-layout un-diacritic equivalents for newly added core stems (>=3 chars, excluding "торт")
     "алгашкы", "атак", "биреу", "биринши", "бари", "дам", "дари", "даригер",
     "дореки", "екинши", "енди", "есим", "жогары", "жибер", "жур", "кут", "куш",
@@ -96,11 +100,11 @@ RESERVED_NATIVE_ROOTS = {
     "кир", "шык", "тусин", "изде", "тында", "окы", "ошир", "кос", "толе",
     "тагам", "дастур", "ынгай", "бир", "еки", "жети", "сегиз", "тогыз", "жуз", "мын",
     "гана", "баска", "барлык", "арбир", "букил", "бирнеше", "бугин", "ертен",
-    "бурын", "казир", "али", "тагы", "типті", "ари", "мумкин", "негизги",
+    "бурын", "казир", "али", "тагы", "типти", "ари", "мумкин", "негизги",
     "мундай", "кандай", "дурыс", "бурыс", "турли", "еди", "бири", "катар",
     "карсы", "оку", "сакта", "тениз", "алгыс", "денгей", "салмак", "кешик",
     "карапайым", "татти", "суйикти", "накты", "азир", "тулга", "нуска", "унеми",
-    "курмет", "мактай", "акын",
+    "курмет", "макта", "акын",
 }
 
 _CLIPPED_NATIVE_STEMS: FrozenSet[str] = frozenset({
@@ -109,24 +113,29 @@ _CLIPPED_NATIVE_STEMS: FrozenSet[str] = frozenset({
     "енд", "бәр", "алғашқ", "дөрек", "сыпай",
     "алд", "болд", "келд", "күтт", "бард", "дед",
     "дәстүрл", "ыңғайл", "сапал", "кассадағ", "ішіндег", "жұмы",
-    "орн", "ұнам", "болм",
+    "орн", "ұнам", "болм", "қарапай", "дей",
 })
 
 _NATIVE_DERIVATION_SUFFIXES: Tuple[str, ...] = (
     "дыр", "дір", "тыр", "тір", "лық", "лік", "дық", "дік", "тық", "тік",
     "шылық", "шілік", "ыныш", "ініш", "ныш", "ніш", "гер",
+    "ыл", "іл", "ын", "ін", "ас", "ес", "лас", "лес", "дас", "дес", "тас", "тес",
     "ыс", "іс", "ық", "ік", "у", "т", "та", "те", "ла", "ле", "да", "де",
 )
 
 _NATIVE_INFLECTION_SUFFIXES: Tuple[str, ...] = (
     "ған", "ген", "қан", "кен",
+    "атын", "етін", "йтын", "йтін",
+    "ады", "еді", "йды", "йді",
     "дар", "дер", "тар", "тер", "лар", "лер",
     "ның", "нің", "дың", "дің", "тың", "тің",
     "дан", "ден", "тан", "тен",
     "дағ", "дег", "тағ", "тег",
+    "ында", "інде", "нда", "нде",
     "ға", "ге", "қа", "ке",
+    "мыз", "міз", "ңыз", "ңіз", "ымыз", "іміз",
     "ыңызш", "іңізш", "ыңыз", "іңіз",
-    "ым", "ім", "ың", "ің", "ы", "і", "сы", "сі",
+    "ым", "ім", "ың", "ің", "ы", "і", "сы", "сі", "ны", "ні",
     "ма", "ме", "ба", "бе", "па", "пе",
     "ды", "ді", "ты", "ті",
     "ып", "іп", "са", "се",
@@ -142,8 +151,56 @@ _ALL_NATIVE_SUFFIXES: Tuple[str, ...] = tuple(
 
 _RECOMPOSITION_PROBE_TAILS: Tuple[str, ...] = (
     "ты", "ті", "та", "те", "ы", "і", "қа", "ке", "ға", "ге",
-    "ан", "ен", "ым", "ім", "ды", "ді", "ма", "ме", "а", "е",
+    "қ", "к", "ғ", "г",
 )
+
+_BACK_VOWELS: FrozenSet[str] = frozenset("аоұыя")
+_FRONT_VOWELS: FrozenSet[str] = frozenset("әөүіеэ")
+_ALL_HARMONIC_VOWELS: FrozenSet[str] = _BACK_VOWELS | _FRONT_VOWELS
+_KAZAKH_VOWELS: FrozenSet[str] = frozenset("аәеёиоөұүыіэюяу")
+
+# Invariant particles whose voiceless final never voices into loanwords (e.g. "тек" vs "тег")
+_INVARIANT_VOICING_EXCLUSIONS: FrozenSet[str] = frozenset({"тек"})
+
+# Russian-layout un-diacritic stems where Cyrillic о/у may stand for front ө/ү
+_AMBIGUOUS_HARMONY_STEMS: FrozenSet[str] = frozenset({
+    "омир", "соз", "кол", "коз", "коп", "конил", "коше", "кор", "корсет",
+    "ошир", "оку", "ул", "улкен", "уй", "уйрен", "ушин", "унеми", "унем",
+    "укимет", "уакыт", "кун", "тун", "жуз", "журек", "жур", "кут", "куш",
+    "бугин", "букил", "бурын", "мумкин", "тусин", "тур", "турли", "тулга",
+    "суйикти", "курылыс", "ози", "озим", "озин",
+})
+
+# Verb roots allowed to match bare 1-char "-а"/"-е" converb stripping (excludes nouns like "кол")
+_NATIVE_CONVERB_VERB_ROOTS: FrozenSet[str] = frozenset({
+    "бол", "ал", "бар", "бер", "кел", "кет", "көр", "айт", "жаз", "жүр",
+    "тұр", "отыр", "жат", "біл", "кір", "шық", "қал", "қос", "аш", "жап",
+    "сат", "күт", "тап", "жібер", "қайнат", "қалдыр", "кешір", "түсін",
+    "көрсет", "тексер", "үйрен", "өшір", "орналас", "аралас",
+})
+
+_POSSESSIVE_DATIVE_INNER_SUFFIXES: FrozenSet[str] = frozenset({
+    "ым", "ім", "ың", "ің", "ыңыз", "іңіз", "ымыз", "іміз", "ын", "ін", "сын", "сін",
+})
+
+
+def _vowel_harmony_class(text: str) -> Optional[str]:
+    """Return 'back' or 'front' for the last harmonic vowel in text, else None."""
+    for ch in reversed(text):
+        if ch in _ALL_HARMONIC_VOWELS:
+            return "back" if ch in _BACK_VOWELS else "front"
+    return None
+
+
+def _is_harmonic_suffix(stem: str, suffix: str) -> bool:
+    """Check Kazakh front/back vowel harmony between stem and suffix."""
+    if stem in _AMBIGUOUS_HARMONY_STEMS:
+        return True
+    stem_cls = _vowel_harmony_class(stem)
+    sfx_cls = _vowel_harmony_class(suffix)
+    if stem_cls is not None and sfx_cls is not None and stem_cls != sfx_cls:
+        return False
+    return True
 
 
 class RegressionGuard:
@@ -162,16 +219,21 @@ class RegressionGuard:
         norm = candidate_root.strip().lower()
         return bool(norm) and norm in self.reserved_roots
 
-    def _matches_reserved(self, stem: str) -> bool:
+    def _matches_reserved(self, stem: str, allow_voicing: bool = True) -> bool:
+        """Return True if stem matches a reserved/clipped stem or a valid voiced alternation."""
         if stem in self.reserved_roots or stem in _CLIPPED_NATIVE_STEMS:
             return True
-        if stem.endswith("ғ") and (stem[:-1] + "қ") in self.reserved_roots:
-            return True
-        if stem.endswith("г") and (stem[:-1] + "к") in self.reserved_roots:
-            return True
-        if stem.endswith("б") and (stem[:-1] + "п") in self.reserved_roots:
-            return True
-        return False
+        if not allow_voicing:
+            return False
+        if stem.endswith("ғ"):
+            candidate = stem[:-1] + "қ"
+        elif stem.endswith("г"):
+            candidate = stem[:-1] + "к"
+        elif stem.endswith("б"):
+            candidate = stem[:-1] + "п"
+        else:
+            return False
+        return candidate not in _INVARIANT_VOICING_EXCLUSIONS and candidate in self.reserved_roots
 
     def is_inflected_native_variant(
         self,
@@ -188,36 +250,62 @@ class RegressionGuard:
         if norm in _CLIPPED_NATIVE_STEMS:
             return True
 
-        # Check voicing alternations on the stem itself (e.g., мектеб -> мектеп, аяғ -> аяқ)
-        if norm not in self.reserved_roots and self._matches_reserved(norm):
-            return True
-
-        # Clipped-stem recomposition when the inducer peeled an apparent suffix
+        first_s = ""
+        full_s = ""
         if peeled_suffixes:
             first_s = str(peeled_suffixes[0]).lstrip("-").strip().lower()
+            full_s = "".join(str(s).lstrip("-").strip().lower() for s in peeled_suffixes)
             if first_s and (norm + first_s) in self.reserved_roots:
                 return True
-            full_s = "".join(str(s).lstrip("-").strip().lower() for s in peeled_suffixes)
             if full_s and (norm + full_s) in self.reserved_roots:
                 return True
+
+        # Check voicing alternations on the stem itself (e.g., мектеб -> мектеп, аяғ -> аяқ),
+        # while protecting short 3-char loanwords ending in -г/-б without vowel-initial suffix evidence
+        allow_root_voicing = (
+            norm.endswith("ғ")
+            or len(norm) >= 4
+            or (bool(first_s) and first_s[0] in _KAZAKH_VOWELS)
+        )
+        if allow_root_voicing and norm not in self.reserved_roots and self._matches_reserved(norm):
+            return True
 
         # Probe common native word-ending tails for clipped pseudo-stems
         if len(norm) >= 3:
             for tail in _RECOMPOSITION_PROBE_TAILS:
+                if tail in ("қа", "ке", "ға", "ге") and len(norm) < 4:
+                    continue
                 if (norm + tail) in self.reserved_roots:
                     return True
 
-        # 1-layer and 2-layer morphological suffix stripping
+        # 1-layer and 2-layer morphological suffix stripping with vowel harmony
         for sfx in _ALL_NATIVE_SUFFIXES:
-            if norm.endswith(sfx) and len(norm) > len(sfx) + 1:
-                base1 = norm[: -len(sfx)]
-                if self._matches_reserved(base1):
+            if not (norm.endswith(sfx) and len(norm) > len(sfx) + 1):
+                continue
+            base1 = norm[: -len(sfx)]
+            if not _is_harmonic_suffix(base1, sfx):
+                continue
+            allow_voicing1 = sfx[0] in _KAZAKH_VOWELS
+            if sfx in ("а", "е"):
+                if base1 in _NATIVE_CONVERB_VERB_ROOTS:
                     return True
-                for sfx2 in _ALL_NATIVE_SUFFIXES:
-                    if base1.endswith(sfx2) and len(base1) > len(sfx2) + 1:
-                        base2 = base1[: -len(sfx2)]
-                        if self._matches_reserved(base2):
-                            return True
+            elif self._matches_reserved(base1, allow_voicing=allow_voicing1):
+                return True
+
+            for sfx2 in _ALL_NATIVE_SUFFIXES:
+                if not (base1.endswith(sfx2) and len(base1) > len(sfx2) + 1):
+                    continue
+                if sfx in ("а", "е") and sfx2 not in _POSSESSIVE_DATIVE_INNER_SUFFIXES:
+                    continue
+                base2 = base1[: -len(sfx2)]
+                if not _is_harmonic_suffix(base2, sfx2):
+                    continue
+                allow_voicing2 = sfx2[0] in _KAZAKH_VOWELS
+                if sfx2 in ("а", "е"):
+                    if base2 in _NATIVE_CONVERB_VERB_ROOTS:
+                        return True
+                elif self._matches_reserved(base2, allow_voicing=allow_voicing2):
+                    return True
 
         return False
 

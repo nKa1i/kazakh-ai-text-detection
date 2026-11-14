@@ -5,7 +5,7 @@
   ],
   "rows_scanned": 7397,
   "rows_kept": 7394,
-  "reserved_native_roots_count": 570,
+  "reserved_native_roots_count": 592,
   "frequent_token_count": 500,
   "uncovered_top_tokens": [
     {
@@ -17,11 +17,6 @@
       "token": "болып",
       "count": 243,
       "doc_freq": 157
-    },
-    {
-      "token": "оның",
-      "count": 219,
-      "doc_freq": 113
     },
     {
       "token": "біздің",
@@ -37,11 +32,6 @@
       "token": "қостанай",
       "count": 185,
       "doc_freq": 176
-    },
-    {
-      "token": "тиіс",
-      "count": 185,
-      "doc_freq": 65
     },
     {
       "token": "нүкт",
@@ -69,19 +59,9 @@
       "doc_freq": 145
     },
     {
-      "token": "бұған",
-      "count": 152,
-      "doc_freq": 146
-    },
-    {
       "token": "алу",
       "count": 149,
       "doc_freq": 79
-    },
-    {
-      "token": "бүгінгі",
-      "count": 147,
-      "doc_freq": 147
     },
     {
       "token": "арналған",
@@ -99,19 +79,9 @@
       "doc_freq": 142
     },
     {
-      "token": "кезінде",
-      "count": 139,
-      "doc_freq": 55
-    },
-    {
       "token": "олардың",
       "count": 132,
       "doc_freq": 54
-    },
-    {
-      "token": "пен",
-      "count": 130,
-      "doc_freq": 96
     },
     {
       "token": "болса",
@@ -174,29 +144,9 @@
       "doc_freq": 112
     },
     {
-      "token": "ішінде",
-      "count": 112,
-      "doc_freq": 94
-    },
-    {
       "token": "келеді",
       "count": 111,
       "doc_freq": 93
-    },
-    {
-      "token": "оны",
-      "count": 111,
-      "doc_freq": 64
-    },
-    {
-      "token": "бұдан",
-      "count": 110,
-      "doc_freq": 104
-    },
-    {
-      "token": "атап",
-      "count": 106,
-      "doc_freq": 103
     },
     {
       "token": "сақтау",
@@ -232,11 +182,6 @@
       "token": "кетейік",
       "count": 98,
       "doc_freq": 98
-    },
-    {
-      "token": "бастап",
-      "count": 97,
-      "doc_freq": 89
     },
     {
       "token": "береді",
@@ -289,11 +234,6 @@
       "doc_freq": 83
     },
     {
-      "token": "аясында",
-      "count": 87,
-      "doc_freq": 87
-    },
-    {
       "token": "уақытта",
       "count": 87,
       "doc_freq": 76
@@ -329,11 +269,6 @@
       "doc_freq": 66
     },
     {
-      "token": "алдын",
-      "count": 83,
-      "doc_freq": 48
-    },
-    {
       "token": "жылдың",
       "count": 83,
       "doc_freq": 74
@@ -344,11 +279,6 @@
       "doc_freq": 80
     },
     {
-      "token": "пайда",
-      "count": 81,
-      "doc_freq": 31
-    },
-    {
       "token": "оқушылардың",
       "count": 81,
       "doc_freq": 3
@@ -357,11 +287,6 @@
       "token": "рдин",
       "count": 81,
       "doc_freq": 1
-    },
-    {
-      "token": "ата",
-      "count": 80,
-      "doc_freq": 70
     },
     {
       "token": "облыстық",
@@ -387,11 +312,6 @@
       "token": "тырм",
       "count": 78,
       "doc_freq": 1
-    },
-    {
-      "token": "толық",
-      "count": 77,
-      "doc_freq": 62
     },
     {
       "token": "денсаулық",
@@ -454,11 +374,6 @@
       "doc_freq": 63
     },
     {
-      "token": "қайта",
-      "count": 73,
-      "doc_freq": 66
-    },
-    {
       "token": "жне",
       "count": 73,
       "doc_freq": 2
@@ -507,6 +422,91 @@
       "token": "өткен",
       "count": 68,
       "doc_freq": 67
+    },
+    {
+      "token": "өтті",
+      "count": 68,
+      "doc_freq": 68
+    },
+    {
+      "token": "жазу",
+      "count": 68,
+      "doc_freq": 3
+    },
+    {
+      "token": "орта",
+      "count": 67,
+      "doc_freq": 45
+    },
+    {
+      "token": "мүмк",
+      "count": 67,
+      "doc_freq": 1
+    },
+    {
+      "token": "ден",
+      "count": 66,
+      "doc_freq": 49
+    },
+    {
+      "token": "ауыз",
+      "count": 66,
+      "doc_freq": 18
+    },
+    {
+      "token": "қазіргі",
+      "count": 66,
+      "doc_freq": 55
+    },
+    {
+      "token": "одан",
+      "count": 66,
+      "doc_freq": 32
+    },
+    {
+      "token": "етеді",
+      "count": 66,
+      "doc_freq": 22
+    },
+    {
+      "token": "бізге",
+      "count": 66,
+      "doc_freq": 66
+    },
+    {
+      "token": "гигиенасы",
+      "count": 66,
+      "doc_freq": 1
+    },
+    {
+      "token": "қалған",
+      "count": 65,
+      "doc_freq": 58
+    },
+    {
+      "token": "маңызды",
+      "count": 65,
+      "doc_freq": 46
+    },
+    {
+      "token": "жұмы",
+      "count": 65,
+      "doc_freq": 2
+    },
+    {
+      "token": "көм",
+      "count": 65,
+      "doc_freq": 1
+    },
+    {
+      "token": "қолдау",
+      "count": 64,
+      "doc_freq": 64
+    },
+    {
+      "token": "болмайды",
+      "count": 64,
+      "doc_freq": 30
     }
   ],
   "top_tokens": [
