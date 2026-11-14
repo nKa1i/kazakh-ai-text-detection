@@ -83,6 +83,9 @@ def test_v2_backbone_fusion_onnx_export_and_detector_parity(tmp_path):
 
 
 def test_v2_quantization_and_fst_hot_reload(tmp_path):
+    from src.auto_fst.overlay import DynamicFSTOverlay
+
+    torch.manual_seed(42)
     cfg = {
         "architecture": "MorphoContrastiveDetector_DualStream",
         "backbone_type": "multiscale_transformer_v2",
@@ -112,25 +115,27 @@ def test_v2_quantization_and_fst_hot_reload(tmp_path):
     det = ONNXDualStreamDetector(model_path=str(quant_path))
     assert det.is_onnx_active is True
 
-    # Test FST overlay hot reload / shift through ONNX detector
-    sample_text = "Бұл құжат жасанды интеллект арқылы жасалған болуы мүмкін."
-    res1 = det.predict_document(sample_text)
-    assert 0.0 <= res1.document_ai_probability <= 1.0
+    # Real DynamicFSTOverlay hot-reload test
+    sample_text = "Достармен кринжден шаршадық, нағыз вайбтадық."
 
-    # Inject mock FST overlay with custom rules
-    class MockFST:
-        def __init__(self):
-            self.lexicon = {"құжат": ["N"], "жасанды": ["ADJ"]}
-        def analyze(self, word):
-            return self.lexicon.get(word.lower(), [])
+    ov_before = DynamicFSTOverlay(auto_load_discovered=False)
+    det.morpheme_tokenizer.fst = ov_before
+    res_before = det.predict_document(sample_text)
+    assert 0.0 <= res_before.document_ai_probability <= 1.0
 
-    if det.morpheme_tokenizer is not None:
-        det.morpheme_tokenizer.fst = MockFST()
-    res2 = det.predict_document(sample_text)
-    assert 0.0 <= res2.document_ai_probability <= 1.0
+    ov_after = DynamicFSTOverlay(auto_load_discovered=False)
+    ov_after.register_root("кринж", {"harmony": "hard", "coda": "voiced", "origin": "threads_sentinel"})
+    ov_after.register_root("вайб", {"harmony": "hard", "coda": "voiced", "origin": "threads_sentinel"})
+    det.morpheme_tokenizer.fst = ov_after
+    res_after = det.predict_document(sample_text)
+    assert 0.0 <= res_after.document_ai_probability <= 1.0
+
+    diff = abs(res_after.document_ai_probability - res_before.document_ai_probability)
+    assert diff > 1e-6
 
 
 def test_v2_gate_override_stream1_isolation():
+    torch.manual_seed(42)
     cfg = {
         "architecture": "MorphoContrastiveDetector_DualStream",
         "backbone_type": "multiscale_transformer_v2",
@@ -149,10 +154,6 @@ def test_v2_gate_override_stream1_isolation():
     input_ids = torch.randint(0, 128, (2, 24), dtype=torch.long)
     attention_mask = torch.ones((2, 24), dtype=torch.long)
 
-    # Verify h_sem is untouched by ling_feats and identical
-    roberta_out = model.roberta(input_ids=input_ids, attention_mask=attention_mask)
-    h_sem = roberta_out.last_hidden_state[:, 0, :]
-
     morph_ids_1 = torch.randint(0, 64, (2, 24), dtype=torch.long)
     ling_feats_1 = torch.randn((2, STYLOMETRIC_FEATURE_DIM), dtype=torch.float32)
 
@@ -162,11 +163,22 @@ def test_v2_gate_override_stream1_isolation():
     out1 = model(input_ids, attention_mask, morph_ids_1, ling_feats=ling_feats_1)
     out2 = model(input_ids, attention_mask, morph_ids_2, ling_feats=ling_feats_2)
 
-    # When gate = 1.0 (pure semantic stream), h_fused equals pure h_sem
-    simulated_pure_sem = 1.0 * h_sem
-    pure_logits = model.classifier(simulated_pure_sem)
-    assert pure_logits.shape == (2, 2)
-    assert torch.allclose(model.classifier(out1["h_fused"]), out1["logits"])
+    # 1. Assert h_sem invariance when input_ids and attention_mask match while morph_ids and ling_feats differ
+    assert "h_sem" in out1 and "h_sem" in out2
+    assert torch.allclose(out1["h_sem"], out2["h_sem"])
+
+    # 2. Normal forward outputs differ because morph_ids and ling_feats differ
+    assert not torch.allclose(out1["h_fused"], out2["h_fused"])
+    assert not torch.allclose(out1["logits"], out2["logits"])
+
+    # 3. Replacing h_fused with forced Gate=1.0 (h_sem passed through model.classifier) gives identical
+    # probabilities regardless of morph_ids / ling_feats
+    gate_override_logits_1 = model.classifier(out1["h_sem"])
+    gate_override_logits_2 = model.classifier(out2["h_sem"])
+    assert torch.allclose(gate_override_logits_1, gate_override_logits_2)
+    prob1 = float(torch.softmax(gate_override_logits_1, dim=-1)[0, 1].item())
+    prob2 = float(torch.softmax(gate_override_logits_2, dim=-1)[0, 1].item())
+    assert abs(prob1 - prob2) < 1e-6
 
 
 def test_backward_compatibility_v1_three_input_onnx(tmp_path):

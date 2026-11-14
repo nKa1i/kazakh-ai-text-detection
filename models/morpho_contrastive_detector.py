@@ -334,12 +334,14 @@ class MorphoContrastiveDetector(_BaseModule):
             proj = _DummyTensor((batch_size, self.proj_dim))
             gate = _DummyTensor((batch_size, self.embed_dim), fill_val=0.5)
             h_fused = _DummyTensor((batch_size, self.embed_dim))
+            h_sem = _DummyTensor((batch_size, self.embed_dim))
 
             res = {
                 "logits": logits,
                 "proj": proj,
                 "gate": gate,
-                "h_fused": h_fused
+                "h_fused": h_fused,
+                "h_sem": h_sem,
             }
             if self.teacher_feat_dim > 0:
                 res["teacher_pred"] = _DummyTensor((batch_size, self.teacher_feat_dim))
@@ -402,7 +404,8 @@ class MorphoContrastiveDetector(_BaseModule):
             "logits": logits,
             "proj": proj,
             "gate": gate,
-            "h_fused": h_fused
+            "h_fused": h_fused,
+            "h_sem": h_sem,
         }
 
         # Optional Teacher Representation Projection

@@ -101,7 +101,7 @@ def export_to_onnx(
 
     dummy_input_ids = torch.zeros((1, seq_len), dtype=torch.long, device=device)
     dummy_attention_mask = torch.ones((1, seq_len), dtype=torch.long, device=device)
-    dummy_morph_ids = torch.zeros((1, seq_len), dtype=torch.long, device=device)
+    dummy_morph_ids = torch.ones((1, seq_len), dtype=torch.long, device=device)
 
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
 
