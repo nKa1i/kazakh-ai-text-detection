@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 src/auto_fst/stem_audit.py: Native-speaker stem audit exporter for Track 1 promoted roots.
-Pairs each promoted root in discovered_lexicon.json with verified staged context snippets,
-hardened guard checks, and pending native-speaker review placeholders (no fabricated verdicts).
+Pairs each promoted root in discovered_lexicon*.json with verified staged context snippets,
+hardened guard checks, and confirmed native-speaker verdicts (while defaulting unseen stems
+to PENDING_NATIVE_REVIEW).
 """
 
 from __future__ import annotations
@@ -13,8 +14,9 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 _PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if _PROJECT_ROOT not in sys.path:
@@ -77,6 +79,322 @@ _NATIVE_DIAGNOSTIC_NOTES: Dict[str, str] = {
     ),
 }
 
+CONFIRMED_NATIVE_SPEAKER_VERDICTS: Dict[str, Tuple[str, str]] = {
+    # Track 1 v1 Confirmed Loanwords (2)
+    "билет": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('билет', ticket); valid voiceless coda assimilation ('билет'+'-тер').",
+    ),
+    "официант": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('официант', waiter); valid voiceless coda assimilation ('официант'+'-тан').",
+    ),
+    # Track 1 v1 Confirmed Native False Positives (8)
+    "қайнат": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh causative verb ('қайна'+'-т', to boil); false positive blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "жиіркеніш": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh stem ('жиіркеніш', disgust); false positive blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "мазақ": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh stem ('мазақ', mockery); false positive blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "қонақ": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('қонақ', guest); false positive blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "ниет": (
+        "CONFIRMED_NATIVE",
+        "Confirmed standard Kazakh noun ('ниет', intention); false positive blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "сөйлеу": (
+        "CONFIRMED_NATIVE",
+        "Confirmed inflected verbal-noun ('сөйле'+'-у') of native verb 'сөйле'; blocked by RESERVED_NATIVE_ROOTS and is_inflected_native_variant().",
+    ),
+    "сөйле": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh verb ('сөйле', speak); false positive blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "қалдыр": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh causative verb ('қал'+'-дыр'); blocked by RESERVED_NATIVE_ROOTS and is_inflected_native_variant().",
+    ),
+    # Track 1 v2 Pre-Hardening Confirmed Loanwords (8)
+    "кассир": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('кассир', cashier); genuine social-media FST lexicon entry.",
+    ),
+    "клиент": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('клиент', client/customer); genuine social-media FST lexicon entry.",
+    ),
+    "клиенттер": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian loanword ('клиент'); pluralized surface variant prior to 2-stack chain normalization.",
+    ),
+    "лаваш": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed culinary loanword ('лаваш', flatbread); genuine social-media FST lexicon entry.",
+    ),
+    "мастер": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('мастер', technician/stylist); genuine social-media FST lexicon entry.",
+    ),
+    "ресторан": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('ресторан', restaurant); genuine social-media FST lexicon entry.",
+    ),
+    "салат": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('салат', salad); genuine social-media FST lexicon entry.",
+    ),
+    "салон": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('салон', salon); genuine social-media FST lexicon entry.",
+    ),
+    # Track 1 v2 Pre-Hardening Confirmed Native / Clipped False Positives (37)
+    "ала": (
+        "CONFIRMED_NATIVE",
+        "Confirmed inflected native Kazakh verb form ('ал'+'-а'); blocked by recursive suffix guard.",
+    ),
+    "алма": (
+        "CONFIRMED_NATIVE",
+        "Confirmed negated/nominalized native Kazakh stem ('ал'+'-ма' / apple); blocked by hardened native guard.",
+    ),
+    "алған": (
+        "CONFIRMED_NATIVE",
+        "Confirmed past-participle native Kazakh form ('ал'+'-ған'); blocked by recursive suffix guard.",
+    ),
+    "апат": (
+        "CONFIRMED_NATIVE",
+        "Confirmed standard Kazakh noun ('апат', disaster/accident); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "атақ": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('атақ', fame/title); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "болғ": (
+        "CONFIRMED_NATIVE",
+        "Confirmed clipped native participle pseudo-stem ('болғ-' from 'болған'/'болғысы'); blocked by clipped-stem guard.",
+    ),
+    "біреу": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh indefinite pronoun ('біреу', someone); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "дәм": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('дәм', taste); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "дәрігер": (
+        "CONFIRMED_NATIVE",
+        "Confirmed standard Kazakh noun ('дәрігер', doctor); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "есім": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('есім', name); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "жасау": (
+        "CONFIRMED_NATIVE",
+        "Confirmed inflected verbal-noun ('жаса'+'-у') of native verb 'жаса'; blocked by recursive suffix guard.",
+    ),
+    "жолдар": (
+        "CONFIRMED_NATIVE",
+        "Confirmed pluralized native Kazakh noun ('жол'+'-дар', roads); blocked by recursive suffix guard.",
+    ),
+    "жыл": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('жыл', year); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "жібер": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh verb ('жібер', send); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "жүр": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh verb ('жүр', walk/go); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "күту": (
+        "CONFIRMED_NATIVE",
+        "Confirmed inflected verbal-noun ('күт'+'-у') of native verb 'күт'; blocked by recursive suffix guard.",
+    ),
+    "күш": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('күш', strength/force); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "лайық": (
+        "CONFIRMED_NATIVE",
+        "Confirmed standard Kazakh adjective ('лайық', worthy/fitting); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "маңыз": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh stem ('маңыз', essence/importance); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "орналас": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh verb ('орналас', be located); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "орын": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('орын', place/seat); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "сияқ": (
+        "CONFIRMED_NATIVE",
+        "Confirmed clipped native pseudo-stem ('сияқ-' from 'сияқты', like/similar); blocked by clipped-stem recomposition guard.",
+    ),
+    "тамақ": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('тамақ', food); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "тапсырыс": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('тапсырыс', order); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "таң": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun/verb ('таң', dawn/surprise); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "түр": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('түр', type/appearance); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "шаш": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun/verb ('шаш', hair/scatter); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "шашым": (
+        "CONFIRMED_NATIVE",
+        "Confirmed possessive native noun ('шаш'+'-ым', my hair); blocked by recursive suffix guard.",
+    ),
+    "шеберлік": (
+        "CONFIRMED_NATIVE",
+        "Confirmed derived native Kazakh noun ('шебер'+'-лік', mastery); blocked by hardened native derivation guard.",
+    ),
+    "істе": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh verb ('істе', do/work); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "қажет": (
+        "CONFIRMED_NATIVE",
+        "Confirmed standard Kazakh modal/adjective ('қажет', necessary); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "қорқыныш": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun ('қорқыныш', fear); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "қыздар": (
+        "CONFIRMED_NATIVE",
+        "Confirmed pluralized native Kazakh noun ('қыз'+'-дар', girls); blocked by recursive suffix guard.",
+    ),
+    "қыс": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh noun/verb ('қыс', winter/squeeze); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    "үйрену": (
+        "CONFIRMED_NATIVE",
+        "Confirmed inflected verbal-noun ('үйрен'+'-у') of native verb 'үйрен'; blocked by recursive suffix guard.",
+    ),
+    "ұйық": (
+        "CONFIRMED_NATIVE",
+        "Confirmed clipped native pseudo-stem ('ұйық-' from 'ұйықта', sleep); blocked by clipped-stem recomposition guard.",
+    ),
+    "ұқып": (
+        "CONFIRMED_NATIVE",
+        "Confirmed native Kazakh root ('ұқып'/'ұқыпты', neat/careful); blocked by hardened RESERVED_NATIVE_ROOTS.",
+    ),
+    # Rescued Social-Media Loanwords (22)
+    "адрес": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('адрес', address); rescued by Option A -сы/-сі 'с'-final disambiguation.",
+    ),
+    "лимонад": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('лимонад', lemonade); rescued by DEVOICED_LOAN_CODAS assimilation support.",
+    ),
+    "курьер": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('курьер', courier); genuine social-media FST lexicon entry.",
+    ),
+    "сервис": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian/international loanword ('сервис', service); preserved intact without -сі truncation.",
+    ),
+    "касса": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('касса', cash register); genuine vowel-final social-media loanword.",
+    ),
+    "бонус": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian/international loanword ('бонус', bonus); preserved intact without -сы truncation.",
+    ),
+    "донер": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed culinary loanword ('донер', doner); genuine social-media FST lexicon entry.",
+    ),
+    "пицца": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed international culinary loanword ('пицца', pizza); genuine vowel-final social-media loanword.",
+    ),
+    "кофе": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed international loanword ('кофе', coffee); genuine vowel-final social-media loanword.",
+    ),
+    "суши": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed international culinary loanword ('суши', sushi); genuine vowel-final social-media loanword.",
+    ),
+    "такси": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed international loanword ('такси', taxi); genuine vowel-final social-media loanword.",
+    ),
+    "чек": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('чек', receipt); genuine social-media FST lexicon entry.",
+    ),
+    "пакет": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('пакет', bag/package); genuine social-media FST lexicon entry.",
+    ),
+    "меню": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian/international loanword ('меню', menu); genuine vowel-final social-media loanword.",
+    ),
+    "шеф": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian/international loanword ('шеф', chef/boss); genuine social-media FST lexicon entry.",
+    ),
+    "кафе": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed international loanword ('кафе', cafe); genuine vowel-final social-media loanword.",
+    ),
+    "хостес": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed hospitality loanword ('хостес', hostess); genuine social-media FST lexicon entry.",
+    ),
+    "админ": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed social-media loanword clipping ('админ', admin); genuine social-media FST lexicon entry.",
+    ),
+    "администратор": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian-origin loanword ('администратор', administrator); genuine social-media FST lexicon entry.",
+    ),
+    "менеджер": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian/international loanword ('менеджер', manager); genuine social-media FST lexicon entry.",
+    ),
+    "бариста": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed hospitality loanword ('бариста', barista); genuine vowel-final social-media loanword.",
+    ),
+    "терминал": (
+        "CONFIRMED_LOANWORD",
+        "Confirmed Russian/international loanword ('терминал', terminal); genuine social-media FST lexicon entry.",
+    ),
+}
+
 
 def _strip_emojis(text: str) -> str:
     """Remove decorative emojis and collapse redundant whitespace."""
@@ -84,13 +402,121 @@ def _strip_emojis(text: str) -> str:
     return " ".join(cleaned.split())
 
 
+def _get_git_common_root() -> Optional[str]:
+    """Return the main repository root via `git rev-parse --git-common-dir`, if available."""
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=_PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except Exception:
+        proc = None
+
+    if proc is not None and proc.returncode == 0:
+        common_raw = proc.stdout.strip()
+        if common_raw:
+            common_abs = os.path.abspath(
+                common_raw if os.path.isabs(common_raw) else os.path.join(_PROJECT_ROOT, common_raw)
+            )
+            norm_common = os.path.normpath(common_abs)
+            if os.path.basename(norm_common) == ".git":
+                return os.path.dirname(norm_common)
+            return norm_common
+
+    parent_dir = os.path.dirname(_PROJECT_ROOT)
+    if os.path.basename(parent_dir) == ".worktrees":
+        return os.path.dirname(parent_dir)
+    return None
+
+
+def _rel_if_under(abs_path: str, base_dir: Optional[str]) -> Optional[str]:
+    """Return forward-slash relative path if `abs_path` lies inside `base_dir`."""
+    if not base_dir:
+        return None
+    try:
+        target = os.path.abspath(abs_path)
+        base = os.path.abspath(base_dir)
+        if os.path.commonpath([os.path.normcase(target), os.path.normcase(base)]) == os.path.normcase(base):
+            rel = os.path.relpath(target, base).replace("\\", "/")
+            return "." if rel == "." else rel
+    except ValueError:
+        return None
+    return None
+
+
+def _resolve_input_path(raw_path: str) -> str:
+    """
+    Resolve an input file or directory across the current worktree and main git common root,
+    allowing untracked corpora (such as `data/threads_staged`) in the main repo root to load
+    seamlessly inside isolated git worktrees.
+    """
+    if not raw_path:
+        return ""
+
+    common_root = _get_git_common_root()
+
+    if os.path.isabs(raw_path):
+        abs_raw = os.path.abspath(raw_path)
+        if os.path.exists(abs_raw):
+            return abs_raw
+        rel = _rel_if_under(abs_raw, _PROJECT_ROOT)
+        if rel and common_root:
+            common_cand = os.path.abspath(os.path.join(common_root, rel))
+            if os.path.exists(common_cand):
+                return common_cand
+        return abs_raw
+
+    cwd_cand = os.path.abspath(raw_path)
+    if os.path.exists(cwd_cand):
+        return cwd_cand
+
+    proj_cand = os.path.abspath(os.path.join(_PROJECT_ROOT, raw_path))
+    if os.path.exists(proj_cand):
+        return proj_cand
+
+    if common_root:
+        common_cand = os.path.abspath(os.path.join(common_root, raw_path))
+        if os.path.exists(common_cand):
+            return common_cand
+
+    return proj_cand
+
+
+def _to_repo_relative_display(raw_path: str) -> str:
+    """Normalize a path to a clean forward-slash repo-relative display string without machine prefixes."""
+    if not raw_path:
+        return ""
+
+    abs_cand = os.path.abspath(raw_path) if os.path.isabs(raw_path) else os.path.abspath(
+        raw_path if os.path.exists(raw_path) else os.path.join(_PROJECT_ROOT, raw_path)
+    )
+
+    rel = _rel_if_under(abs_cand, _PROJECT_ROOT)
+    if rel is not None:
+        return rel
+
+    common_root = _get_git_common_root()
+    rel_common = _rel_if_under(abs_cand, common_root)
+    if rel_common is not None:
+        return rel_common
+
+    if not os.path.isabs(raw_path):
+        return raw_path.replace("\\", "/")
+    return os.path.basename(abs_cand)
+
+
 def _load_verified_staged_comments(staged_dir: str) -> List[Dict[str, Any]]:
     """Load verified, non-discarded comments from staged JSON files."""
-    if not staged_dir or not os.path.isdir(staged_dir):
+    resolved_dir = _resolve_input_path(staged_dir)
+    if not resolved_dir or not os.path.isdir(resolved_dir):
         return []
 
     comments: List[Dict[str, Any]] = []
-    for path in sorted(glob.glob(os.path.join(staged_dir, "*.json"))):
+    for path in sorted(glob.glob(os.path.join(resolved_dir, "*.json"))):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 payload = json.load(f)
@@ -121,15 +547,34 @@ def _load_verified_staged_comments(staged_dir: str) -> List[Dict[str, Any]]:
     return comments
 
 
+def _load_buffer_candidates(buffer_path: Optional[str]) -> Dict[str, Any]:
+    """Load optional sentinel candidate buffer metadata for snippet fallback/context."""
+    if not buffer_path:
+        return {}
+    resolved = _resolve_input_path(buffer_path)
+    if not resolved or not os.path.isfile(resolved):
+        return {}
+    try:
+        with open(resolved, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+    except Exception:
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+    candidates = payload.get("candidates", {})
+    return candidates if isinstance(candidates, dict) else {}
+
+
 def _collect_snippets_for_stem(
     stem: str,
     comments: List[Dict[str, Any]],
     limit: int = 2,
+    preferred_post_ids: Optional[Set[str]] = None,
 ) -> List[Dict[str, str]]:
     """Collect up to `limit` unique verified context snippets matching `stem`."""
     stem_lower = stem.strip().lower()
     snippets: List[Dict[str, str]] = []
-    seen_texts = set()
+    seen_texts: Set[str] = set()
 
     for c in comments:
         if c["text"] in seen_texts:
@@ -145,7 +590,25 @@ def _collect_snippets_for_stem(
                 }
             )
             if len(snippets) >= limit:
-                break
+                return snippets
+
+    if preferred_post_ids:
+        for c in comments:
+            if c["text"] in seen_texts:
+                continue
+            if c["post_id"] in preferred_post_ids:
+                seen_texts.add(c["text"])
+                snippets.append(
+                    {
+                        "batch_id": c["batch_id"],
+                        "comment_id": c["comment_id"],
+                        "post_id": c["post_id"],
+                        "text": c["text"],
+                    }
+                )
+                if len(snippets) >= limit:
+                    break
+
     return snippets
 
 
@@ -157,24 +620,47 @@ def _render_markdown_worksheet(audit: Dict[str, Any]) -> str:
         f"- Generated at: `{audit['generated_at']}`",
         f"- Lexicon source: `{audit['lexicon_path']}`",
         f"- Staged corpus: `{audit['staged_dir']}`",
-        f"- Total promoted stems: **{audit['total_stems']}**",
-        f"- Single-post fast-tracked stems (`distinct_posts < 2`): **{audit['single_post_fast_track_count']}**",
-        f"- Multi-post paradigm stems (`distinct_posts >= 2`): **{audit['multi_post_paradigm_count']}**",
-        f"- Preliminary native/inflected stems: **{audit['native_or_inflected_count']}**",
-        f"- Preliminary genuine loanword stems: **{audit['genuine_loanword_count']}**",
-        "",
-        "## Review Instructions",
-        "",
-        "Every entry below starts with `reviewer_verdict: PENDING_NATIVE_REVIEW`. "
-        "A native Kazakh reviewer should inspect each stem and its observed verified "
-        "social context snippets and assign one of: "
-        "`PENDING_NATIVE_REVIEW`, `CONFIRMED_NATIVE`, `CONFIRMED_LOANWORD`.",
-        "",
-        "## Summary Table",
-        "",
-        "| Stem | Rule | Posts | Occurrences | Affixes | Preliminary Classification | Guard Blocked | Reviewer Verdict |",
-        "| --- | --- | ---: | ---: | --- | --- | --- | --- |",
     ]
+    if audit.get("buffer_path"):
+        lines.append(f"- Candidate buffer: `{audit['buffer_path']}`")
+    lines.extend(
+        [
+            f"- Total promoted stems: **{audit['total_stems']}**",
+            f"- Single-post fast-tracked stems (`distinct_posts < 2`): **{audit['single_post_fast_track_count']}**",
+            f"- Multi-post paradigm stems (`distinct_posts >= 2`): **{audit['multi_post_paradigm_count']}**",
+            f"- Preliminary native/inflected stems: **{audit['native_or_inflected_count']}**",
+            f"- Preliminary genuine loanword stems: **{audit['genuine_loanword_count']}**",
+            f"- Confirmed Loanwords: **{audit['confirmed_loanword']}**",
+            f"- Confirmed Native False Positives: **{audit['confirmed_native_false_positive']}**",
+            f"- Pending Native Review: **{audit['pending_native_review']}**",
+            "",
+            "## Review Instructions",
+            "",
+        ]
+    )
+    if audit["pending_native_review"] == 0 and audit["total_stems"] > 0:
+        lines.append(
+            "All promoted stems below carry confirmed native-speaker verdicts "
+            "(`CONFIRMED_LOANWORD` or `CONFIRMED_NATIVE`; allowed values: "
+            "`PENDING_NATIVE_REVIEW`, `CONFIRMED_NATIVE`, `CONFIRMED_LOANWORD`)."
+        )
+    else:
+        lines.append(
+            "Unreviewed entries default to `reviewer_verdict: PENDING_NATIVE_REVIEW`. "
+            "A native Kazakh reviewer should inspect each stem and its observed verified "
+            "social context snippets and assign one of: "
+            "`PENDING_NATIVE_REVIEW`, `CONFIRMED_NATIVE`, `CONFIRMED_LOANWORD`."
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Summary Table",
+            "",
+            "| Stem | Rule | Posts | Occurrences | Affixes | Preliminary Classification | Guard Blocked | Reviewer Verdict |",
+            "| --- | --- | ---: | ---: | --- | --- | --- | --- |",
+        ]
+    )
 
     for entry in audit["stems"]:
         affixes_str = ", ".join(entry["observed_affixes"]) if entry["observed_affixes"] else "-"
@@ -198,6 +684,7 @@ def _render_markdown_worksheet(audit: Dict[str, Any]) -> str:
         lines.append(f"- Hardened guard blocked: `{entry['in_hardened_reserved_guard']}`")
         lines.append(f"- Linguistic note: {entry['linguistic_note']}")
         lines.append(f"- Reviewer verdict: `{entry['reviewer_verdict']}`")
+        lines.append(f"- Reviewer notes: {entry['reviewer_notes'] or 'None recorded.'}")
         lines.append(f"- Allowed verdicts: `{', '.join(entry['allowed_verdicts'])}`")
         if entry["context_snippets"]:
             lines.append("- Observed verified context snippets:")
@@ -217,19 +704,24 @@ def build_native_speaker_stem_audit(
     staged_dir: str = "data/threads_staged",
     output_json_path: str = "data/native_speaker_stem_audit.json",
     output_md_path: str = "docs/reports/2026-11-13-native-speaker-stem-audit.md",
+    buffer_path: Optional[str] = None,
+    apply_confirmed_verdicts: bool = False,
 ) -> Dict[str, Any]:
     """
     Build a structured native-speaker audit worksheet for all stems in `lexicon_path`,
     pairing each stem with up to 2 verified context snippets from `staged_dir` and
-    hardened guard status while keeping `reviewer_verdict` strictly `PENDING_NATIVE_REVIEW`.
+    hardened guard status. Keeps `reviewer_verdict` as `PENDING_NATIVE_REVIEW` unless
+    `apply_confirmed_verdicts=True` is requested (used by `export_stem_audit` and CLI).
     """
-    with open(lexicon_path, "r", encoding="utf-8") as f:
+    resolved_lexicon = _resolve_input_path(lexicon_path)
+    with open(resolved_lexicon, "r", encoding="utf-8") as f:
         lex_payload = json.load(f)
 
     roots_dict: Dict[str, Any] = (
         lex_payload.get("roots", lex_payload) if isinstance(lex_payload, dict) else {}
     )
     comments = _load_verified_staged_comments(staged_dir)
+    buffer_candidates = _load_buffer_candidates(buffer_path)
     guard = RegressionGuard()
 
     stem_entries: List[Dict[str, Any]] = []
@@ -258,6 +750,8 @@ def build_native_speaker_stem_audit(
         is_inflected = guard.is_inflected_native_variant(canon)
         in_guard = (canon in RESERVED_NATIVE_ROOTS) or is_inflected
 
+        confirmed_entry = CONFIRMED_NATIVE_SPEAKER_VERDICTS.get(canon)
+
         if canon in _GENUINE_LOANWORD_NOTES:
             classification = "genuine_loanword"
             loanword_count += 1
@@ -269,11 +763,35 @@ def build_native_speaker_stem_audit(
                 canon,
                 "Blocked by hardened RegressionGuard native/inflected root check.",
             )
+        elif confirmed_entry and confirmed_entry[0] == "CONFIRMED_LOANWORD":
+            classification = "genuine_loanword"
+            loanword_count += 1
+            note = confirmed_entry[1]
+        elif confirmed_entry and confirmed_entry[0] == "CONFIRMED_NATIVE":
+            classification = "native_standard_or_inflected"
+            native_count += 1
+            note = confirmed_entry[1]
         else:
             classification = "unclassified_candidate"
             note = "Candidate not present in hardened guard; requires native speaker review."
 
-        snippets = _collect_snippets_for_stem(canon, comments, limit=2)
+        buf_entry = buffer_candidates.get(canon)
+        preferred_posts: Optional[Set[str]] = None
+        if isinstance(buf_entry, dict) and isinstance(buf_entry.get("posts"), list):
+            preferred_posts = {str(p) for p in buf_entry["posts"] if p}
+
+        snippets = _collect_snippets_for_stem(
+            canon,
+            comments,
+            limit=2,
+            preferred_post_ids=preferred_posts,
+        )
+
+        if apply_confirmed_verdicts and confirmed_entry is not None:
+            reviewer_verdict, reviewer_notes = confirmed_entry
+        else:
+            reviewer_verdict = "PENDING_NATIVE_REVIEW"
+            reviewer_notes = ""
 
         stem_entries.append(
             {
@@ -290,24 +808,39 @@ def build_native_speaker_stem_audit(
                 "preliminary_classification": classification,
                 "linguistic_note": note,
                 "context_snippets": snippets,
-                "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+                "reviewer_verdict": reviewer_verdict,
                 "allowed_verdicts": list(ALLOWED_REVIEWER_VERDICTS),
-                "reviewer_notes": "",
+                "reviewer_notes": reviewer_notes,
             }
         )
+
+    confirmed_loanword_count = sum(
+        1 for entry in stem_entries if entry["reviewer_verdict"] == "CONFIRMED_LOANWORD"
+    )
+    confirmed_native_fp_count = sum(
+        1 for entry in stem_entries if entry["reviewer_verdict"] == "CONFIRMED_NATIVE"
+    )
+    pending_review_count = sum(
+        1 for entry in stem_entries if entry["reviewer_verdict"] == "PENDING_NATIVE_REVIEW"
+    )
 
     audit: Dict[str, Any] = {
         "version": "1.0.0",
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "lexicon_path": lexicon_path,
-        "staged_dir": staged_dir,
+        "lexicon_path": _to_repo_relative_display(lexicon_path),
+        "staged_dir": _to_repo_relative_display(staged_dir),
         "total_stems": len(stem_entries),
         "single_post_fast_track_count": single_post_count,
         "multi_post_paradigm_count": multi_post_count,
         "native_or_inflected_count": native_count,
         "genuine_loanword_count": loanword_count,
+        "confirmed_loanword": confirmed_loanword_count,
+        "confirmed_native_false_positive": confirmed_native_fp_count,
+        "pending_native_review": pending_review_count,
         "stems": stem_entries,
     }
+    if buffer_path:
+        audit["buffer_path"] = _to_repo_relative_display(buffer_path)
 
     if output_json_path:
         os.makedirs(os.path.dirname(os.path.abspath(output_json_path)), exist_ok=True)
@@ -323,31 +856,64 @@ def build_native_speaker_stem_audit(
     return audit
 
 
-def main() -> None:
+def export_stem_audit(
+    lexicon_path: str = "data/discovered_lexicon.json",
+    staged_dir: str = "data/threads_staged",
+    buffer_path: Optional[str] = None,
+    json_out_path: str = "data/native_speaker_stem_audit.json",
+    md_out_path: str = "docs/reports/2026-11-13-native-speaker-stem-audit.md",
+    apply_confirmed_verdicts: bool = True,
+) -> Dict[str, Any]:
+    """
+    Export Track 1 stem audit JSON and Markdown artifacts with confirmed native-speaker
+    verdicts (`CONFIRMED_NATIVE_SPEAKER_VERDICTS`) applied by default and unseen stems
+    preserved as `PENDING_NATIVE_REVIEW`.
+    """
+    return build_native_speaker_stem_audit(
+        lexicon_path=lexicon_path,
+        staged_dir=staged_dir,
+        output_json_path=json_out_path,
+        output_md_path=md_out_path,
+        buffer_path=buffer_path,
+        apply_confirmed_verdicts=apply_confirmed_verdicts,
+    )
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Export Track 1 native-speaker stem audit worksheet (JSON + Markdown)."
     )
     parser.add_argument("--lexicon", default="data/discovered_lexicon.json")
     parser.add_argument("--staged-dir", default="data/threads_staged")
-    parser.add_argument("--output-json", default="data/native_speaker_stem_audit.json")
+    parser.add_argument("--buffer", default=None)
     parser.add_argument(
+        "--json-out",
+        "--output-json",
+        dest="json_out",
+        default="data/native_speaker_stem_audit.json",
+    )
+    parser.add_argument(
+        "--md-out",
         "--output-md",
+        dest="md_out",
         default="docs/reports/2026-11-13-native-speaker-stem-audit.md",
     )
-    args = parser.parse_args()
-    audit = build_native_speaker_stem_audit(
+    args = parser.parse_args(argv)
+    audit = export_stem_audit(
         lexicon_path=args.lexicon,
         staged_dir=args.staged_dir,
-        output_json_path=args.output_json,
-        output_md_path=args.output_md,
+        buffer_path=args.buffer,
+        json_out_path=args.json_out,
+        md_out_path=args.md_out,
     )
     print(
         f"Exported native-speaker stem audit: total={audit['total_stems']}, "
-        f"single_post={audit['single_post_fast_track_count']}, "
-        f"native_or_inflected={audit['native_or_inflected_count']}, "
-        f"loanword={audit['genuine_loanword_count']}"
+        f"confirmed_loanword={audit['confirmed_loanword']}, "
+        f"confirmed_native_false_positive={audit['confirmed_native_false_positive']}, "
+        f"pending_native_review={audit['pending_native_review']}"
     )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

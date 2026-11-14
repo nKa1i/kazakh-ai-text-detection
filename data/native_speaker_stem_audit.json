@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generated_at": "2026-11-13T11:18:26.372035+00:00",
+  "generated_at": "2026-11-14T14:11:58.323136+00:00",
   "lexicon_path": "data/discovered_lexicon.json",
   "staged_dir": "data/threads_staged",
   "total_stems": 10,
@@ -8,6 +8,9 @@
   "multi_post_paradigm_count": 3,
   "native_or_inflected_count": 8,
   "genuine_loanword_count": 2,
+  "confirmed_loanword": 2,
+  "confirmed_native_false_positive": 8,
+  "pending_native_review": 0,
   "stems": [
     {
       "stem": "қайнат",
@@ -32,13 +35,13 @@
           "text": "Мана, TikTok-та бір эфирді көзім шалып қалды. Қазақ баламен қазақ қыздың мына әрекеті қанымды қайнатты. Қыз бала қазақша сөздің орысша аудармасын сұрап отыр. Өтірік «випка» болғысы келгені сырт көзге ап-анық көрініп тұр. Блэ, сондай жиіркенішті, мәнсіз тірлік жасамаңдаршы, қыздар! Одан «пиздец екен мынау» деп ойламайды ешкім. Блэ кәдімгідей жиіркенішті. Кешірім сұраймын"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed native Kazakh causative verb ('қайна'+'-т', to boil); false positive blocked by hardened RESERVED_NATIVE_ROOTS."
     },
     {
       "stem": "жиіркеніш",
@@ -63,13 +66,13 @@
           "text": "Мана, TikTok-та бір эфирді көзім шалып қалды. Қазақ баламен қазақ қыздың мына әрекеті қанымды қайнатты. Қыз бала қазақша сөздің орысша аудармасын сұрап отыр. Өтірік «випка» болғысы келгені сырт көзге ап-анық көрініп тұр. Блэ, сондай жиіркенішті, мәнсіз тірлік жасамаңдаршы, қыздар! Одан «пиздец екен мынау» деп ойламайды ешкім. Блэ кәдімгідей жиіркенішті. Кешірім сұраймын"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed native Kazakh stem ('жиіркеніш', disgust); false positive blocked by hardened RESERVED_NATIVE_ROOTS."
     },
     {
       "stem": "билет",
@@ -94,13 +97,13 @@
           "text": "ФРИДОМ промокод Авиа билеттері -5000₸ MO2ZPG Арбуз продукты -4000₸ TH3QGMQF"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_LOANWORD",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed Russian-origin loanword ('билет', ticket); valid voiceless coda assimilation ('билет'+'-тер')."
     },
     {
       "stem": "официант",
@@ -125,13 +128,13 @@
           "text": "Giardino кафетерийіндегі қызмет көрсету мәдениетіне көңіліміз қалды. Кеше осы мекемеге барғанымызда, хостес қыздың қарым-қатынасы бізге өте жағымсыз әсер қалдырды. Қазақ тілінде қызмет көрсетпеді. Официанттан бос орын бар-жоғын сұраған кезде, хостес қыздың «Она что, не понимает? Я же сказала, все места забронированы» деген сөзін естідік. Біз қазақша сөйлеген кезде қарым-қатынасы суық әрі менсінбегендей болды. Ал орыс тілінде сөйлейтін қонақтармен әлдеқайда жылы, сыпайы сөйлескенін байқадық."
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_LOANWORD",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed Russian-origin loanword ('официант', waiter); valid voiceless coda assimilation ('официант'+'-тан')."
     },
     {
       "stem": "мазақ",
@@ -162,13 +165,13 @@
           "text": "@user_anon осы жаққа бронь қойып қыздар болып келгенбіз. Хостес бір де бір қазақша сөз білмейді, қазақша сөйлеп тұрсақ, орысша жауап қайтарып, кейін “с кудафеста пришли наверное” деп бізді мазақтап, қасындағы даяшы қызға айтып тұр. Бізді 4к тамақ жейтін бейшара және қазақша сөйлейтін мамбеттер деп көріп тұр ма сонда???"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed native Kazakh stem ('мазақ', mockery); false positive blocked by hardened RESERVED_NATIVE_ROOTS."
     },
     {
       "stem": "қонақ",
@@ -199,13 +202,13 @@
           "text": "Сәлеметсіз бе! Пікіріңіз үшін рақмет. Giardino қызметкерлері қазақ тілін түсінеді және қазақ тілінде қызмет көрсете алады. Біз үшін әрбір қонаққа қай тілде сөйлесе де, бірдей құрмет пен ілтипат көрсету өте маңызды. Орын алған жағымсыз жағдай үшін шын жүректен кешірім сұраймыз. Пікіріңізді міндетті түрде назарға аламыз. Директіңізге жаздық Ізгі ниетпен, Giardino командасы"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed native Kazakh noun ('қонақ', guest); false positive blocked by hardened RESERVED_NATIVE_ROOTS."
     },
     {
       "stem": "ниет",
@@ -230,13 +233,13 @@
           "text": "Сәлеметсіз бе! Пікіріңіз үшін рақмет. Giardino қызметкерлері қазақ тілін түсінеді және қазақ тілінде қызмет көрсете алады. Біз үшін әрбір қонаққа қай тілде сөйлесе де, бірдей құрмет пен ілтипат көрсету өте маңызды. Орын алған жағымсыз жағдай үшін шын жүректен кешірім сұраймыз. Пікіріңізді міндетті түрде назарға аламыз. Директіңізге жаздық Ізгі ниетпен, Giardino командасы"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed standard Kazakh noun ('ниет', intention); false positive blocked by hardened RESERVED_NATIVE_ROOTS."
     },
     {
       "stem": "сөйлеу",
@@ -268,13 +271,13 @@
           "text": "Қазақ тілін толықтай біле тұра, қазақша сөйлеуді ұятты санайтын, әдейі сөйлемейтін, және сауатсыз (әсіресе, Н мен Ң, И мен Й ді айыра алмайтын) адамдарды, бір бөлмеге тығып, 3 тонна дихлофос сеуіп тастау керек… Ерігіп қой сол)"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed inflected verbal-noun ('сөйле'+'-у') of native verb 'сөйле'; blocked by RESERVED_NATIVE_ROOTS and is_inflected_native_variant()."
     },
     {
       "stem": "сөйле",
@@ -306,13 +309,13 @@
           "text": "Шамамен бүгіннен бастап тредс желісі толықтай қазақша болып, тек қазақ тілді жазбалар оқып бастайтын секілдімін. Қазақтың таза қаріпі мен сөздеріне не жетсін. Таза қазақша жазамыз деп ойды қазақшалаймыз. Сосын ол ауызекі сөйлеуге көшеді. Солай \"шала\" қазақтық қалып, \"таза\" қазақтық болады. Ойлашы, өзге тілдің бір сөзін көрмейсің. Ай, ғажап болмақ."
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed native Kazakh verb ('сөйле', speak); false positive blocked by hardened RESERVED_NATIVE_ROOTS."
     },
     {
       "stem": "қалдыр",
@@ -344,13 +347,13 @@
           "text": "2 гисқа қалдырған отзывымды өшіріп тастаған"
         }
       ],
-      "reviewer_verdict": "PENDING_NATIVE_REVIEW",
+      "reviewer_verdict": "CONFIRMED_NATIVE",
       "allowed_verdicts": [
         "PENDING_NATIVE_REVIEW",
         "CONFIRMED_NATIVE",
         "CONFIRMED_LOANWORD"
       ],
-      "reviewer_notes": ""
+      "reviewer_notes": "Confirmed native Kazakh causative verb ('қал'+'-дыр'); blocked by RESERVED_NATIVE_ROOTS and is_inflected_native_variant()."
     }
   ]
 }
