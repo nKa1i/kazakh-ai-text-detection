@@ -227,6 +227,79 @@ class TestAutoFSTSentinel(unittest.TestCase):
         self.assertIn("адрес", stats.promoted_stems)
         self.assertIn("адрес", self.sentinel.overlay.custom_lexicon)
 
+    def test_reviewer_edge_cases_and_guard_rejection_tracking_in_sentinel(self):
+        batch = {
+            "schema_version": "1.0",
+            "batch_id": "batch_reviewer_edge_cases",
+            "verified": True,
+            "items": [
+                {
+                    "comment_id": "c_e1",
+                    "post_id": "p_e1",
+                    "text_anonymized": (
+                        "Ертең бариста берген лимонады өте дәмді екені көрінді, "
+                        "адресің де бонусын да тауып, вместе барамын дедім."
+                    ),
+                    "verified": True,
+                    "discarded": False,
+                },
+                {
+                    "comment_id": "c_e2",
+                    "post_id": "p_e2",
+                    "text_anonymized": (
+                        "Бүгін лимонадын ішіп, сервисің мен вопросы туралы клиенттерімізбен "
+                        "сөйлесіп, адрестердегі кафелердегі фотосы үшін беремін."
+                    ),
+                    "verified": True,
+                    "discarded": False,
+                },
+                {
+                    "comment_id": "c_e3",
+                    "post_id": "p_e3",
+                    "text_anonymized": (
+                        "Кеше кешке клиентімін деп кірдім, клиенттерінің, клиенттеріңізбен бірге "
+                        "жүрмін, өтінемін лимонадты тез алайықшы."
+                    ),
+                    "verified": True,
+                    "discarded": False,
+                },
+            ],
+        }
+        stats = self.sentinel.process_batch(batch)
+        for forbidden in (
+            "барам", "берем", "жүрм", "өтінем", "вмес", "еке", "екен",
+            "бар", "бер", "жүр", "барис", "вопро", "бону", "адре",
+            "серви", "лимон", "лимона", "клиентім", "клиенттер",
+            "клиенттеріміз", "клиенттеріңіз", "адрестер", "кафелер",
+        ):
+            self.assertNotIn(forbidden, self.sentinel.buffer, f"Forbidden stem '{forbidden}' leaked into sentinel buffer")
+            self.assertNotIn(forbidden, self.sentinel.overlay.custom_lexicon)
+
+        # Clean loanwords from those posts must resolve to their true roots
+        promoted_or_buffered = set(self.sentinel.buffer.keys()) | set(self.sentinel.overlay.custom_lexicon.keys())
+        self.assertIn("лимонад", stats.promoted_stems)
+        self.assertIn("клиент", promoted_or_buffered)
+        self.assertIn("адрес", promoted_or_buffered)
+
+        # _try_promote_candidate must record guard rejections rather than returning silently
+        rej_stats = SentinelRunStats(batches_processed=1)
+        ok = self.sentinel._try_promote_candidate(
+            "сияқ",
+            {
+                "posts": {"p_r1", "p_r2", "p_r3"},
+                "affixes": {"-ты", "-тан"},
+                "count": 3,
+                "harmony": "hard",
+                "coda": "voiceless",
+            },
+            rej_stats,
+        )
+        self.assertFalse(ok)
+        self.assertTrue(
+            any(stem == "сияқ" for stem, _reason in rej_stats.guard_rejections),
+            f"Expected guard_rejections to record 'сияқ', got {rej_stats.guard_rejections}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

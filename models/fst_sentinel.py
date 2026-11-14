@@ -25,7 +25,7 @@ if _PROJECT_ROOT not in sys.path:
 from src.auto_fst.overlay import DynamicFSTOverlay
 from src.auto_fst.inducer import AutoFSTInducer, InductionResult
 from src.auto_fst.phonology import MorphophonologicalRestorer
-from src.auto_fst.guard import RegressionGuard, RESERVED_NATIVE_ROOTS
+from src.auto_fst.guard import RegressionGuard
 from models.document_detector import ONNXDualStreamDetector
 
 
@@ -81,10 +81,10 @@ def passes_morphophonological_promotion(
     """
     Evaluates whether a buffered candidate stem satisfies promotion criteria:
       1. Cross-post paradigm threshold: distinct_posts >= min_distinct_posts and distinct_affixes >= min_distinct_affixes.
-      2. Strict voiceless coda assimilation: distinct_posts >= fast_track_min_posts,
-         occurrences >= fast_track_min_occurrences, stem length >= 4, voiceless consonant coda,
-         and at least one suffix starting with a voiceless stop onset ('т', 'қ', 'к', 'п')
-         satisfying bilateral assimilation.
+      2. Strict voiceless / devoiced loanword coda assimilation: distinct_posts >= fast_track_min_posts,
+         occurrences >= fast_track_min_occurrences, stem length >= 4, voiceless coda or devoiced
+         loanword stop in DEVOICED_LOAN_CODAS ({'б', 'в', 'г', 'д'}), and at least one suffix
+         starting with a voiceless stop onset ('т', 'қ', 'к', 'п') satisfying bilateral assimilation.
       3. End-of-batch multi-post paradigm: distinct_posts >= 2, distinct_affixes >= 2, stem length >= 4,
          and all observed suffixes satisfy coda assimilation.
     """
@@ -259,14 +259,16 @@ class AutoFSTSentinel:
             raw_affixes = meta.get("affixes", [])
             posts_set = {str(p) for p in raw_posts if str(p).strip()} if isinstance(raw_posts, (list, set, tuple)) else set()
             affixes_set = {str(a) for a in raw_affixes if str(a).strip()} if isinstance(raw_affixes, (list, set, tuple)) else set()
-            if (
-                canon_stem in RESERVED_NATIVE_ROOTS
-                or self.guard.is_inflected_native_variant(canon_stem)
-                or any(
+            affixes_list = sorted(affixes_set)
+            is_native_variant = (
+                any(
                     self.guard.is_inflected_native_variant(canon_stem, peeled_suffixes=[sfx])
-                    for sfx in affixes_set
+                    for sfx in affixes_list
                 )
-            ):
+                if affixes_list
+                else self.guard.is_inflected_native_variant(canon_stem)
+            )
+            if self.guard.is_reserved_native(canon_stem) or is_native_variant:
                 continue
 
             self.buffer[canon_stem] = {
@@ -348,15 +350,22 @@ class AutoFSTSentinel:
             return False
 
         affixes_list = sorted(entry.get("affixes", set()))
-        if any(
-            self.guard.is_inflected_native_variant(canon_stem, peeled_suffixes=[sfx])
-            for sfx in affixes_list
-        ):
-            return False
+        if len(affixes_list) <= 1:
+            peeled_arg = affixes_list or None
+        else:
+            matched_sfx = next(
+                (
+                    sfx
+                    for sfx in affixes_list
+                    if self.guard.is_inflected_native_variant(canon_stem, peeled_suffixes=[sfx])
+                ),
+                None,
+            )
+            peeled_arg = [matched_sfx] if matched_sfx is not None else None
 
         ok, reason = self.guard.validate_candidate(
             canon_stem,
-            peeled_suffixes=affixes_list[:1] if affixes_list else None,
+            peeled_suffixes=peeled_arg,
         )
         if ok:
             metadata = {
@@ -423,16 +432,10 @@ class AutoFSTSentinel:
                     batch_tokens.append(token_clean)
 
         batch_consonant_stems = self.inducer.collect_consonant_stems(batch_tokens)
-        for existing_root in self.buffer:
+        overlay_roots = getattr(self.overlay, "loanword_roots", self.overlay.custom_lexicon)
+        for existing_root in (*self.buffer, *overlay_roots):
             if existing_root.endswith("с"):
                 batch_consonant_stems.add(existing_root)
-        for existing_root in self.overlay.custom_lexicon:
-            if existing_root.endswith("с"):
-                batch_consonant_stems.add(existing_root)
-        if hasattr(self.overlay, "loanword_roots"):
-            for existing_root in self.overlay.loanword_roots:
-                if existing_root.endswith("с"):
-                    batch_consonant_stems.add(existing_root)
 
         for post_id, words in accepted_items:
             # 2. Tokenize and inspect candidate words
@@ -445,7 +448,7 @@ class AutoFSTSentinel:
                     continue
                 if hasattr(self.overlay, "loanword_roots") and token_clean in self.overlay.loanword_roots:
                     continue
-                if token_clean in RESERVED_NATIVE_ROOTS:
+                if self.guard.is_reserved_native(token_clean):
                     continue
 
                 # 3. Induce stem via affix peeling
@@ -466,7 +469,7 @@ class AutoFSTSentinel:
                 canon_stem = self.restorer.restore_stem(cand.stem.lower(), first_sfx, known_custom)
                 if (
                     len(canon_stem) < 3
-                    or canon_stem in RESERVED_NATIVE_ROOTS
+                    or self.guard.is_reserved_native(canon_stem)
                     or self.guard.is_inflected_native_variant(canon_stem, peeled_suffixes=cand.suffixes)
                 ):
                     continue

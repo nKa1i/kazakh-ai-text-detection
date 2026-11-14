@@ -168,6 +168,79 @@ class TestAutoFSTInducer(unittest.TestCase):
         for blocked in ("сияқ", "әдем", "болғ"):
             self.assertNotIn(blocked, induced_stems)
 
+    def test_reviewer_edge_cases_sy_si_limonad_1sg_and_3stack_chains(self):
+        # 1. Vowel-final loanwords like 'бариста' and 'фото' remain intact
+        stem, chain = self.inducer._peel_longest_chain("бариста")
+        self.assertEqual(stem, "бариста")
+        self.assertEqual(chain, [])
+        self.assertIsNone(self.inducer.induce_stem("бариста"))
+
+        for tok, expected in (("баристасы", "бариста"), ("фотосы", "фото"), ("видеосы", "видео")):
+            p_stem, _ = self.inducer._peel_longest_chain(tok)
+            self.assertEqual(p_stem, expected, f"'{tok}' should peel to '{expected}', got '{p_stem}'")
+
+        # 2. '-ос' / '-ус' / '-ес' / '-ис' nouns with -ы, -ын, -ың, -ің preserve final 'с'
+        for tok, expected in (
+            ("вопросы", "вопрос"),
+            ("запросы", "запрос"),
+            ("эпосы", "эпос"),
+            ("бонусын", "бонус"),
+            ("бонусың", "бонус"),
+            ("минусын", "минус"),
+            ("статусын", "статус"),
+            ("адресің", "адрес"),
+            ("сервисің", "сервис"),
+            ("бизнесің", "бизнес"),
+            ("офисің", "офис"),
+        ):
+            p_stem, p_chain = self.inducer._peel_longest_chain(tok)
+            self.assertEqual(p_stem, expected, f"'{tok}' should peel to '{expected}', got '{p_stem}' ({p_chain})")
+            self.assertTrue(p_chain)
+
+        # 3. Devoiced 'д'-final nouns ('лимонады', 'лимонадын') must not split on -ады/-дың
+        for tok in ("лимонады", "лимонадын"):
+            p_stem, p_chain = self.inducer._peel_longest_chain(tok)
+            self.assertEqual(p_stem, "лимонад", f"'{tok}' should peel to 'лимонад', got '{p_stem}' ({p_chain})")
+
+        # 4. 1sg & full 3-stack / 2-stack nominal chains
+        chain_cases = {
+            "клиентімін": "клиент",
+            "клиенттерінің": "клиент",
+            "клиенттерімізді": "клиент",
+            "клиенттеріңізді": "клиент",
+            "клиенттеріңізге": "клиент",
+            "клиенттерімізбен": "клиент",
+            "клиенттеріңізбен": "клиент",
+            "адрестердегі": "адрес",
+            "адресімнің": "адрес",
+            "кафелердегі": "кафе",
+        }
+        for tok, expected in chain_cases.items():
+            p_stem, p_chain = self.inducer._peel_longest_chain(tok)
+            self.assertEqual(p_stem, expected, f"'{tok}' should peel to '{expected}', got '{p_stem}' ({p_chain})")
+
+        # 5. Standalone Russian tokens & Russian-layout '-мин' loanwords must not slice falsely
+        for tok in ("вместе", "термин", "витамин"):
+            p_stem, p_chain = self.inducer._peel_longest_chain(tok)
+            self.assertEqual(p_stem, tok, f"'{tok}' was falsely sliced to '{p_stem}' ({p_chain})")
+            self.assertEqual(p_chain, [])
+
+        # 6. Native 1sg verbs, 'вместе', and 'екені' must never leak false stems in corpus induction
+        corpus_tokens = [
+            "барамын", "барамын",
+            "беремін", "беремін",
+            "жүрмін", "жүрмін",
+            "өтінемін", "өтінемін",
+            "вместе", "вместе",
+            "екені", "екені",
+            "лимонады", "лимонадын",
+        ]
+        results = self.inducer.induce_from_tokens(corpus_tokens, min_paradigm_size=2)
+        induced_stems = {r.stem for r in results}
+        self.assertIn("лимонад", induced_stems)
+        for forbidden in ("барам", "берем", "жүрм", "өтінем", "вмес", "еке", "бар", "бер", "жүр", "екен", "лимон", "лимона"):
+            self.assertNotIn(forbidden, induced_stems, f"False stem '{forbidden}' leaked into induced stems")
+
 
 if __name__ == '__main__':
     unittest.main()

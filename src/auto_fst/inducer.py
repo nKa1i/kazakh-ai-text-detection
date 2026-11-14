@@ -6,12 +6,12 @@ from dataclasses import dataclass
 from typing import FrozenSet, Iterable, List, Optional, Set, Tuple
 
 try:
-    from .guard import RESERVED_NATIVE_ROOTS, RegressionGuard
+    from .guard import RegressionGuard
 except (ImportError, ValueError):
     try:
-        from auto_fst.guard import RESERVED_NATIVE_ROOTS, RegressionGuard
+        from auto_fst.guard import RegressionGuard
     except ImportError:
-        from src.auto_fst.guard import RESERVED_NATIVE_ROOTS, RegressionGuard
+        from src.auto_fst.guard import RegressionGuard
 
 HARD_VOWELS = set('аоұыяё')
 SOFT_VOWELS = set('әөүіеэи')
@@ -19,7 +19,9 @@ VOICED_CONSONANTS = set('бвгджзлмнңруй')
 VOICELESS_CONSONANTS = set('пфкқтсшщхцч')
 DEVOICED_LOAN_CODAS = set('бвгд')
 VOWELS_FOR_SY_SI = HARD_VOWELS | SOFT_VOWELS
-ALL_VOWELS = VOWELS_FOR_SY_SI | {'и', 'у', 'ю'}
+ALL_VOWELS = VOWELS_FOR_SY_SI | {'у', 'ю'}
+_NON_GLIDE_VOWELS = ALL_VOWELS - {'и', 'у', 'ю'}
+_AMBIGUOUS_CONSONANT_S_VOWELS = ('е', 'и', 'о', 'у', 'ы', 'і')
 
 PLURAL_SUFFIXES: FrozenSet[str] = frozenset({
     '-лар', '-лер', '-дар', '-дер', '-тар', '-тер',
@@ -27,7 +29,7 @@ PLURAL_SUFFIXES: FrozenSet[str] = frozenset({
 
 # Established vowel-final loanwords where -сы/-сі is true 3p possessive (never 'с'-final)
 KNOWN_VOWEL_FINAL_LOANS: FrozenSet[str] = frozenset({
-    "кафе", "кофе", "меню", "такси", "суши", "шоу", "пицца", "касса",
+    "кафе", "кофе", "меню", "такси", "суши", "шоу", "пицца", "касса", "бариста",
     "паста", "шаурма", "самса", "оплата", "доставка", "виза", "карта",
     "фирма", "схема", "система", "проблема", "программа", "реклама",
     "тема", "зона", "база", "дата", "форма", "норма", "доза", "пауза",
@@ -36,18 +38,43 @@ KNOWN_VOWEL_FINAL_LOANS: FrozenSet[str] = frozenset({
     "пюре", "филе", "желе", "резюме", "шоссе", "интервью", "барбекю",
 })
 
+# Standalone uninflected Russian discourse/function tokens that must not be peeled as Kazakh stems
+STANDALONE_UNINFLECTED_TOKENS: FrozenSet[str] = frozenset({
+    "вместе", "вместо", "пожалуйста", "вообще", "кстати", "просто", "может",
+})
+
 KNOWN_SUFFIX_CHAINS = [
-    # 3-Stack Plural + Possessive + Case
+    # 3-Stack Plural + Possessive + Case & Plural + Locative + Relational
     ['-тар', '-ымыз', '-дан'], ['-тер', '-іміз', '-ден'],
     ['-дар', '-ымыз', '-дан'], ['-дер', '-іміз', '-ден'],
     ['-лар', '-ымыз', '-дан'], ['-лер', '-іміз', '-ден'],
     ['-тар', '-ыңыз', '-дан'], ['-тер', '-іңіз', '-ден'],
+    ['-дар', '-ыңыз', '-дан'], ['-дер', '-іңіз', '-ден'],
+    ['-лар', '-ыңыз', '-дан'], ['-лер', '-іңіз', '-ден'],
+    ['-тар', '-ымыз', '-бен'], ['-тер', '-іміз', '-бен'],
+    ['-дар', '-ымыз', '-бен'], ['-дер', '-іміз', '-бен'],
+    ['-лар', '-ымыз', '-бен'], ['-лер', '-іміз', '-бен'],
+    ['-тар', '-ыңыз', '-бен'], ['-тер', '-іңіз', '-бен'],
+    ['-дар', '-ыңыз', '-бен'], ['-дер', '-іңіз', '-бен'],
+    ['-лар', '-ыңыз', '-бен'], ['-лер', '-іңіз', '-бен'],
+    ['-тар', '-ымыз', '-ды'], ['-тер', '-іміз', '-ді'],
+    ['-дар', '-ымыз', '-ды'], ['-дер', '-іміз', '-ді'],
+    ['-лар', '-ымыз', '-ды'], ['-лер', '-іміз', '-ді'],
+    ['-тар', '-ыңыз', '-ды'], ['-тер', '-іңіз', '-ді'],
+    ['-дар', '-ыңыз', '-ды'], ['-дер', '-іңіз', '-ді'],
+    ['-лар', '-ыңыз', '-ды'], ['-лер', '-іңіз', '-ді'],
     ['-тар', '-ымыз', '-ға'], ['-тер', '-іміз', '-ге'],
     ['-дар', '-ымыз', '-ға'], ['-дер', '-іміз', '-ге'],
     ['-лар', '-ымыз', '-ға'], ['-лер', '-іміз', '-ге'],
+    ['-тар', '-ыңыз', '-ға'], ['-тер', '-іңіз', '-ге'],
+    ['-дар', '-ыңыз', '-ға'], ['-дер', '-іңіз', '-ге'],
+    ['-лар', '-ыңыз', '-ға'], ['-лер', '-іңіз', '-ге'],
     ['-тар', '-ы', '-нан'], ['-тер', '-і', '-нен'],
     ['-дар', '-ы', '-нан'], ['-дер', '-і', '-нен'],
     ['-лар', '-ы', '-нан'], ['-лер', '-і', '-нен'],
+    ['-тар', '-ы', '-ның'], ['-тер', '-і', '-нің'],
+    ['-дар', '-ы', '-ның'], ['-дер', '-і', '-нің'],
+    ['-лар', '-ы', '-ның'], ['-лер', '-і', '-нің'],
     ['-тар', '-ы', '-нда'], ['-тер', '-і', '-нде'],
     ['-дар', '-ы', '-нда'], ['-дер', '-і', '-нде'],
     ['-лар', '-ы', '-нда'], ['-лер', '-і', '-нде'],
@@ -57,6 +84,9 @@ KNOWN_SUFFIX_CHAINS = [
     ['-тар', '-ы', '-на'], ['-тер', '-і', '-не'],
     ['-дар', '-ы', '-на'], ['-дер', '-і', '-не'],
     ['-лар', '-ы', '-на'], ['-лер', '-і', '-не'],
+    ['-тар', '-да', '-ғы'], ['-тер', '-де', '-гі'],
+    ['-дар', '-да', '-ғы'], ['-дер', '-де', '-гі'],
+    ['-лар', '-да', '-ғы'], ['-лер', '-де', '-гі'],
     ['-тар', '-ы', '-н'], ['-тер', '-і', '-н'],
     ['-дар', '-ы', '-н'], ['-дер', '-і', '-н'],
     ['-лар', '-ы', '-н'], ['-лер', '-і', '-н'],
@@ -97,21 +127,31 @@ KNOWN_SUFFIX_CHAINS = [
     ['-тар', '-да'], ['-тер', '-де'],
     ['-дар', '-да'], ['-дер', '-де'],
     ['-лар', '-да'], ['-лер', '-де'],
-    # 2-Stack Possessive + Case & Locative + Relational
+    # 2-Stack Possessive + Case / Copula & Locative + Relational
     ['-ымыз', '-дан'], ['-іміз', '-ден'],
     ['-ыңыз', '-дан'], ['-іңіз', '-ден'],
-    ['-ымыз', '-мен'], ['-іміз', '-мен'],
-    ['-ыңыз', '-мен'], ['-іңіз', '-мен'],
+    ['-ымыз', '-ның'], ['-іміз', '-нің'],
+    ['-ыңыз', '-ның'], ['-іңіз', '-нің'],
+    ['-ымыз', '-бен'], ['-іміз', '-бен'],
+    ['-ыңыз', '-бен'], ['-іңіз', '-бен'],
     ['-ымыз', '-ды'], ['-іміз', '-ді'],
     ['-ыңыз', '-ды'], ['-іңіз', '-ді'],
     ['-ымыз', '-ға'], ['-іміз', '-ге'],
     ['-ыңыз', '-ға'], ['-іңіз', '-ге'],
+    ['-ымыз', '-да'], ['-іміз', '-де'],
+    ['-ыңыз', '-да'], ['-іңіз', '-де'],
     ['-ым', '-мен'], ['-ім', '-мен'],
     ['-ым', '-нан'], ['-ім', '-нен'],
+    ['-ым', '-ның'], ['-ім', '-нің'],
+    ['-ың', '-ның'], ['-ің', '-нің'],
+    ['-ым', '-дан'], ['-ім', '-ден'],
     ['-ым', '-ды'], ['-ім', '-ді'],
     ['-ым', '-да'], ['-ім', '-де'],
+    ['-ым', '-ға'], ['-ім', '-ге'],
     ['-ым', '-на'], ['-ім', '-не'],
     ['-ым', '-а'], ['-ім', '-е'],
+    ['-ы', '-мын'], ['-і', '-мін'],
+    ['-а', '-мын'], ['-е', '-мін'],
     ['-сы', '-мен'], ['-сі', '-мен'],
     ['-сы', '-нан'], ['-сі', '-нен'],
     ['-сы', '-ның'], ['-сі', '-нің'],
@@ -132,9 +172,10 @@ KNOWN_SUFFIX_CHAINS = [
     ['-та', '-дық'], ['-те', '-дік'], ['-да', '-дық'], ['-де', '-дік'],
     ['-та', '-ды'], ['-те', '-ді'], ['-да', '-ды'], ['-де', '-ді'],
     ['-та', '-у'], ['-те', '-у'], ['-да', '-у'], ['-де', '-у'],
-    ['-де', '-дік'], ['-де', '-п'], ['-та', '-п'],
+    ['-де', '-п'], ['-та', '-п'],
     # Verbal Person & Tense
     ['-сың'], ['-сің'], ['-сыз'], ['-сіз'],
+    ['-мын'], ['-мін'],
     ['-ады'], ['-еді'], ['-йды'], ['-йді'],
     ['-ған'], ['-ген'], ['-қан'], ['-кен'],
     ['-ды'], ['-ді'], ['-ты'], ['-ті'],
@@ -243,7 +284,12 @@ class AutoFSTInducer:
                 return ch
         return None
 
-    def _passes_chain_phonotactics(self, stem_low: str, chain: List[str]) -> bool:
+    def _passes_chain_phonotactics(
+        self,
+        stem_low: str,
+        chain: List[str],
+        cand_affix: str = "",
+    ) -> bool:
         """Validates Kazakh plural/case coda allomorphy and unambiguous harmony."""
         first_s = chain[0]
         coda_ch = stem_low[-2] if (stem_low.endswith('ь') and len(stem_low) >= 2) else stem_low[-1]
@@ -272,7 +318,43 @@ class AutoFSTInducer:
             return coda_ch in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS)
 
         if first_s in _VOICED_ONSET_SUFFIXES:
-            return coda_ch not in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS)
+            if coda_ch in (VOICELESS_CONSONANTS | DEVOICED_LOAN_CODAS):
+                return False
+            # Vowel-final nouns take -ның/-нің (not -дың/-дің) and -ны/-ні (not -ды/-ді);
+            # preserve known native -а/-е verbs (e.g., жаса+ды, ұна+ды) via reserved_roots.
+            if first_s in ('-дың', '-дің') and coda_ch in _NON_GLIDE_VOWELS:
+                return False
+            if (
+                chain in (['-ды'], ['-ді'])
+                and coda_ch in _NON_GLIDE_VOWELS
+                and not self.guard.is_reserved_native(stem_low)
+            ):
+                return False
+            return True
+
+        if chain in (['-ады'], ['-еді']):
+            # Loanwords ending in -ад/-ед (лимонады) use noun possessive -ы/-і;
+            # only allow bare -ады/-еді for reserved native verbs or 1-syllable verb roots.
+            vowel_count = sum(1 for ch in stem_low if ch in ALL_VOWELS)
+            return (
+                self.guard.is_reserved_native(stem_low)
+                or self.guard._matches_reserved(stem_low, allow_voicing=True)
+                or vowel_count <= 1
+            )
+
+        if chain in (['-мін'], ['-мын']):
+            if (
+                cand_affix == 'мин'
+                and not self.guard.is_reserved_native(stem_low)
+                and not stem_low.endswith(('е', 'і'))
+            ):
+                return False
+            last_v = self._last_harmonic_vowel(stem_low)
+            if last_v is not None:
+                if chain == ['-мін'] and last_v in HARD_VOWELS and not self.guard.is_reserved_native(stem_low):
+                    return False
+                if chain == ['-мын'] and last_v in SOFT_VOWELS:
+                    return False
 
         if first_s in ('-ны', '-ні'):
             return stem_low[-1] in ALL_VOWELS
@@ -285,7 +367,7 @@ class AutoFSTInducer:
         chain: List[str],
         batch_consonant_stems: Optional[Set[str]],
     ) -> bool:
-        """Option A '-сы/-сі' vs 'с'-final disambiguation."""
+        """Option A '-сы/-сі' vs 'с'-final and '-ны/-ні' vs 'н'-final disambiguation."""
         first_s = chain[0]
         known_reserved = self.guard.reserved_roots
         known_vowel_roots = known_reserved | KNOWN_VOWEL_FINAL_LOANS
@@ -294,14 +376,12 @@ class AutoFSTInducer:
             if not stem_low or stem_low[-1] not in ALL_VOWELS:
                 return True
             stem_c = stem_low + 'с'
-            if batch_consonant_stems and stem_c in batch_consonant_stems:
+            if (batch_consonant_stems and stem_c in batch_consonant_stems) or stem_c in known_reserved:
                 return True
-            if stem_c in known_reserved:
-                return True
-            # Unknown stems ending in -е/-и/-у/-ы/-і before -сы/-сі are predominantly
-            # consonant-'с' stems (`адрес+і`, `сервис+і`, `бонус+ы`, `жұмыс+ы`,
-            # `тапсырыс+ы`), whereas -а/-я stems (`касса+сы`, `доставка+сы`) are vowel-final.
-            if stem_low not in known_vowel_roots and stem_low[-1] in ('е', 'и', 'у', 'ы', 'і'):
+            # Unknown stems ending in -е/-и/-о/-у/-ы/-і before -сы/-сі are predominantly
+            # consonant-'с' stems (`адрес+і`, `сервис+і`, `вопрос+ы`, `бонус+ы`),
+            # whereas known vowel-final roots (`фото+сы`, `кафе+сі`, `касса+сы`) stay allowed.
+            if stem_low not in known_vowel_roots and stem_low[-1] in _AMBIGUOUS_CONSONANT_S_VOWELS:
                 return True
             return False
 
@@ -310,7 +390,14 @@ class AutoFSTInducer:
             if (batch_consonant_stems and stem_c in batch_consonant_stems) or stem_c in known_reserved:
                 return True
             is_adj_or_agent = stem_low.endswith(('ды', 'ді', 'ты', 'ті', 'шы', 'ші', 'сы', 'сі', 'лы', 'лі'))
-            if stem_low not in known_vowel_roots and not is_adj_or_agent and stem_low[-1] in ('ы', 'і'):
+            if stem_low not in known_vowel_roots and not is_adj_or_agent and stem_low[-1] in _AMBIGUOUS_CONSONANT_S_VOWELS:
+                return True
+
+        if first_s in ('-ны', '-ні') and stem_low:
+            stem_n = stem_low + 'н'
+            if (batch_consonant_stems and stem_n in batch_consonant_stems) or stem_n in known_reserved:
+                return True
+            if stem_low not in known_vowel_roots and stem_low[-1] in ('е', 'о'):
                 return True
 
         return False
@@ -340,7 +427,11 @@ class AutoFSTInducer:
             return token_clean, []
 
         t_lower = token_clean.lower()
-        if len(t_lower) <= self.min_stem_length or t_lower in KNOWN_VOWEL_FINAL_LOANS:
+        if (
+            len(t_lower) <= self.min_stem_length
+            or t_lower in KNOWN_VOWEL_FINAL_LOANS
+            or t_lower in STANDALONE_UNINFLECTED_TOKENS
+        ):
             return token_clean, []
 
         for chain, clean_suffixes, affix_variants in _SORTED_SUFFIX_CHAINS:
@@ -353,7 +444,7 @@ class AutoFSTInducer:
                 stem_low = stem.lower()
                 if not any(c in ALL_VOWELS for c in stem_low):
                     continue
-                if not self._passes_chain_phonotactics(stem_low, chain):
+                if not self._passes_chain_phonotactics(stem_low, chain, cand_affix=cand_affix):
                     continue
                 if self._is_disallowed_sy_si_cut(stem_low, chain, batch_consonant_stems):
                     continue
