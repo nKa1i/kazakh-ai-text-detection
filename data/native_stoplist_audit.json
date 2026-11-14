@@ -1,0 +1,1014 @@
+{
+  "sources": [
+    "data/raw_corpora_cache/leipzig.csv",
+    "data/raw_corpora_cache/kazakh_books.csv"
+  ],
+  "rows_scanned": 7397,
+  "rows_kept": 7394,
+  "reserved_native_roots_count": 570,
+  "frequent_token_count": 500,
+  "uncovered_top_tokens": [
+    {
+      "token": "болады",
+      "count": 327,
+      "doc_freq": 166
+    },
+    {
+      "token": "болып",
+      "count": 243,
+      "doc_freq": 157
+    },
+    {
+      "token": "оның",
+      "count": 219,
+      "doc_freq": 113
+    },
+    {
+      "token": "біздің",
+      "count": 211,
+      "doc_freq": 206
+    },
+    {
+      "token": "айта",
+      "count": 201,
+      "doc_freq": 200
+    },
+    {
+      "token": "қостанай",
+      "count": 185,
+      "doc_freq": 176
+    },
+    {
+      "token": "тиіс",
+      "count": 185,
+      "doc_freq": 65
+    },
+    {
+      "token": "нүкт",
+      "count": 182,
+      "doc_freq": 1
+    },
+    {
+      "token": "бүгінде",
+      "count": 178,
+      "doc_freq": 178
+    },
+    {
+      "token": "байланысты",
+      "count": 166,
+      "doc_freq": 94
+    },
+    {
+      "token": "құр",
+      "count": 162,
+      "doc_freq": 5
+    },
+    {
+      "token": "мемлекеттік",
+      "count": 156,
+      "doc_freq": 145
+    },
+    {
+      "token": "бұған",
+      "count": 152,
+      "doc_freq": 146
+    },
+    {
+      "token": "алу",
+      "count": 149,
+      "doc_freq": 79
+    },
+    {
+      "token": "бүгінгі",
+      "count": 147,
+      "doc_freq": 147
+    },
+    {
+      "token": "арналған",
+      "count": 146,
+      "doc_freq": 91
+    },
+    {
+      "token": "күні",
+      "count": 145,
+      "doc_freq": 127
+    },
+    {
+      "token": "басшысы",
+      "count": 142,
+      "doc_freq": 142
+    },
+    {
+      "token": "кезінде",
+      "count": 139,
+      "doc_freq": 55
+    },
+    {
+      "token": "олардың",
+      "count": 132,
+      "doc_freq": 54
+    },
+    {
+      "token": "пен",
+      "count": 130,
+      "doc_freq": 96
+    },
+    {
+      "token": "болса",
+      "count": 130,
+      "doc_freq": 82
+    },
+    {
+      "token": "лық",
+      "count": 130,
+      "doc_freq": 2
+    },
+    {
+      "token": "болуы",
+      "count": 125,
+      "doc_freq": 45
+    },
+    {
+      "token": "алып",
+      "count": 125,
+      "doc_freq": 107
+    },
+    {
+      "token": "гигиеналық",
+      "count": 125,
+      "doc_freq": 5
+    },
+    {
+      "token": "өлш",
+      "count": 125,
+      "doc_freq": 1
+    },
+    {
+      "token": "әлеуметтік",
+      "count": 123,
+      "doc_freq": 119
+    },
+    {
+      "token": "жатқан",
+      "count": 122,
+      "doc_freq": 109
+    },
+    {
+      "token": "жағдайда",
+      "count": 121,
+      "doc_freq": 46
+    },
+    {
+      "token": "рды",
+      "count": 121,
+      "doc_freq": 1
+    },
+    {
+      "token": "болды",
+      "count": 114,
+      "doc_freq": 110
+    },
+    {
+      "token": "алдағы",
+      "count": 113,
+      "doc_freq": 112
+    },
+    {
+      "token": "ішінде",
+      "count": 112,
+      "doc_freq": 94
+    },
+    {
+      "token": "келеді",
+      "count": 111,
+      "doc_freq": 93
+    },
+    {
+      "token": "оны",
+      "count": 111,
+      "doc_freq": 64
+    },
+    {
+      "token": "бұдан",
+      "count": 110,
+      "doc_freq": 104
+    },
+    {
+      "token": "атап",
+      "count": 106,
+      "doc_freq": 103
+    },
+    {
+      "token": "сақтау",
+      "count": 106,
+      "doc_freq": 58
+    },
+    {
+      "token": "аталған",
+      "count": 103,
+      "doc_freq": 103
+    },
+    {
+      "token": "абай",
+      "count": 102,
+      "doc_freq": 98
+    },
+    {
+      "token": "шынықтыру",
+      "count": 101,
+      "doc_freq": 5
+    },
+    {
+      "token": "болатын",
+      "count": 100,
+      "doc_freq": 83
+    },
+    {
+      "token": "адамның",
+      "count": 99,
+      "doc_freq": 46
+    },
+    {
+      "token": "кетейік",
+      "count": 98,
+      "doc_freq": 98
+    },
+    {
+      "token": "бастап",
+      "count": 97,
+      "doc_freq": 89
+    },
+    {
+      "token": "береді",
+      "count": 97,
+      "doc_freq": 63
+    },
+    {
+      "token": "ызб",
+      "count": 97,
+      "doc_freq": 1
+    },
+    {
+      "token": "медициналық",
+      "count": 95,
+      "doc_freq": 88
+    },
+    {
+      "token": "балалардың",
+      "count": 91,
+      "doc_freq": 22
+    },
+    {
+      "token": "беру",
+      "count": 91,
+      "doc_freq": 77
+    },
+    {
+      "token": "жүзеге",
+      "count": 91,
+      "doc_freq": 79
+    },
+    {
+      "token": "келген",
+      "count": 89,
+      "doc_freq": 77
+    },
+    {
+      "token": "қажетті",
+      "count": 89,
+      "doc_freq": 63
+    },
+    {
+      "token": "ның",
+      "count": 89,
+      "doc_freq": 11
+    },
+    {
+      "token": "іске",
+      "count": 87,
+      "doc_freq": 83
+    },
+    {
+      "token": "аясында",
+      "count": 87,
+      "doc_freq": 87
+    },
+    {
+      "token": "уақытта",
+      "count": 87,
+      "doc_freq": 76
+    },
+    {
+      "token": "түрде",
+      "count": 86,
+      "doc_freq": 47
+    },
+    {
+      "token": "жерде",
+      "count": 86,
+      "doc_freq": 68
+    },
+    {
+      "token": "маңызы",
+      "count": 85,
+      "doc_freq": 24
+    },
+    {
+      "token": "тыр",
+      "count": 85,
+      "doc_freq": 1
+    },
+    {
+      "token": "алады",
+      "count": 84,
+      "doc_freq": 62
+    },
+    {
+      "token": "мүмкіндік",
+      "count": 84,
+      "doc_freq": 66
+    },
+    {
+      "token": "алдын",
+      "count": 83,
+      "doc_freq": 48
+    },
+    {
+      "token": "жылдың",
+      "count": 83,
+      "doc_freq": 74
+    },
+    {
+      "token": "аудан",
+      "count": 82,
+      "doc_freq": 80
+    },
+    {
+      "token": "пайда",
+      "count": 81,
+      "doc_freq": 31
+    },
+    {
+      "token": "оқушылардың",
+      "count": 81,
+      "doc_freq": 3
+    },
+    {
+      "token": "рдин",
+      "count": 81,
+      "doc_freq": 1
+    },
+    {
+      "token": "ата",
+      "count": 80,
+      "doc_freq": 70
+    },
+    {
+      "token": "облыстық",
+      "count": 79,
+      "doc_freq": 77
+    },
+    {
+      "token": "отырып",
+      "count": 78,
+      "doc_freq": 45
+    },
+    {
+      "token": "облыс",
+      "count": 78,
+      "doc_freq": 78
+    },
+    {
+      "token": "саны",
+      "count": 78,
+      "doc_freq": 55
+    },
+    {
+      "token": "тырм",
+      "count": 78,
+      "doc_freq": 1
+    },
+    {
+      "token": "толық",
+      "count": 77,
+      "doc_freq": 62
+    },
+    {
+      "token": "денсаулық",
+      "count": 77,
+      "doc_freq": 50
+    },
+    {
+      "token": "қарай",
+      "count": 76,
+      "doc_freq": 46
+    },
+    {
+      "token": "зор",
+      "count": 76,
+      "doc_freq": 47
+    },
+    {
+      "token": "рын",
+      "count": 76,
+      "doc_freq": 2
+    },
+    {
+      "token": "қатысты",
+      "count": 75,
+      "doc_freq": 69
+    },
+    {
+      "token": "бойы",
+      "count": 74,
+      "doc_freq": 41
+    },
+    {
+      "token": "сатып",
+      "count": 74,
+      "doc_freq": 73
+    },
+    {
+      "token": "аса",
+      "count": 74,
+      "doc_freq": 48
+    },
+    {
+      "token": "барлығы",
+      "count": 74,
+      "doc_freq": 70
+    },
+    {
+      "token": "әкімі",
+      "count": 74,
+      "doc_freq": 72
+    },
+    {
+      "token": "баспасөз",
+      "count": 74,
+      "doc_freq": 74
+    },
+    {
+      "token": "басты",
+      "count": 74,
+      "doc_freq": 63
+    },
+    {
+      "token": "қайта",
+      "count": 73,
+      "doc_freq": 66
+    },
+    {
+      "token": "жне",
+      "count": 73,
+      "doc_freq": 2
+    },
+    {
+      "token": "ұлттық",
+      "count": 72,
+      "doc_freq": 69
+    },
+    {
+      "token": "тұрғын",
+      "count": 71,
+      "doc_freq": 59
+    },
+    {
+      "token": "жүй",
+      "count": 71,
+      "doc_freq": 1
+    },
+    {
+      "token": "санитарлық",
+      "count": 70,
+      "doc_freq": 43
+    },
+    {
+      "token": "отырған",
+      "count": 70,
+      "doc_freq": 56
+    },
+    {
+      "token": "жергілікті",
+      "count": 69,
+      "doc_freq": 65
+    },
+    {
+      "token": "ынд",
+      "count": 69,
+      "doc_freq": 1
+    },
+    {
+      "token": "тын",
+      "count": 69,
+      "doc_freq": 1
+    },
+    {
+      "token": "өткен",
+      "count": 68,
+      "doc_freq": 67
+    }
+  ],
+  "top_tokens": [
+    {
+      "token": "бұл",
+      "count": 1255,
+      "doc_freq": 1027
+    },
+    {
+      "token": "және",
+      "count": 1177,
+      "doc_freq": 579
+    },
+    {
+      "token": "мен",
+      "count": 859,
+      "doc_freq": 508
+    },
+    {
+      "token": "үшін",
+      "count": 637,
+      "doc_freq": 368
+    },
+    {
+      "token": "бір",
+      "count": 580,
+      "doc_freq": 412
+    },
+    {
+      "token": "керек",
+      "count": 420,
+      "doc_freq": 216
+    },
+    {
+      "token": "бар",
+      "count": 417,
+      "doc_freq": 328
+    },
+    {
+      "token": "бірақ",
+      "count": 413,
+      "doc_freq": 388
+    },
+    {
+      "token": "біз",
+      "count": 358,
+      "doc_freq": 352
+    },
+    {
+      "token": "жұмыс",
+      "count": 337,
+      "doc_freq": 229
+    },
+    {
+      "token": "болады",
+      "count": 327,
+      "doc_freq": 166
+    },
+    {
+      "token": "деп",
+      "count": 321,
+      "doc_freq": 276
+    },
+    {
+      "token": "бойынша",
+      "count": 308,
+      "doc_freq": 266
+    },
+    {
+      "token": "барлық",
+      "count": 292,
+      "doc_freq": 263
+    },
+    {
+      "token": "адам",
+      "count": 289,
+      "doc_freq": 189
+    },
+    {
+      "token": "дейін",
+      "count": 279,
+      "doc_freq": 217
+    },
+    {
+      "token": "биыл",
+      "count": 250,
+      "doc_freq": 250
+    },
+    {
+      "token": "болып",
+      "count": 243,
+      "doc_freq": 157
+    },
+    {
+      "token": "осы",
+      "count": 237,
+      "doc_freq": 202
+    },
+    {
+      "token": "емес",
+      "count": 227,
+      "doc_freq": 178
+    },
+    {
+      "token": "оның",
+      "count": 219,
+      "doc_freq": 113
+    },
+    {
+      "token": "ғана",
+      "count": 216,
+      "doc_freq": 145
+    },
+    {
+      "token": "қажет",
+      "count": 215,
+      "doc_freq": 99
+    },
+    {
+      "token": "біздің",
+      "count": 211,
+      "doc_freq": 206
+    },
+    {
+      "token": "отыр",
+      "count": 210,
+      "doc_freq": 206
+    },
+    {
+      "token": "балалар",
+      "count": 209,
+      "doc_freq": 55
+    },
+    {
+      "token": "жас",
+      "count": 202,
+      "doc_freq": 71
+    },
+    {
+      "token": "айта",
+      "count": 201,
+      "doc_freq": 200
+    },
+    {
+      "token": "деген",
+      "count": 198,
+      "doc_freq": 163
+    },
+    {
+      "token": "жоқ",
+      "count": 194,
+      "doc_freq": 169
+    },
+    {
+      "token": "арқылы",
+      "count": 193,
+      "doc_freq": 119
+    },
+    {
+      "token": "немесе",
+      "count": 190,
+      "doc_freq": 55
+    },
+    {
+      "token": "жаңа",
+      "count": 187,
+      "doc_freq": 146
+    },
+    {
+      "token": "қостанай",
+      "count": 185,
+      "doc_freq": 176
+    },
+    {
+      "token": "тиіс",
+      "count": 185,
+      "doc_freq": 65
+    },
+    {
+      "token": "екі",
+      "count": 184,
+      "doc_freq": 136
+    },
+    {
+      "token": "алайда",
+      "count": 182,
+      "doc_freq": 176
+    },
+    {
+      "token": "нүкт",
+      "count": 182,
+      "doc_freq": 1
+    },
+    {
+      "token": "мектеп",
+      "count": 179,
+      "doc_freq": 36
+    },
+    {
+      "token": "оқу",
+      "count": 178,
+      "doc_freq": 50
+    },
+    {
+      "token": "бүгінде",
+      "count": 178,
+      "doc_freq": 178
+    },
+    {
+      "token": "жылы",
+      "count": 175,
+      "doc_freq": 149
+    },
+    {
+      "token": "дене",
+      "count": 171,
+      "doc_freq": 13
+    },
+    {
+      "token": "білім",
+      "count": 167,
+      "doc_freq": 147
+    },
+    {
+      "token": "байланысты",
+      "count": 166,
+      "doc_freq": 94
+    },
+    {
+      "token": "туралы",
+      "count": 164,
+      "doc_freq": 142
+    },
+    {
+      "token": "құр",
+      "count": 162,
+      "doc_freq": 5
+    },
+    {
+      "token": "күн",
+      "count": 160,
+      "doc_freq": 52
+    },
+    {
+      "token": "көр",
+      "count": 160,
+      "doc_freq": 1
+    },
+    {
+      "token": "басқа",
+      "count": 159,
+      "doc_freq": 110
+    },
+    {
+      "token": "жыл",
+      "count": 158,
+      "doc_freq": 136
+    },
+    {
+      "token": "мемлекеттік",
+      "count": 156,
+      "doc_freq": 145
+    },
+    {
+      "token": "мың",
+      "count": 153,
+      "doc_freq": 142
+    },
+    {
+      "token": "бұған",
+      "count": 152,
+      "doc_freq": 146
+    },
+    {
+      "token": "алу",
+      "count": 149,
+      "doc_freq": 79
+    },
+    {
+      "token": "ауыл",
+      "count": 149,
+      "doc_freq": 148
+    },
+    {
+      "token": "бүгін",
+      "count": 148,
+      "doc_freq": 148
+    },
+    {
+      "token": "бүгінгі",
+      "count": 147,
+      "doc_freq": 147
+    },
+    {
+      "token": "дұрыс",
+      "count": 147,
+      "doc_freq": 28
+    },
+    {
+      "token": "арналған",
+      "count": 146,
+      "doc_freq": 91
+    },
+    {
+      "token": "күні",
+      "count": 145,
+      "doc_freq": 127
+    },
+    {
+      "token": "дейді",
+      "count": 145,
+      "doc_freq": 144
+    },
+    {
+      "token": "арнайы",
+      "count": 145,
+      "doc_freq": 117
+    },
+    {
+      "token": "кейін",
+      "count": 143,
+      "doc_freq": 84
+    },
+    {
+      "token": "басшысы",
+      "count": 142,
+      "doc_freq": 142
+    },
+    {
+      "token": "жатыр",
+      "count": 142,
+      "doc_freq": 142
+    },
+    {
+      "token": "болған",
+      "count": 140,
+      "doc_freq": 118
+    },
+    {
+      "token": "кезінде",
+      "count": 139,
+      "doc_freq": 55
+    },
+    {
+      "token": "көп",
+      "count": 139,
+      "doc_freq": 121
+    },
+    {
+      "token": "теңге",
+      "count": 138,
+      "doc_freq": 131
+    },
+    {
+      "token": "олардың",
+      "count": 132,
+      "doc_freq": 54
+    },
+    {
+      "token": "мүмкін",
+      "count": 132,
+      "doc_freq": 59
+    },
+    {
+      "token": "пен",
+      "count": 130,
+      "doc_freq": 96
+    },
+    {
+      "token": "болса",
+      "count": 130,
+      "doc_freq": 82
+    },
+    {
+      "token": "лық",
+      "count": 130,
+      "doc_freq": 2
+    },
+    {
+      "token": "жол",
+      "count": 127,
+      "doc_freq": 113
+    },
+    {
+      "token": "жалпы",
+      "count": 127,
+      "doc_freq": 75
+    },
+    {
+      "token": "деді",
+      "count": 127,
+      "doc_freq": 127
+    },
+    {
+      "token": "жоғары",
+      "count": 127,
+      "doc_freq": 64
+    },
+    {
+      "token": "болуы",
+      "count": 125,
+      "doc_freq": 45
+    },
+    {
+      "token": "алып",
+      "count": 125,
+      "doc_freq": 107
+    },
+    {
+      "token": "гигиеналық",
+      "count": 125,
+      "doc_freq": 5
+    },
+    {
+      "token": "өлш",
+      "count": 125,
+      "doc_freq": 1
+    },
+    {
+      "token": "бас",
+      "count": 124,
+      "doc_freq": 102
+    },
+    {
+      "token": "әлеуметтік",
+      "count": 123,
+      "doc_freq": 119
+    },
+    {
+      "token": "ауа",
+      "count": 123,
+      "doc_freq": 24
+    },
+    {
+      "token": "жатқан",
+      "count": 122,
+      "doc_freq": 109
+    },
+    {
+      "token": "сол",
+      "count": 122,
+      "doc_freq": 86
+    },
+    {
+      "token": "жағдайда",
+      "count": 121,
+      "doc_freq": 46
+    },
+    {
+      "token": "кезде",
+      "count": 121,
+      "doc_freq": 48
+    },
+    {
+      "token": "рды",
+      "count": 121,
+      "doc_freq": 1
+    },
+    {
+      "token": "негізгі",
+      "count": 120,
+      "doc_freq": 39
+    },
+    {
+      "token": "жағдай",
+      "count": 115,
+      "doc_freq": 95
+    },
+    {
+      "token": "болды",
+      "count": 114,
+      "doc_freq": 110
+    },
+    {
+      "token": "жеке",
+      "count": 113,
+      "doc_freq": 70
+    },
+    {
+      "token": "алдағы",
+      "count": 113,
+      "doc_freq": 112
+    },
+    {
+      "token": "ішінде",
+      "count": 112,
+      "doc_freq": 94
+    },
+    {
+      "token": "жақсы",
+      "count": 111,
+      "doc_freq": 57
+    },
+    {
+      "token": "келеді",
+      "count": 111,
+      "doc_freq": 93
+    },
+    {
+      "token": "оны",
+      "count": 111,
+      "doc_freq": 64
+    }
+  ]
+}
