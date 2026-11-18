@@ -24,12 +24,14 @@ from ui.app import (
     get_apple_notion_theme,
     get_launch_theme_kwargs,
     APP_CSS,
+    LIGHT_MODE_HEAD_JS,
     create_app
 )
 from hf_space.ui.highlighting import HEATMAP_CSS as HF_HEATMAP_CSS
 from hf_space.ui.app import (
     get_apple_notion_theme as hf_get_apple_notion_theme,
-    APP_CSS as HF_APP_CSS
+    APP_CSS as HF_APP_CSS,
+    LIGHT_MODE_HEAD_JS as HF_LIGHT_MODE_HEAD_JS,
 )
 
 # Regex matching standard emoji ranges
@@ -147,6 +149,19 @@ class TestUITheme(unittest.TestCase):
             lowered = css_text.lower()
             self.assertNotIn("<style", lowered, f"{label} must not contain opening <style tag")
             self.assertNotIn("</style", lowered, f"{label} must not contain closing </style tag")
+
+    def test_head_js_and_css_avoid_freeze_anti_patterns(self):
+        """Regression guard: prevent MutationObserver/setInterval loops and wildcard * variable blasts."""
+        for label, head_js in [
+            ("LIGHT_MODE_HEAD_JS", LIGHT_MODE_HEAD_JS),
+            ("HF_LIGHT_MODE_HEAD_JS", HF_LIGHT_MODE_HEAD_JS),
+        ]:
+            self.assertNotIn("MutationObserver", head_js, f"{label} must not attach an unguarded MutationObserver")
+            self.assertNotIn("setInterval", head_js, f"{label} must not poll DOM styles with setInterval")
+        for label, css_text in [("APP_CSS", APP_CSS), ("HF_APP_CSS", HF_APP_CSS)]:
+            self.assertNotIn(".dark *", css_text, f"{label} must not attach CSS variables to universal .dark * selector")
+            self.assertNotIn(".prose *", css_text, f"{label} must not attach rules to universal .prose * selector")
+            self.assertNotIn(".markdown *", css_text, f"{label} must not attach rules to universal .markdown * selector")
 
 
 if __name__ == "__main__":

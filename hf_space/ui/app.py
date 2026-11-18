@@ -153,7 +153,7 @@ def get_apple_notion_theme() -> gr.Theme:
 # Extended CSS styling for minimalist Apple / Notion publication-grade dashboard aesthetics
 APP_CSS = HEATMAP_CSS + """
 /* Publication-Grade Apple / Notion Deep Charcoal Dark Theme */
-:root, .dark, :root .dark, body.dark, .gradio-container, .dark .gradio-container, .dark * {
+:root, .dark, :root .dark, body, body.dark, .gradio-container, .dark .gradio-container {
     color-scheme: dark !important;
     --body-background-fill: #121316 !important;
     --body-text-color: #f3f4f6 !important;
@@ -204,11 +204,13 @@ html, body, .gradio-container, .dark, .dark .gradio-container {
 }
 
 /* Enforce crisp high-contrast text across all prose, markdown, headers, and labels */
-.prose, .prose *, .dark .prose, .dark .prose *,
-.markdown, .markdown *, .dark .markdown, .dark .markdown *,
+.prose, .dark .prose,
+.markdown, .dark .markdown,
+.prose p, .prose li, .prose td, .prose th,
+.markdown p, .markdown li, .markdown td, .markdown th,
 h1, h2, h3, h4, h5, h6,
 .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6,
-p, .dark p, span, .dark span,
+p, .dark p,
 strong, .dark strong, em, .dark em,
 .block-title, .dark .block-title,
 .dark .hero-card, .dark .panel-box,
@@ -2265,21 +2267,28 @@ LIGHT_MODE_HEAD_JS = """
 <script>
 (function() {
     function enforceDarkMode() {
-        if (document.documentElement) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.colorScheme = 'dark';
+        var root = document.documentElement;
+        if (root) {
+            if (!root.classList.contains('dark')) root.classList.add('dark');
+            if (root.style.colorScheme !== 'dark') root.style.colorScheme = 'dark';
         }
-        if (document.body) {
-            document.body.classList.add('dark');
-            document.body.style.colorScheme = 'dark';
+        var body = document.body;
+        if (body) {
+            if (!body.classList.contains('dark')) body.classList.add('dark');
+            if (body.style.colorScheme !== 'dark') body.style.colorScheme = 'dark';
         }
     }
     enforceDarkMode();
-    if (window.MutationObserver) {
-        new MutationObserver(function() { enforceDarkMode(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enforceDarkMode, { once: true });
     }
-    window.addEventListener('DOMContentLoaded', enforceDarkMode);
-    setInterval(enforceDarkMode, 400);
+    window.addEventListener('load', enforceDarkMode, { once: true });
+    if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq && mq.addEventListener) {
+            mq.addEventListener('change', function() { setTimeout(enforceDarkMode, 0); });
+        }
+    }
 })();
 </script>
 """
