@@ -19,11 +19,14 @@ import re
 import unittest
 import gradio as gr
 
+from ui.highlighting import HEATMAP_CSS
 from ui.app import (
     get_apple_notion_theme,
+    get_launch_theme_kwargs,
     APP_CSS,
     create_app
 )
+from hf_space.ui.highlighting import HEATMAP_CSS as HF_HEATMAP_CSS
 from hf_space.ui.app import (
     get_apple_notion_theme as hf_get_apple_notion_theme,
     APP_CSS as HF_APP_CSS
@@ -112,11 +115,38 @@ class TestUITheme(unittest.TestCase):
 
     def test_create_app_initializes_with_theme(self):
         """Verifies create_app initializes cleanly with custom theme applied."""
-        demo = create_app(load_model=False)
+        import warnings
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            demo = create_app(load_model=False)
+        gradio_move_warnings = [
+            w for w in caught
+            if "moved from the Blocks constructor to the launch()" in str(w.message)
+        ]
+        self.assertEqual(gradio_move_warnings, [])
         self.assertIsNotNone(demo)
         self.assertIsInstance(demo, gr.Blocks)
         self.assertEqual(demo.title, "Kazakh AI-Text Detector & Explainability UI")
         self.assertIsNotNone(demo.theme)
+        self.assertEqual(demo.css, APP_CSS)
+        self.assertTrue(demo.head)
+        launch_kwargs = get_launch_theme_kwargs()
+        if launch_kwargs:
+            self.assertEqual(launch_kwargs["css"], APP_CSS)
+            self.assertIn("theme", launch_kwargs)
+            self.assertIn("head", launch_kwargs)
+
+    def test_css_has_no_embedded_html_style_tags(self):
+        """Regression guard: HEATMAP_CSS/APP_CSS must contain pure CSS with zero <style> tags."""
+        for label, css_text in [
+            ("HEATMAP_CSS", HEATMAP_CSS),
+            ("HF_HEATMAP_CSS", HF_HEATMAP_CSS),
+            ("APP_CSS", APP_CSS),
+            ("HF_APP_CSS", HF_APP_CSS),
+        ]:
+            lowered = css_text.lower()
+            self.assertNotIn("<style", lowered, f"{label} must not contain opening <style tag")
+            self.assertNotIn("</style", lowered, f"{label} must not contain closing </style tag")
 
 
 if __name__ == "__main__":

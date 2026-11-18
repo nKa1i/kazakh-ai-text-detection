@@ -15,7 +15,6 @@ import re
 
 
 HEATMAP_CSS = """
-<style>
 /* Kaz-Explainability UI Highlighting Stylesheet - Apple / Notion Dark Charcoal Theme */
 .kaz-heatmap-container {
     line-height: 1.85;
@@ -907,7 +906,6 @@ HEATMAP_CSS = """
     font-weight: 500;
     font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 }
-</style>
 """.strip()
 
 

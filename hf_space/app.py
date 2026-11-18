@@ -18,10 +18,10 @@ if _CURRENT_DIR not in sys.path:
 if _PROJECT_ROOT not in sys.path:
     sys.path.append(_PROJECT_ROOT)
 
-from ui.app import create_app
+from ui.app import create_app, get_launch_theme_kwargs
 
 # Instantiate Gradio application in lightweight CPU/cold-start mode
 demo = create_app(detector=None, load_model=False)
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(**get_launch_theme_kwargs())

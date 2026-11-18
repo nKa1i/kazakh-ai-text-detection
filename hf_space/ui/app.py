@@ -20,6 +20,7 @@ import os
 import sys
 import re
 import html
+import inspect
 import argparse
 from typing import List, Dict, Any, Optional, Tuple, Union
 from pathlib import Path
@@ -2283,6 +2284,17 @@ LIGHT_MODE_HEAD_JS = """
 </script>
 """
 
+def get_launch_theme_kwargs() -> Dict[str, Any]:
+    """Return Gradio 6+ launch() styling kwargs when supported by Blocks.launch."""
+    if "css" in inspect.signature(gr.Blocks.launch).parameters:
+        return {
+            "theme": get_apple_notion_theme(),
+            "css": APP_CSS,
+            "head": LIGHT_MODE_HEAD_JS,
+        }
+    return {}
+
+
 def create_app(detector: Any = None, verifier: Any = None, load_model: bool = False) -> gr.Blocks:
     """
     Constructs and returns the full Gradio Blocks application with a publication-grade
@@ -2291,14 +2303,34 @@ def create_app(detector: Any = None, verifier: Any = None, load_model: bool = Fa
     app_detector = detector or get_detector(load_model=load_model)
     app_verifier = verifier or TrustworthyDocumentVerifier(ai_detector=app_detector)
     d = I18N["en"]
+    app_theme = get_apple_notion_theme()
+    blocks_params = inspect.signature(gr.Blocks.__init__).parameters
+    blocks_kwargs: Dict[str, Any] = {
+        "title": "Kazakh AI-Text Detector & Explainability UI",
+    }
+    if "theme" in blocks_params:
+        blocks_kwargs.update({
+            "theme": app_theme,
+            "css": APP_CSS,
+            "head": LIGHT_MODE_HEAD_JS,
+        })
 
-    with gr.Blocks(title="Kazakh AI-Text Detector & Explainability UI", theme=get_apple_notion_theme(), css=APP_CSS, head=LIGHT_MODE_HEAD_JS) as demo:
-        demo.theme = get_apple_notion_theme()
+    with gr.Blocks(**blocks_kwargs) as demo:
+        demo.theme = app_theme
+        if "theme" not in blocks_params:
+            # Gradio 6+ moved theme/css/head from Blocks.__init__ to launch();
+            # populate Blocks attributes eagerly for direct ASGI mounts and fallback launch().
+            demo.css = APP_CSS
+            demo.css_paths = []
+            demo.head = LIGHT_MODE_HEAD_JS
+            demo.head_paths = []
+            demo._deprecated_theme = app_theme
+            demo._deprecated_css = APP_CSS
+            demo._deprecated_head = LIGHT_MODE_HEAD_JS
+            if hasattr(demo, "_set_html_css_theme_variables"):
+                demo._set_html_css_theme_variables()
         # State: stores analyzed sentences list for interactive drilldown
         raw_sents_state = gr.State([])
-
-        # Inject CSS styling and client-side light mode enforcement safely
-        gr.HTML(f"<style>{APP_CSS}</style>", visible=False)
 
         # -------------------------------------------------------------------
         # Top Utility Navigation Bar
@@ -2971,7 +3003,12 @@ def main():
     args = parser.parse_args()
 
     demo = create_app(load_model=args.load_model)
-    demo.launch(server_name=args.host, server_port=args.port, share=args.share)
+    demo.launch(
+        server_name=args.host,
+        server_port=args.port,
+        share=args.share,
+        **get_launch_theme_kwargs(),
+    )
 
 
 if __name__ == "__main__":
