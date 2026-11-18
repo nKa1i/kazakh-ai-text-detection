@@ -19,6 +19,7 @@ and robustness metadata for UI inspection without breaking backward compatibilit
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -152,6 +153,8 @@ class DomainCalibrator:
         default_threshold: float = 0.9980,
         max_safe_fpr: float = 0.05,
         stability_thresholds: Optional[Sequence[float]] = None,
+        domain_thresholds: Optional[Dict[str, float]] = None,
+        domain_temperatures: Optional[Dict[str, float]] = None,
     ) -> None:
         self.default_threshold = float(default_threshold)
         self.max_safe_fpr = float(max_safe_fpr)
@@ -159,6 +162,16 @@ class DomainCalibrator:
             tuple(float(t) for t in stability_thresholds)
             if stability_thresholds is not None
             else DEFAULT_STABILITY_THRESHOLDS
+        )
+        self.domain_thresholds: Dict[str, float] = (
+            {str(k): float(v) for k, v in domain_thresholds.items()}
+            if domain_thresholds
+            else {}
+        )
+        self.domain_temperatures: Dict[str, float] = (
+            {str(k): max(float(v), 1e-4) for k, v in domain_temperatures.items()}
+            if domain_temperatures
+            else {}
         )
 
     @staticmethod
@@ -282,11 +295,149 @@ class DomainCalibrator:
 
     def recommend_threshold(self, domain: str) -> float:
         """
-        Returns the configured calibrated threshold for the specified domain
-        (`self.default_threshold`).
+        Returns the calibrated threshold for the specified domain if configured,
+        falling back to `self.default_threshold`.
         """
-        _ = domain
+        if domain in self.domain_thresholds:
+            return round(float(self.domain_thresholds[domain]), 4)
         return round(float(self.default_threshold), 4)
+
+    def calibrate_score(self, score: float, domain: str) -> float:
+        """
+        Applies optional per-domain logit temperature scaling.
+        Returns `float(score)` unchanged when no temperature scaling is set for `domain`.
+        """
+        temp = float(self.domain_temperatures.get(domain, 1.0))
+        if abs(temp - 1.0) < 1e-8:
+            return float(score)
+        p = min(max(float(score), 1e-6), 1.0 - 1e-6)
+        logit = math.log(p / (1.0 - p))
+        scaled = logit / max(temp, 1e-4)
+        scaled = max(min(scaled, 40.0), -40.0)
+        return 1.0 / (1.0 + math.exp(-scaled))
+
+    def calibrate_scores(self, y_scores: Sequence[float], domain: str) -> List[float]:
+        """Applies `calibrate_score` across a sequence of probabilities for a domain."""
+        temp = float(self.domain_temperatures.get(domain, 1.0))
+        if abs(temp - 1.0) < 1e-8:
+            return [float(s) for s in y_scores]
+        return [self.calibrate_score(float(s), domain) for s in y_scores]
+
+    def fit_domain_calibration(
+        self,
+        domains: Sequence[str],
+        y_true: Sequence[int],
+        y_scores: Sequence[float],
+        max_safe_fpr: Optional[float] = None,
+        min_threshold: Optional[float] = None,
+        update_self: bool = True,
+    ) -> Dict[str, Any]:
+        """
+        Fits validation-only per-domain logit temperature scaling and safe decision thresholds
+        meeting `FPR <= target_fpr` without inspecting any held-out test/benchmark sets.
+        """
+        target_fpr = float(self.max_safe_fpr if max_safe_fpr is None else max_safe_fpr)
+        floor_tau = float(self.default_threshold if min_threshold is None else min_threshold)
+        temp_grid = (1.0, 0.75, 1.25, 1.5, 2.0, 2.5, 3.0)
+
+        grouped: Dict[str, Tuple[List[int], List[float]]] = {}
+        for dom, yt, ys in zip(domains, y_true, y_scores):
+            d_key = str(dom)
+            if d_key not in grouped:
+                grouped[d_key] = ([], [])
+            grouped[d_key][0].append(int(yt))
+            grouped[d_key][1].append(float(ys))
+
+        fitted_temps: Dict[str, float] = {}
+        fitted_taus: Dict[str, float] = {}
+        per_domain_summary: Dict[str, Dict[str, Any]] = {}
+
+        for d_key, (d_y, d_s) in sorted(grouped.items()):
+            n_pos = sum(1 for y in d_y if y == 1)
+            n_neg = sum(1 for y in d_y if y == 0)
+            best_temp = 1.0
+            if n_pos >= 2 and n_neg >= 2:
+                best_nll = float("inf")
+                for cand_t in temp_grid:
+                    nll = 0.0
+                    for yt, ys in zip(d_y, d_s):
+                        p_raw = min(max(float(ys), 1e-6), 1.0 - 1e-6)
+                        if abs(cand_t - 1.0) < 1e-8:
+                            p_cal = p_raw
+                        else:
+                            z = math.log(p_raw / (1.0 - p_raw)) / cand_t
+                            z = max(min(z, 40.0), -40.0)
+                            p_cal = 1.0 / (1.0 + math.exp(-z))
+                        p_cal = min(max(p_cal, 1e-6), 1.0 - 1e-6)
+                        nll -= (yt * math.log(p_cal) + (1 - yt) * math.log(1.0 - p_cal))
+                    nll /= float(len(d_y))
+                    if nll < best_nll - 1e-6:
+                        best_nll = nll
+                        best_temp = cand_t
+
+            # Score calibrated probabilities with candidate thresholds >= floor_tau
+            cal_s: List[float] = []
+            for ys in d_s:
+                if abs(best_temp - 1.0) < 1e-8:
+                    cal_s.append(float(ys))
+                else:
+                    p_raw = min(max(float(ys), 1e-6), 1.0 - 1e-6)
+                    z = max(min(math.log(p_raw / (1.0 - p_raw)) / best_temp, 40.0), -40.0)
+                    cal_s.append(1.0 / (1.0 + math.exp(-z)))
+
+            cand_taus: List[float] = sorted(
+                set(
+                    [round(floor_tau, 4)]
+                    + [round(floor_tau + 0.02 * k, 4) for k in range(1, 38) if floor_tau + 0.02 * k < 0.99]
+                    + [min(0.9999, round(s + 1e-4, 4)) for y, s in zip(d_y, cal_s) if y == 0 and s >= floor_tau]
+                )
+            )
+
+            best_tau = round(floor_tau, 4)
+            best_safe_obj: Tuple[float, float, float] = (-1.0, -1.0, -1.0)
+            found_safe = False
+            best_fallback_fpr = float("inf")
+
+            for tau in cand_taus:
+                if tau < floor_tau - 1e-9 or tau > 0.9999:
+                    continue
+                f1_val, _, fpr_val, tpr_val = self.compute_f1_and_accuracy(d_y, cal_s, threshold=tau)
+                if fpr_val <= target_fpr + 1e-9:
+                    obj = (tpr_val, f1_val, -tau)
+                    if (not found_safe) or obj > best_safe_obj:
+                        found_safe = True
+                        best_safe_obj = obj
+                        best_tau = round(tau, 4)
+                elif not found_safe:
+                    if (fpr_val < best_fallback_fpr - 1e-9) or (
+                        abs(fpr_val - best_fallback_fpr) <= 1e-9 and f1_val > best_safe_obj[1]
+                    ):
+                        best_fallback_fpr = fpr_val
+                        best_safe_obj = (tpr_val, f1_val, -tau)
+                        best_tau = round(tau, 4)
+
+            fitted_temps[d_key] = float(best_temp)
+            fitted_taus[d_key] = float(best_tau)
+            f1_fin, acc_fin, fpr_fin, tpr_fin = self.compute_f1_and_accuracy(d_y, cal_s, threshold=best_tau)
+            per_domain_summary[d_key] = {
+                "n_samples": len(d_y),
+                "temperature": float(best_temp),
+                "threshold": float(best_tau),
+                "val_f1": round(f1_fin, 4),
+                "val_accuracy": round(acc_fin, 4),
+                "val_fpr": round(fpr_fin, 4),
+                "val_tpr": round(tpr_fin, 4),
+            }
+
+        if update_self:
+            self.domain_temperatures = dict(fitted_temps)
+            self.domain_thresholds = dict(fitted_taus)
+
+        return {
+            "domain_temperatures": fitted_temps,
+            "domain_thresholds": fitted_taus,
+            "per_domain_val": per_domain_summary,
+        }
 
     def evaluate_domain_predictions(
         self,
@@ -299,9 +450,10 @@ class DomainCalibrator:
         Evaluates all binary detection and safety calibration metrics for a domain.
         """
         tau = float(threshold) if threshold is not None else self.recommend_threshold(domain)
-        roc_auc = self.compute_roc_auc(y_true, y_scores)
-        fpr95 = self.compute_fpr_at_tpr(y_true, y_scores, target_tpr=0.95)
-        f1_val, acc_val, fpr_tau, tpr_tau = self.compute_f1_and_accuracy(y_true, y_scores, threshold=tau)
+        calibrated_scores = self.calibrate_scores(y_scores, domain)
+        roc_auc = self.compute_roc_auc(y_true, calibrated_scores)
+        fpr95 = self.compute_fpr_at_tpr(y_true, calibrated_scores, target_tpr=0.95)
+        f1_val, acc_val, fpr_tau, tpr_tau = self.compute_f1_and_accuracy(y_true, calibrated_scores, threshold=tau)
         is_safe = bool(fpr_tau <= self.max_safe_fpr)
 
         return DomainMetrics(

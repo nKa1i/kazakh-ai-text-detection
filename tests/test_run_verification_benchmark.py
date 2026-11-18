@@ -4,7 +4,9 @@ tests/test_run_verification_benchmark.py: Unit tests for Fact Verification Scori
 and 2D Trust Matrix Benchmark Engine.
 """
 
+import json
 import math
+import os
 import unittest
 from scripts.run_verification_benchmark import (
     compute_fever_score,
@@ -214,6 +216,28 @@ class TestRunVerificationBenchmark(unittest.TestCase):
         self.assertIn("\\begin{tabular}", latex)
         self.assertIn("\\bottomrule", latex)
         self.assertIn("\\end{table}", latex)
+
+    def test_verified_benchmark_json_and_latex_no_legacy_placeholders(self):
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        json_path = os.path.join(repo_root, "data", "verification_benchmark_results.json")
+        tex_path = os.path.join(repo_root, "data", "table2_verification_main_results.tex")
+        self.assertTrue(os.path.isfile(json_path), f"Missing {json_path}")
+        self.assertTrue(os.path.isfile(tex_path), f"Missing {tex_path}")
+
+        with open(json_path, "r", encoding="utf-8") as fh:
+            payload = json.load(fh)
+        models = payload.get("models", {})
+        self.assertIn("Ours (Hybrid BM25 + 16-D Morpho NLI)", models)
+        self.assertIn("Ours (mDeBERTa-v3-xnli + Gated Morpho)", models)
+
+        json_raw = json.dumps(payload, ensure_ascii=False)
+        with open(tex_path, "r", encoding="utf-8") as fh:
+            tex_raw = fh.read()
+        self.assertIn("Ours (Hybrid BM25 + 16-D Morpho NLI)", tex_raw)
+        self.assertIn("Ours (mDeBERTa-v3-xnli + Gated Morpho)", tex_raw)
+        for legacy in ("82.6", "71.8", "64.2"):
+            self.assertNotIn(legacy, json_raw)
+            self.assertNotIn(legacy, tex_raw)
 
 
 if __name__ == "__main__":

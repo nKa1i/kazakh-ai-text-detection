@@ -384,6 +384,8 @@ def train_dual_stream_detector(
     teacher_cache: Optional[Dict[str, Any]] = None,
     lambda_feat: float = 0.0,
     weight_decay: float = 1e-2,
+    neutralize_length_feats: bool = False,
+    val_formal_hard_records: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """
     Trains MorphoContrastiveDetector with ContextualSemanticBackbone and MorphemeEncoder.
@@ -429,6 +431,7 @@ def train_dual_stream_detector(
     if use_stylometric_features:
         from models.stylometric_features import (
             STYLOMETRIC_FEATURE_DIM,
+            STYLOMETRIC_FEATURE_NAMES,
             fit_stylometric_scaler,
         )
         ling_feat_dim = STYLOMETRIC_FEATURE_DIM
@@ -436,6 +439,13 @@ def train_dual_stream_detector(
         ling_mean_raw, ling_std_raw = fit_stylometric_scaler(train_texts, fst_overlay=fst_ov)
         ling_mean_list = [float(x) for x in ling_mean_raw]
         ling_std_list = [float(x) for x in ling_std_raw]
+        if neutralize_length_feats:
+            # Neutralize length-confounded stylometric features uniformly across train, val, and ONNX export
+            from src.models.teacher_cache import LENGTH_CONFOUNDED_STYLOMETRICS
+            for j, fname in enumerate(STYLOMETRIC_FEATURE_NAMES):
+                if fname in LENGTH_CONFOUNDED_STYLOMETRICS:
+                    ling_mean_list[j] = 0.0
+                    ling_std_list[j] = 1e6
     else:
         ling_feat_dim = 0
         ling_mean_list, ling_std_list = None, None
@@ -487,6 +497,7 @@ def train_dual_stream_detector(
 
     history: List[Dict[str, Any]] = []
     best_val_roc_auc = -1.0
+    best_sel_score = -1.0
     best_state_dict = copy.deepcopy(model.state_dict())
     alpha_kd = float(alpha_kd)
     T_kd = float(temperature_kd)
@@ -605,9 +616,12 @@ def train_dual_stream_detector(
 
             if use_genre_balance and train_weights is not None:
                 b_w = train_weights[idx_t]
+                b_w_sum = torch.clamp(b_w.sum(), min=1e-6)
                 unreduced_ce = F.cross_entropy(out["logits"], b_labels, reduction="none")
-                ce_loss = (unreduced_ce * b_w).sum() / torch.clamp(b_w.sum(), min=1e-6)
+                ce_loss = (unreduced_ce * b_w).sum() / b_w_sum
             else:
+                b_w = None
+                b_w_sum = None
                 ce_loss = out["ce_loss"]
 
             supcon_loss = out.get("supcon_loss", 0.0)
@@ -615,11 +629,19 @@ def train_dual_stream_detector(
             if train_t_logits is not None:
                 t_logits_t = train_t_logits[idx_t]
                 soft_teacher = F.softmax(t_logits_t / T_kd, dim=-1)
-                loss_kd = F.kl_div(
-                    F.log_softmax(out["logits"] / T_kd, dim=-1),
-                    soft_teacher,
-                    reduction="batchmean",
-                ) * (T_kd * T_kd)
+                if use_genre_balance and b_w is not None:
+                    kl_per_sample = F.kl_div(
+                        F.log_softmax(out["logits"] / T_kd, dim=-1),
+                        soft_teacher,
+                        reduction="none",
+                    ).sum(dim=-1)
+                    loss_kd = ((kl_per_sample * b_w).sum() / b_w_sum) * (T_kd * T_kd)
+                else:
+                    loss_kd = F.kl_div(
+                        F.log_softmax(out["logits"] / T_kd, dim=-1),
+                        soft_teacher,
+                        reduction="batchmean",
+                    ) * (T_kd * T_kd)
                 cls_loss = (1.0 - alpha_kd) * ce_loss + alpha_kd * loss_kd
             else:
                 cls_loss = ce_loss
@@ -629,9 +651,14 @@ def train_dual_stream_detector(
             if train_t_feats is not None and "teacher_pred" in out:
                 t_feats = train_t_feats[idx_t]
                 s_feats = out["teacher_pred"]
-                cos_dist = (1.0 - (s_feats * t_feats).sum(dim=-1)).mean()
-                l1_dist = F.smooth_l1_loss(s_feats, t_feats)
-                feat_loss = cos_dist + l1_dist
+                if use_genre_balance and b_w is not None:
+                    cos_per_sample = 1.0 - (s_feats * t_feats).sum(dim=-1)
+                    l1_per_sample = F.smooth_l1_loss(s_feats, t_feats, reduction="none").mean(dim=-1)
+                    feat_loss = ((cos_per_sample + l1_per_sample) * b_w).sum() / b_w_sum
+                else:
+                    cos_dist = (1.0 - (s_feats * t_feats).sum(dim=-1)).mean()
+                    l1_dist = F.smooth_l1_loss(s_feats, t_feats)
+                    feat_loss = cos_dist + l1_dist
                 batch_loss = batch_loss + lambda_feat * feat_loss
 
             batch_loss.backward()
@@ -657,13 +684,35 @@ def train_dual_stream_detector(
         )
         val_roc_auc = val_eval["roc_auc"]
 
-        history.append({
+        per_g = val_eval.get("per_genre", {})
+        g_aucs = [float(v["roc_auc"]) for v in per_g.values() if isinstance(v, dict) and "roc_auc" in v]
+        macro_genre_auc = float(np.mean(g_aucs)) if g_aucs else val_roc_auc
+        sel_score = (0.5 * val_roc_auc + 0.5 * macro_genre_auc) if (use_genre_balance and g_aucs) else val_roc_auc
+
+        hist_entry: Dict[str, Any] = {
             "epoch": epoch + 1,
             "train_loss": avg_train_loss,
             "val_roc_auc": val_roc_auc,
-        })
+            "macro_genre_auc": macro_genre_auc,
+            "sel_score": sel_score,
+        }
+        if val_formal_hard_records:
+            val_fh_eval = evaluate_detector_on_split(
+                model=model,
+                tokenizer=tokenizer,
+                morpheme_tokenizer=morpheme_tokenizer,
+                records=val_formal_hard_records,
+                threshold=0.5,
+                max_seq_len=max_seq_len,
+                ling_feat_mean=ling_mean_list,
+                ling_feat_std=ling_std_list,
+            )
+            hist_entry["val_formal_hard_roc_auc"] = float(val_fh_eval["roc_auc"])
 
-        if val_roc_auc >= best_val_roc_auc:
+        history.append(hist_entry)
+
+        if sel_score >= best_sel_score:
+            best_sel_score = sel_score
             best_val_roc_auc = val_roc_auc
             best_state_dict = copy.deepcopy(model.state_dict())
 

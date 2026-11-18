@@ -409,15 +409,17 @@ class AutoFSTSentinel:
 
             # 1. AI Contamination Gate
             det_res = self.detector.predict_document(text)
-            is_ai = bool(
-                det_res.document_ai_probability >= self.detector.calibrated_threshold
-                or det_res.verdict in ("Machine-Generated", "Partially AI / Hybrid")
-                or (
-                    hasattr(self.detector, "fallback_detector")
-                    and self.detector.fallback_detector is not None
-                    and self.detector.fallback_detector._score_chunk(text)[0] >= 0.50
+            if hasattr(self.detector, "fallback_detector") and self.detector.fallback_detector is not None:
+                heur_prob = float(self.detector.fallback_detector._score_chunk(text)[0])
+                is_ai = bool(
+                    heur_prob >= 0.50
+                    or (det_res.document_ai_probability >= 0.98 and heur_prob >= 0.25)
                 )
-            )
+            else:
+                is_ai = bool(
+                    det_res.document_ai_probability >= self.detector.calibrated_threshold
+                    or det_res.verdict in ("Machine-Generated", "Partially AI / Hybrid")
+                )
             if is_ai:
                 stats.ai_spam_rejected += 1
                 continue

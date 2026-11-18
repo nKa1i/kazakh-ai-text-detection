@@ -23,12 +23,14 @@ from sklearn.preprocessing import StandardScaler
 try:
     from models.stylometric_features import (
         STYLOMETRIC_FEATURE_DIM,
+        STYLOMETRIC_FEATURE_NAMES,
         extract_stylometric_matrix,
     )
 except ImportError:
     try:
         from stylometric_features import (
             STYLOMETRIC_FEATURE_DIM,
+            STYLOMETRIC_FEATURE_NAMES,
             extract_stylometric_matrix,
         )
     except ImportError:
@@ -37,8 +39,16 @@ except ImportError:
             sys.path.insert(0, _ROOT)
         from models.stylometric_features import (
             STYLOMETRIC_FEATURE_DIM,
+            STYLOMETRIC_FEATURE_NAMES,
             extract_stylometric_matrix,
         )
+
+
+LENGTH_CONFOUNDED_STYLOMETRICS = (
+    "sent_len_mean",
+    "sent_len_std",
+    "log_word_count",
+)
 
 DEFAULT_TEACHER_MODEL = "kz-transformers/kaz-roberta-conversational"
 
@@ -147,6 +157,7 @@ def build_oof_teacher_cache(
     n_splits: int = 5,
     seed: int = 42,
     C_reg: float = 1.0,
+    exclude_length_stylometrics: bool = False,
 ) -> Dict[str, Any]:
     """Extracts teacher representations and 5-fold stratified OOF raw logits inside train_records only."""
     fn = embed_fn if embed_fn is not None else extract_kazroberta_embeddings
@@ -163,6 +174,13 @@ def build_oof_teacher_cache(
 
     tr_sty = extract_stylometric_matrix(tr_texts).astype(np.float32) if len(tr_texts) > 0 else np.zeros((0, STYLOMETRIC_FEATURE_DIM), dtype=np.float32)
     va_sty = extract_stylometric_matrix(va_texts).astype(np.float32) if len(va_texts) > 0 else np.zeros((0, STYLOMETRIC_FEATURE_DIM), dtype=np.float32)
+    if exclude_length_stylometrics:
+        keep_cols = [
+            j for j, fname in enumerate(STYLOMETRIC_FEATURE_NAMES)
+            if fname not in LENGTH_CONFOUNDED_STYLOMETRICS
+        ]
+        tr_sty = tr_sty[:, keep_cols]
+        va_sty = va_sty[:, keep_cols]
 
     X_tr = np.hstack([tr_emb, tr_sty]) if len(tr_texts) > 0 else np.zeros((0, dim + STYLOMETRIC_FEATURE_DIM), dtype=np.float32)
     X_va = np.hstack([va_emb, va_sty]) if len(va_texts) > 0 else np.zeros((0, dim + STYLOMETRIC_FEATURE_DIM), dtype=np.float32)

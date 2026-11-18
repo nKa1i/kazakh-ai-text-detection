@@ -588,6 +588,24 @@ class TestHfSpaceSynchronizedComponents(unittest.TestCase):
             sys.path = old_sys_path
             sys.modules.pop("hf_space_domain_calibrator", None)
 
+    def test_improvement5_fact_validation_parity(self):
+        """Verifies Improvement 5 updated verification/morpho modules match hf_space/ byte-for-byte."""
+        rel_files = [
+            os.path.join("models", "morpho_nli_verifier.py"),
+            os.path.join("verification", "claim_extractor.py"),
+            os.path.join("verification", "verifier.py"),
+        ]
+        for rel in rel_files:
+            root_f = os.path.join(PROJECT_ROOT, rel)
+            hf_f = os.path.join(HF_SPACE_DIR, rel)
+            self.assertTrue(os.path.isfile(hf_f), f"Missing hf_space file: {hf_f}")
+            with open(root_f, "rb") as f1, open(hf_f, "rb") as f2:
+                self.assertEqual(
+                    f1.read(),
+                    f2.read(),
+                    f"{rel} must be byte-identical between root and hf_space/",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

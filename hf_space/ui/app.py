@@ -1185,6 +1185,16 @@ Performance comparison between baseline (Model 1: KazRoBERTa) and the proposed m
 | **Q3** | Domain Shift | 0.5762 | **0.9980** (97.5%) | **Resolved Q3 domain blindspot** (+42.2% AUC) |
 | **Q4 Wild** | Double Unseen (Wild) | 0.6231 | **1.0000** (100.0%) | **Zero-shot generalization ceiling** (+37.7% AUC) |
 
+##### Empirical KazAI-Bench v2 Results (Held-Out N = 400 & 5-Genre Cross-Domain N = 500)
+
+| Evaluation Scope & System | Accuracy / Recall | ROC-AUC | Operating / Latency Notes |
+|---|---|---|---|
+| **Stage 5 KazRoBERTa Dual-Stream Teacher** (N = 400 Test) | **94.25%** Acc (`0.9406` F1) | **0.9823** | McNemar p = 0.000685 vs Stage 1 (90.50%) |
+| **Promoted V2 Distilled CPU ONNX** (N = 400 Test) | **85.25%** Acc (`0.8525` F1) | **0.9254** | **12.78 ms** INT8 P50 latency, **2.11 MiB** footprint (McNemar p = 0.000153 vs Semantic-Only) |
+| **Production SP3 CPU ONNX (Legacy Baseline)** (N = 400 Test) | **84.00%** Acc | -- | 2.72 ms P50 latency, 1.42 MiB footprint (superseded by V2) |
+| **5-Genre Cross-Domain Benchmark** (N = 500) | 66.80% OOD Recall | **0.8970** | V2 ONNX (`FPR@95%TPR = 0.4760`, `official_legal` `0.8312`); GPU Stage 4 **0.9636** AUC; 80.50% 5-fold attribution |
+| **Track 1 v2 Continuous Learning** | 12/12 Loanwords | **0.8973** | Social OOV stems `2067 -> 2017` (-2.42%, -50); zero regression (`FPR@95%TPR = 0.4760`) |
+
 ---
 
 #### 3. Dual-Stream Gated Cross-Attention Formulation
@@ -1224,9 +1234,9 @@ Documents are mapped into the Four-Quadrant Trust Matrix:
 | **Q3** | High ($\\ge 0.50$) | Low ($< 0.40$) | **Accurate AI Synthesis** | Machine-generated factual summary; attribute AI synthesis |
 | **Q4** | High ($\\ge 0.50$) | High ($\\ge 0.40$) | **Hallucinatory AI Disinformation** | Synthetic fabrication / hallucination; isolate immediately |
 
-##### Empirical Kazakh-FEVER Benchmark Results
+##### Empirical Kazakh-FEVER Diagnostic Benchmark (N = 36)
 
-Evaluated across 36 balanced records spanning 36 encyclopedic Kazakh topics:
+Evaluated across 36 balanced diagnostic records spanning 36 encyclopedic Kazakh topics:
 
 | Evaluation Metric | Baseline BM25 | Proposed Dual-Stream System | Relative Gain |
 |---|---|---|---|
@@ -1234,6 +1244,20 @@ Evaluated across 36 balanced records spanning 36 encyclopedic Kazakh topics:
 | **Joint Strict FEVER Score** | 36.11% | **66.67%** (24/36) | **+30.56%** |
 | **Mean Retrieval Similarity** | 0.614 | **0.872** | **+42.02%** |
 | **Mean NLI Confidence** | 68.50% | **94.21%** | **+25.71%** |
+
+##### Held-Out Kazakh-FEVER Benchmark Results (N = 141)
+
+Evaluated end-to-end on the held-out Kazakh-FEVER test split (`N = 141` claims) alongside Kaggle v30 neural cross-encoder comparisons:
+
+| Verification System / Model | Accuracy | Macro-F1 | Hard NEI F1 | Notes |
+|---|---|---|---|---|
+| **Ours (Hybrid BM25 + 16-D Morpho NLI)** | **56.74%** (80/141) | **55.13%** | **47.31%** | End-to-end pipeline; Strict FEVER **56.74%** (vs BM25 49.65% / 43.93% / 25.81%) |
+| **Ours (mDeBERTa-v3-xnli + Gated Morpho)** | **56.03%** (56.0%) | **51.96%** (52.0%) | **45.83%** (45.8%) | Dev N = 135 hybrid calibration: **57.78%** Acc / **55.55%** Macro-F1 |
+| mDeBERTa-v3-base-xnli | 55.3% | 50.7% | -- | Unadapted multilingual XNLI backbone |
+| mBERT-base | 55.3% | 52.4% | -- | Multilingual BERT baseline |
+| KazRoBERTa + Gated Morpho | 53.90% (CPU) / 53.2% (FP16) | 48.73% / 47.9% | -- | Kazakh backbone + morphological NLI gate |
+| KazRoBERTa | 52.5% | 47.4% | -- | Monolingual Kazakh encoder baseline |
+| XLM-RoBERTa-base | 49.6% | 44.9% | -- | General cross-lingual baseline |
 
 ---
 
@@ -1276,6 +1300,16 @@ Kaz-MAGE бағалау матрицасы генеративті мәтінде
 | **Q3** | Домен ауысуы | 0.5762 | **0.9980** (97.5%) | **Q3 домендік соқыр нүктесі толық шешілді** (+42.2% AUC) |
 | **Q4 Wild** | Қос бейтаныс (Wild) | 0.6231 | **1.0000** (100.0%) | **Нөлдік үлгідегі кемел жалпылау қабілеті** (+37.7% AUC) |
 
+##### KazAI-Bench v2 Эмпирикалық Нәтижелері (Тест N = 400 және 5 Жанрлы Доменаралық N = 500)
+
+| Бағалау Ауқымы мен Модель | Дәлдік / Recall | ROC-AUC | Жұмыс және Жылдамдық Көрсеткіштері |
+|---|---|---|---|
+| **Stage 5 KazRoBERTa Қос-Ағынды Мұғалім** (N = 400) | **94.25%** Acc (`0.9406` F1) | **0.9823** | McNemar p = 0.000685 (Stage 1: 90.50% қарсы) |
+| **Жаңартылған V2 Дистилденген CPU ONNX** (N = 400) | **85.25%** Acc (`0.8525` F1) | **0.9254** | **12.78 ms** INT8 P50 кідіріс, **2.11 MiB** көлемі (McNemar p = 0.000153) |
+| **Production SP3 CPU ONNX (Бастапқы нұсқа)** (N = 400) | **84.00%** Acc | -- | 2.72 ms P50 кідіріс, 1.42 MiB көлемі (V2 нұсқасымен алмастырылды) |
+| **5 Жанрлы Доменаралық Бенчмарк** (N = 500) | 66.80% бейтаныс Recall | **0.8970** | V2 ONNX (`FPR@95%TPR = 0.4760`, `official_legal` `0.8312`); GPU Stage 4 **0.9636** AUC; 80.50% атрибуция |
+| **Track 1 v2 Үздіксіз Оқыту** | 12/12 кірме сөз | **0.8973** | OOV түбірлері `2067 -> 2017` (-2.42%, -50); регрессия жоқ (`FPR@95%TPR = 0.4760`) |
+
 ---
 
 #### 3. Қос Ағынды Динамикалық Бағана (Dual-Stream Gated Cross-Attention)
@@ -1315,9 +1349,9 @@ $$\\text{Penalty}(v) = \\begin{cases} 0.0, & v = \\text{SUPPORTED} \\\\ 0.25, & 
 | **Q3** | Жоғары ($\\ge 0.50$) | Төмен ($< 0.40$) | **Нақты AI синтезі (Accurate AI Synthesis)** | Машиналық синтез, деректері расталған |
 | **Q4** | Жоғары ($\\ge 0.50$) | Жоғары ($\\ge 0.40$) | **Галлюцинациялық AI дезинформация** | Синтетикалық жалған дерек; дереу оқшаулау қажет |
 
-##### Kazakh-FEVER Эмпирикалық Бағалау Нәтижелері
+##### Kazakh-FEVER Диагностикалық Эмпирикалық Бағалау Нәтижелері (N = 36)
 
-36 тексерілген қазақ тіліндегі энциклопедиялық тақырып бойынша 36 теңдестірілген бенчмарк жазбасы:
+36 тексерілген қазақ тіліндегі энциклопедиялық тақырып бойынша 36 теңдестірілген диагностикалық жазба:
 
 | Бағалау Көрсеткіші | Базалық BM25 | Ұсынылған Жүйе | Салыстырмалы Өсім |
 |---|---|---|---|
@@ -1325,6 +1359,20 @@ $$\\text{Penalty}(v) = \\begin{cases} 0.0, & v = \\text{SUPPORTED} \\\\ 0.25, & 
 | **Joint Strict FEVER Score** | 36.11% | **66.67%** (24/36) | **+30.56%** |
 | **Орташа Ұқсастық Ұпайы** | 0.614 | **0.872** | **+42.02%** |
 | **Орташа Сенімділік (Confidence)** | 68.50% | **94.21%** | **+25.71%** |
+
+##### Kazakh-FEVER Тәуелсіз Тест Бенчмарк Нәтижелері (N = 141)
+
+Тәуелсіз Kazakh-FEVER тест жиынтығында (`N = 141` тұжырым) және Kaggle v30 кросс-энкодер салыстыруларында алынған нақты нәтижелер:
+
+| Тексеру Жүйесі / Модель | Дәлдік (Acc) | Macro-F1 | Hard NEI F1 | Қосымша Мәліметтер |
+|---|---|---|---|---|
+| **Ours (Hybrid BM25 + 16-D Morpho NLI)** | **56.74%** (80/141) | **55.13%** | **47.31%** | Толық жүйе; Strict FEVER **56.74%** (BM25: 49.65% / 43.93% / 25.81%) |
+| **Ours (mDeBERTa-v3-xnli + Gated Morpho)** | **56.03%** (56.0%) | **51.96%** (52.0%) | **45.83%** (45.8%) | Dev N = 135 гибрид калибрлеу: **57.78%** Acc / **55.55%** Macro-F1 |
+| mDeBERTa-v3-base-xnli | 55.3% | 50.7% | -- | Бейімделмеген көптілді XNLI моделі |
+| mBERT-base | 55.3% | 52.4% | -- | Көптілді BERT базалық моделі |
+| KazRoBERTa + Gated Morpho | 53.90% (CPU) / 53.2% (FP16) | 48.73% / 47.9% | -- | Қазақ тілді модель + морфологиялық NLI қақпасы |
+| KazRoBERTa | 52.5% | 47.4% | -- | Монолингвалды қазақ энкодері |
+| XLM-RoBERTa-base | 49.6% | 44.9% | -- | Жалпы кросс-лингвалды базалық модель |
 
 ---
 
@@ -1336,24 +1384,31 @@ $$\\text{Penalty}(v) = \\begin{cases} 0.0, & v = \\text{SUPPORTED} \\\\ 0.25, & 
 """
 
 
-def load_continuous_learning_telemetry(lang: str = "en") -> str:
+def load_continuous_learning_telemetry(lang: str = "en", prefer_v2: bool = True) -> str:
     """
-    Loads data/discovered_lexicon.json and data/continuous_learning_eval.json,
+    Loads Track 1 continuous learning lexicon and evaluation artifacts
+    (preferring `_v2` artifacts by default with clean v1 fallback)
     and returns rendered HTML card for continuous learning telemetry.
     """
     root = Path(_PROJECT_ROOT)
-    lex_candidates = [
-        root / "data" / "discovered_lexicon.json",
-        Path(__file__).resolve().parent.parent / "data" / "discovered_lexicon.json",
-        Path.cwd() / "data" / "discovered_lexicon.json",
-        Path(__file__).resolve().parent / "data" / "discovered_lexicon.json",
+    lex_filenames = (
+        ("discovered_lexicon_v2.json", "discovered_lexicon.json")
+        if prefer_v2
+        else ("discovered_lexicon.json",)
+    )
+    eval_filenames = (
+        ("continuous_learning_eval_v2.json", "continuous_learning_eval.json")
+        if prefer_v2
+        else ("continuous_learning_eval.json",)
+    )
+    base_dirs = [
+        root / "data",
+        Path(__file__).resolve().parent.parent / "data",
+        Path.cwd() / "data",
+        Path(__file__).resolve().parent / "data",
     ]
-    eval_candidates = [
-        root / "data" / "continuous_learning_eval.json",
-        Path(__file__).resolve().parent.parent / "data" / "continuous_learning_eval.json",
-        Path.cwd() / "data" / "continuous_learning_eval.json",
-        Path(__file__).resolve().parent / "data" / "continuous_learning_eval.json",
-    ]
+    lex_candidates = [base_dir / fname for fname in lex_filenames for base_dir in base_dirs]
+    eval_candidates = [base_dir / fname for fname in eval_filenames for base_dir in base_dirs]
 
     lex_data: Dict[str, Any] = {}
     for p in lex_candidates:

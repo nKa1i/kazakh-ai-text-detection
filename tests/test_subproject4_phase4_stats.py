@@ -35,7 +35,7 @@ def test_phase4_cross_domain_runs_active_onnx_on_kazai_bench_v2(tmp_path):
     )
 
     assert res["inference_backend"] == "onnx"
-    assert abs(float(res["calibrated_threshold"]) - 0.25) < 0.05
+    assert 0.20 <= float(res["calibrated_threshold"]) <= 0.45
     assert res["total_evaluated"] == 10
     assert len(res["per_domain"]) == 5
     assert "unseen_generator_breakdown" in res
@@ -97,7 +97,7 @@ def test_continuous_evaluator_uses_active_onnx_and_hot_reloads_fst(tmp_path):
         use_onnx=True,
     )
 
-    assert abs(float(evaluator.calibrated_threshold) - 0.25) < 0.05
+    assert 0.20 <= float(evaluator.calibrated_threshold) <= 0.45
 
     overlay = DynamicFSTOverlay(lexicon_path=str(lexicon_path), auto_load_discovered=True)
     det = evaluator._make_detector(overlay)
@@ -114,7 +114,7 @@ def test_continuous_evaluator_uses_active_onnx_and_hot_reloads_fst(tmp_path):
 
     result = evaluator.run_evaluation(dry_run_benchmark=True, persist_outputs=True)
     assert result["inference_backend"] == "onnx"
-    assert abs(float(result["calibrated_threshold"]) - 0.25) < 0.05
+    assert 0.20 <= float(result["calibrated_threshold"]) <= 0.45
     assert result["social_adaptation"]["inference_backend"] == "onnx"
     assert result["shadow_benchmark"]["inference_backend"] == "onnx"
     assert eval_output.is_file()

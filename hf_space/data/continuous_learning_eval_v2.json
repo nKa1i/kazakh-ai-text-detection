@@ -1,0 +1,295 @@
+{
+  "evaluated_at": "2026-11-18T09:20:52.134890+00:00",
+  "inference_backend": "onnx",
+  "calibrated_threshold": 0.365,
+  "lexicon_summary": {
+    "promoted_roots_count": 12,
+    "promoted_roots": [
+      "адрес",
+      "барбершоп",
+      "заказ",
+      "кассир",
+      "клиент",
+      "лаваш",
+      "лимонад",
+      "мастер",
+      "пост",
+      "салат",
+      "салон",
+      "стил"
+    ],
+    "pending_buffer_count": 324,
+    "roots_detail": {
+      "адрес": {
+        "harmony": "soft",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 3,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "ті",
+          "і"
+        ],
+        "induced_at": "2026-11-14T14:44:52.282530+00:00"
+      },
+      "пост": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "та",
+          "тың"
+        ],
+        "induced_at": "2026-11-14T14:44:52.287758+00:00"
+      },
+      "лимонад": {
+        "harmony": "hard",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 3,
+        "distinct_posts": 2,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "тар"
+        ],
+        "induced_at": "2026-11-14T14:44:52.711414+00:00"
+      },
+      "клиент": {
+        "harmony": "soft",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "пен",
+          "тер"
+        ],
+        "induced_at": "2026-11-14T14:44:53.249155+00:00"
+      },
+      "лаваш": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 1,
+        "observed_affixes": [
+          "тар"
+        ],
+        "induced_at": "2026-11-14T14:44:53.265329+00:00"
+      },
+      "салат": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "тар",
+          "тың"
+        ],
+        "induced_at": "2026-11-14T14:44:53.280332+00:00"
+      },
+      "заказ": {
+        "harmony": "hard",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "да",
+          "ды"
+        ],
+        "induced_at": "2026-11-14T14:44:53.299979+00:00"
+      },
+      "барбершоп": {
+        "harmony": "hard",
+        "coda": "voiceless",
+        "origin": "threads_sentinel",
+        "promotion_rule": "voiceless_coda_assimilation",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "та",
+          "қа"
+        ],
+        "induced_at": "2026-11-14T14:44:53.969137+00:00"
+      },
+      "мастер": {
+        "harmony": "soft",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "cross_post_recurrence",
+        "occurrences": 3,
+        "distinct_posts": 3,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "дің",
+          "лер"
+        ],
+        "induced_at": "2026-11-14T14:44:53.975928+00:00"
+      },
+      "кассир": {
+        "harmony": "soft",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "дің",
+          "лер"
+        ],
+        "induced_at": "2026-11-14T14:44:54.008164+00:00"
+      },
+      "салон": {
+        "harmony": "hard",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "ның",
+          "ы"
+        ],
+        "induced_at": "2026-11-14T14:44:54.011925+00:00"
+      },
+      "стил": {
+        "harmony": "soft",
+        "coda": "voiced",
+        "origin": "threads_sentinel",
+        "promotion_rule": "multi_post_paradigm",
+        "occurrences": 2,
+        "distinct_posts": 2,
+        "suffix_count": 2,
+        "observed_affixes": [
+          "і",
+          "ім"
+        ],
+        "induced_at": "2026-11-14T14:44:54.526797+00:00"
+      }
+    }
+  },
+  "social_adaptation": {
+    "batches_evaluated": 7,
+    "comments_evaluated": 342,
+    "total_root_tokens": 3584,
+    "oov_stems_before": 2067,
+    "oov_stems_after": 2017,
+    "oov_reduction_count": 50,
+    "oov_reduction_rate": 0.0242,
+    "newly_segmented_tokens": 27,
+    "newly_recognized_occurrences": 67,
+    "fpr_before": 0.2193,
+    "fpr_after": 0.2222,
+    "mean_ai_prob_before": 0.2002,
+    "mean_ai_prob_after": 0.2038,
+    "mean_gate_before": 0.56,
+    "mean_gate_after": 0.5584,
+    "delta_gate": -0.0016,
+    "mean_morph_weight_before": 0.44,
+    "mean_morph_weight_after": 0.4416,
+    "inference_backend": "onnx",
+    "calibrated_threshold": 0.365
+  },
+  "shadow_benchmark": {
+    "documents_evaluated": 500,
+    "roc_auc_before": 0.8974,
+    "roc_auc_after": 0.8973,
+    "fpr_at_95_tpr_before": 0.476,
+    "fpr_at_95_tpr_after": 0.476,
+    "f1_before": 0.8158,
+    "f1_after": 0.8178,
+    "accuracy_before": 0.816,
+    "accuracy_after": 0.818,
+    "zero_regression_verified": true,
+    "quarantined_stems": [],
+    "per_domain_after": {
+      "news": {
+        "domain": "news",
+        "roc_auc": 0.7916,
+        "fpr_at_95_tpr": 0.58,
+        "f1_score": 0.6892,
+        "accuracy": 0.69,
+        "fpr_at_calibrated_tau": 0.26,
+        "tpr_at_calibrated_tau": 0.64,
+        "recommended_threshold": 0.365,
+        "is_threshold_safe": false,
+        "genre_label": "News / Journalism",
+        "num_records": 100
+      },
+      "academic": {
+        "domain": "academic",
+        "roc_auc": 0.9964,
+        "fpr_at_95_tpr": 0.02,
+        "f1_score": 0.97,
+        "accuracy": 0.97,
+        "fpr_at_calibrated_tau": 0.02,
+        "tpr_at_calibrated_tau": 0.96,
+        "recommended_threshold": 0.365,
+        "is_threshold_safe": true,
+        "genre_label": "Academic / Technical",
+        "num_records": 100
+      },
+      "official_legal": {
+        "domain": "official_legal",
+        "roc_auc": 0.832,
+        "fpr_at_95_tpr": 0.7,
+        "f1_score": 0.736,
+        "accuracy": 0.75,
+        "fpr_at_calibrated_tau": 0.02,
+        "tpr_at_calibrated_tau": 0.52,
+        "recommended_threshold": 0.365,
+        "is_threshold_safe": true,
+        "genre_label": "Government / Legal",
+        "num_records": 100
+      },
+      "fiction_literature": {
+        "domain": "fiction_literature",
+        "roc_auc": 0.9532,
+        "fpr_at_95_tpr": 0.22,
+        "f1_score": 0.9,
+        "accuracy": 0.9,
+        "fpr_at_calibrated_tau": 0.1,
+        "tpr_at_calibrated_tau": 0.9,
+        "recommended_threshold": 0.365,
+        "is_threshold_safe": false,
+        "genre_label": "Literary / Fiction",
+        "num_records": 100
+      },
+      "social_casual": {
+        "domain": "social_casual",
+        "roc_auc": 0.9068,
+        "fpr_at_95_tpr": 0.46,
+        "f1_score": 0.7756,
+        "accuracy": 0.78,
+        "fpr_at_calibrated_tau": 0.36,
+        "tpr_at_calibrated_tau": 0.92,
+        "recommended_threshold": 0.365,
+        "is_threshold_safe": false,
+        "genre_label": "Casual / Social Media",
+        "num_records": 100
+      }
+    },
+    "inference_backend": "onnx",
+    "calibrated_threshold": 0.365
+  }
+}

@@ -26,7 +26,11 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from models.morpho_nli_verifier import MorphoNLIVerifier, MorphologicalAffixExtractor
+from models.morpho_nli_verifier import (
+    MorphoNLIVerifier,
+    MorphologicalAffixExtractor,
+    OfflineHeuristicNLIVerifier,
+)
 from scripts.run_verification_benchmark import compute_fever_score
 from scripts.train_nli_verifier import (
     KazakhNLIDataset,
@@ -553,6 +557,58 @@ def _compute_ablation_mode_metrics(
     }
 
 
+def compute_dev_calibrated_hybrid_metrics(
+    logits: torch.Tensor,
+    test_pairs: List[Dict[str, Any]],
+    retrieved_evidence: List[List[str]],
+    extractor: Optional[MorphologicalAffixExtractor] = None,
+    class_bias: Tuple[float, float, float] = (0.0, -0.2, 0.2),
+    meta_nei_boost: float = 4.0,
+    morpho_refute_boost: float = 0.35,
+) -> Dict[str, Any]:
+    """
+    Applies dev-calibrated class prior logit offsets, meta-NEI disclaimer detection,
+    and morphological temporal/numeric contradiction alignment to MorphoNLIVerifier logits.
+    Calibration parameters are fixed on data/kazakh_fever_dev.jsonl (zero held-out tuning).
+    """
+    ext = extractor or MorphologicalAffixExtractor()
+    morpho_heuristic = OfflineHeuristicNLIVerifier(extractor=ext) if morpho_refute_boost > 0.0 else None
+
+    adjusted_logits = logits.detach().cpu().clone().to(torch.float32)
+    bias_tensor = torch.tensor(list(class_bias), dtype=adjusted_logits.dtype)
+    adjusted_logits = adjusted_logits + bias_tensor.unsqueeze(0)
+
+    meta_nei_adjusted = 0
+    morpho_refute_adjusted = 0
+    for idx, pair in enumerate(test_pairs):
+        claim = str(pair.get("claim", ""))
+        evidence = str(pair.get("evidence", ""))
+        if ext.has_meta_nei_marker(claim):
+            adjusted_logits[idx, 2] += float(meta_nei_boost)
+            meta_nei_adjusted += 1
+        elif morpho_heuristic is not None and morpho_refute_boost > 0.0:
+            feats = ext.extract_features(claim, evidence)
+            if (feats[3] > 0.0 or feats[4] > 0.0) and morpho_heuristic.predict_pair(
+                claim, evidence
+            ).get("label") in ("REFUTES", "REFUTED"):
+                adjusted_logits[idx, 1] += float(morpho_refute_boost)
+                morpho_refute_adjusted += 1
+
+    hybrid_metrics = _compute_ablation_mode_metrics(
+        logits=adjusted_logits,
+        test_pairs=test_pairs,
+        mask_indices=[],
+        retrieved_evidence=retrieved_evidence,
+    )
+    hybrid_metrics["class_bias"] = list(class_bias)
+    hybrid_metrics["meta_nei_boost"] = float(meta_nei_boost)
+    hybrid_metrics["morpho_refute_boost"] = float(morpho_refute_boost)
+    hybrid_metrics["meta_nei_adjusted_count"] = int(meta_nei_adjusted)
+    hybrid_metrics["morpho_refute_adjusted_count"] = int(morpho_refute_adjusted)
+    hybrid_metrics["calibration_split"] = "dev"
+    return hybrid_metrics
+
+
 def _format_ablation_table_lines(
     mode_order: List[str],
     results_map: Dict[str, Dict[str, Any]],
@@ -675,8 +731,27 @@ def render_fever_checkpoint_markdown(payload: Dict[str, Any]) -> str:
     lines.extend(_cm_lines("6.1 Ours (Full Morpho Cross-Encoder)", full_res["confusion_matrix"]))
     lines.extend(_cm_lines("6.2 Text-Only (Zero Morpho Features)", text_only_res["confusion_matrix"]))
 
+    hybrid_res = payload.get("hybrid_calibrated_metrics")
+    if isinstance(hybrid_res, dict) and hybrid_res:
+        lines.extend([
+            "## 7. Dev-Calibrated Hybrid Evaluation vs. Raw Neural",
+            "",
+            f"Calibration fixed on `{hybrid_res.get('calibration_split', 'dev')}` split "
+            f"(`class_bias={hybrid_res.get('class_bias')}`, "
+            f"`meta_nei_adjusted={hybrid_res.get('meta_nei_adjusted_count', 0)}`, "
+            f"`morpho_refute_adjusted={hybrid_res.get('morpho_refute_adjusted_count', 0)}`).",
+            "",
+            "| Model Variant | Accuracy (%) | Macro-F1 (%) | Strict FEVER (%) | Hard NEI F1 (%) |",
+            "|---|---:|---:|---:|---:|",
+            f"| Raw Neural (Full Morpho Cross-Encoder) | {full_res['accuracy']:.2f} | "
+            f"{full_res['macro_f1']:.2f} | {full_res['strict_fever_score']:.2f} | {full_res['hard_nei_f1']:.2f} |",
+            f"| Dev-Calibrated Hybrid (Neural + Morpho Guards) | {hybrid_res['accuracy']:.2f} | "
+            f"{hybrid_res['macro_f1']:.2f} | {hybrid_res['strict_fever_score']:.2f} | {hybrid_res['hard_nei_f1']:.2f} |",
+            "",
+        ])
+
     lines.extend([
-        "## 7. Methodology Notes",
+        "## 8. Methodology Notes",
         "",
         "- Evidence pairing reuses `scripts.train_nli_verifier.prepare_nli_pairs`: gold `evidence_sentences` are supplied for `SUPPORTED`/`REFUTES` claims and the most lexically overlapping corpus sentence serves as hard distractor evidence for `NOT_ENOUGH_INFO` claims.",
         "- Transformer `[CLS]` embeddings (`h_cls`) are computed once per test claim-evidence pair under `model.eval()` and `torch.no_grad()`, then passed with each cloned/masked 16-D morphological vector into `model.forward(h_cls=..., morpho_features=...)` (supporting both `linear` and `gated_mlp` fusion heads).",
@@ -899,6 +974,13 @@ def evaluate_fever_checkpoint(
         model=model,
     )
     full_metrics = ablation_results["Ours (Full Morpho Cross-Encoder)"]
+    full_logits = torch.tensor(full_metrics["logits"], dtype=torch.float32)
+    hybrid_calibrated_metrics = compute_dev_calibrated_hybrid_metrics(
+        logits=full_logits,
+        test_pairs=test_pairs,
+        retrieved_evidence=retrieved_evidence,
+        extractor=extractor,
+    )
     corrected_ablation_order, corrected_ablations = _run_ablation_suite(
         h_cls_dev=h_cls_dev,
         base_morpho=base_morpho,
@@ -937,6 +1019,20 @@ def evaluate_fever_checkpoint(
             "hard_nei_f1": full_metrics["hard_nei_f1"],
             "per_class_f1": full_metrics["per_class_f1"],
             "confusion_matrix": full_metrics["confusion_matrix"],
+        },
+        "hybrid_calibrated_metrics": {
+            "accuracy": hybrid_calibrated_metrics["accuracy"],
+            "macro_f1": hybrid_calibrated_metrics["macro_f1"],
+            "strict_fever_score": hybrid_calibrated_metrics["strict_fever_score"],
+            "hard_nei_f1": hybrid_calibrated_metrics["hard_nei_f1"],
+            "per_class_f1": hybrid_calibrated_metrics["per_class_f1"],
+            "confusion_matrix": hybrid_calibrated_metrics["confusion_matrix"],
+            "class_bias": hybrid_calibrated_metrics["class_bias"],
+            "meta_nei_boost": hybrid_calibrated_metrics["meta_nei_boost"],
+            "morpho_refute_boost": hybrid_calibrated_metrics["morpho_refute_boost"],
+            "meta_nei_adjusted_count": hybrid_calibrated_metrics["meta_nei_adjusted_count"],
+            "morpho_refute_adjusted_count": hybrid_calibrated_metrics["morpho_refute_adjusted_count"],
+            "calibration_split": hybrid_calibrated_metrics["calibration_split"],
         },
         "ablation_results": ablation_results,
         "ablations": ablation_results,

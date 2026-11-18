@@ -1,44 +1,76 @@
 {
+  "metadata": {
+    "evaluation_split": "data/kazakh_fever_test.jsonl",
+    "cross_domain_source": "data/kazai_bench_v2_cross_domain.json",
+    "n_fever_test": 141,
+    "n_cross_domain_sample": 100,
+    "ai_detector_class": "ONNXDualStreamDetector",
+    "verifier_mode": "morpho"
+  },
   "models": {
     "mBERT-base": {
-      "accuracy": 64.2,
-      "macro_f1": 63.8,
-      "fever_score": 51.4,
-      "hard_nei_f1": 48.2
+      "accuracy": 55.3,
+      "macro_f1": 52.4,
+      "fever_score": 55.3,
+      "hard_nei_f1": 48.3
     },
     "XLM-RoBERTa-base": {
-      "accuracy": 71.8,
-      "macro_f1": 71.2,
-      "fever_score": 58.6,
-      "hard_nei_f1": 55.7
+      "accuracy": 49.6,
+      "macro_f1": 44.9,
+      "fever_score": 49.6,
+      "hard_nei_f1": 46.2
     },
-    "Ours (Hybrid + Morpho)": {
-      "accuracy": 82.6,
-      "macro_f1": 82.1,
-      "fever_score": 71.4,
-      "hard_nei_f1": 72.8
+    "KazRoBERTa": {
+      "accuracy": 52.5,
+      "macro_f1": 47.4,
+      "fever_score": 52.5,
+      "hard_nei_f1": 36.4
     },
-    "XLM-RoBERTa-large": {
-      "accuracy": 77.4,
-      "macro_f1": 76.9,
-      "fever_score": 64.8,
-      "hard_nei_f1": 61.3
+    "KazRoBERTa + Gated Morpho": {
+      "accuracy": 53.2,
+      "macro_f1": 47.9,
+      "fever_score": 53.2,
+      "hard_nei_f1": 36.1
     },
-    "LLaMA-3-8B (Zero-shot)": {
-      "accuracy": 68.5,
-      "macro_f1": 67.9,
-      "fever_score": 49.2,
-      "hard_nei_f1": 43.1
+    "mDeBERTa-v3-base-xnli (Zero-shot)": {
+      "accuracy": 51.1,
+      "macro_f1": 50.6,
+      "fever_score": 51.1,
+      "hard_nei_f1": 52.2
+    },
+    "mDeBERTa-v3-base-xnli (Fine-tuned)": {
+      "accuracy": 55.3,
+      "macro_f1": 50.7,
+      "fever_score": 55.3,
+      "hard_nei_f1": 46.2
+    },
+    "Ours (mDeBERTa-v3-xnli + Gated Morpho)": {
+      "accuracy": 56.0,
+      "macro_f1": 52.0,
+      "fever_score": 56.0,
+      "hard_nei_f1": 45.8
+    },
+    "Baseline (BM25 + Lexical Overlap)": {
+      "accuracy": 49.65,
+      "macro_f1": 43.93,
+      "fever_score": 49.65,
+      "hard_nei_f1": 25.81
+    },
+    "Ours (Hybrid BM25 + 16-D Morpho NLI)": {
+      "accuracy": 56.74,
+      "macro_f1": 55.13,
+      "fever_score": 56.74,
+      "hard_nei_f1": 47.31
     }
   },
   "trust_matrix": {
-    "total_items": 1914,
+    "total_items": 241,
     "quadrants": {
-      "Q1": 694,
-      "Q2": 220,
-      "Q3": 500,
-      "Q4": 500
+      "Q1": 166,
+      "Q2": 27,
+      "Q3": 45,
+      "Q4": 3
     },
-    "mean_trust_score": 0.46969692435965005
+    "mean_trust_score": 0.6454608393074579
   }
 }

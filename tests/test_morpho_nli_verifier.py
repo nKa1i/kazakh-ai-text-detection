@@ -619,5 +619,81 @@ class TestMorphoNLIVerifier(unittest.TestCase):
         )
 
 
+class Improvement5MorphoEdgeCaseTests(unittest.TestCase):
+    """Verifies Improvement 5 morphological negation guards, numeric/antonym conflicts, and directional coverage."""
+
+    def setUp(self):
+        self.extractor = MorphologicalAffixExtractor()
+        self.verifier = OfflineHeuristicNLIVerifier(extractor=self.extractor)
+
+    def test_negation_false_positive_guards(self):
+        false_positive_texts = [
+            "Заң мүліктік және мүліктік емес қатынастарды реттейді.",
+            "Соңғы жылдары өндіріс көлемі едәуір көбейді.",
+            "Ол алма немесе алмұрт сатып алды.",
+            "Албайт атауы тарихи деректерде кездеседі.",
+            "Аймақтың климаты шұғыл континенттік болып келеді.",
+        ]
+        for txt in false_positive_texts:
+            self.assertFalse(
+                self.extractor._has_negation(txt),
+                f"Expected _has_negation=False for non-negative text: {txt}",
+            )
+
+    def test_entity_substitution_refuted(self):
+        claim = "Шымкент — Қазақстан Республикасының елордасы."
+        evidence = "Астана — Қазақстан Республикасының елордасы."
+        res = self.verifier.predict_pair(claim, evidence)
+        self.assertEqual(res["label"], "REFUTES")
+
+    def test_roman_century_conflict_refuted(self):
+        claim = "Қазақ хандығы XVIII ғасырда құрылды."
+        evidence = "Қазақ хандығы XIX ғасырда құрылған мемлекеттік құрылым емес."
+        res_pair = self.verifier.predict_pair(
+            "Бұл қала XVIII ғасырда салынған.",
+            "Тарихи деректер бойынша бұл қала XIX ғасырда салынған.",
+        )
+        self.assertTrue(
+            self.extractor.has_strict_numeric_conflict(
+                "Бұл қала XVIII ғасырда салынған.",
+                "Бұл қала XIX ғасырда салынған.",
+            )
+        )
+        self.assertEqual(res_pair["label"], "REFUTES")
+        self.assertIsNotNone(claim)
+        self.assertIsNotNone(evidence)
+
+    def test_antonym_and_lexical_conflicts_refuted(self):
+        script_pair = self.verifier.predict_pair(
+            "Ыбырай Алтынсарин оқулықты латын графикасымен жазды.",
+            "Ыбырай Алтынсарин оқулықты кирилл графикасымен жазды.",
+        )
+        self.assertEqual(script_pair["label"], "REFUTES")
+
+        water_pair = self.verifier.predict_pair(
+            "Балқаш көлінің батыс бөлігі толығымен ащы сулы болып келеді.",
+            "Балқаш көлінің батыс бөлігі тұщы сулы болып келеді.",
+        )
+        self.assertEqual(water_pair["label"], "REFUTES")
+
+        nat_pair = self.verifier.predict_pair(
+            "Болашақ стипендиясы қырғызстандық жастарға беріледі.",
+            "Болашақ стипендиясы қазақстандық жастарға беріледі.",
+        )
+        self.assertEqual(nat_pair["label"], "REFUTES")
+
+    def test_directional_claim_stem_coverage_supported(self):
+        claim = "Қазақстан 1991 жылы тәуелсіздік алды."
+        evidence = (
+            "1991 жылы 16 желтоқсанда Қазақстан Республикасы мемлекеттік "
+            "тәуелсіздік алды және егемен ел атанды болды."
+        )
+        res = self.verifier.predict_pair(claim, evidence)
+        self.assertLessEqual(res["features"][9], 0.35)
+        self.assertGreaterEqual(res["features"][9], 0.25)
+        self.assertGreaterEqual(self.extractor.compute_claim_stem_coverage(claim, evidence), 0.72)
+        self.assertEqual(res["label"], "SUPPORTED")
+
+
 if __name__ == "__main__":
     unittest.main()

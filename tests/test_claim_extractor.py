@@ -66,6 +66,29 @@ class TestKazakhClaimExtractor(unittest.TestCase):
         self.assertEqual(self.extractor.extract_claims("   "), [])
         self.assertEqual(self.extractor.extract_claims("Иә."), [])
 
+    def test_preserve_dash_copula_prenominal_modifier(self):
+        """Dash-copula RHS ending in pre-nominal modifier before 'әрі'/'және' must NOT split."""
+        text = "Сарышаған — әлемдегі тұңғыш әрі ең ірі ғарыш айлағы."
+        clauses = self.extractor.split_compound_clauses(text)
+        self.assertEqual(len(clauses), 1)
+        self.assertEqual(clauses[0], text)
+
+    def test_preserve_coordinate_noun_phrase_and_meta_nei(self):
+        """Coordinate noun phrases and meta-NEI disclaimers must stay intact."""
+        coord_noun = "100-ден астам күн және жел электр станциялары салынды."
+        self.assertEqual(self.extractor.split_compound_clauses(coord_noun), [coord_noun])
+
+        meta_nei = "Қазақстанда бұл жоба толық жүзеге асқаны туралы мәтінде нақты дерек жоқ."
+        self.assertEqual(self.extractor.split_compound_clauses(meta_nei), [meta_nei])
+
+    def test_propagate_sentence_final_emes_across_dash_copula_clauses(self):
+        """Sentence-final 'емес.' should propagate when splitting coordinate nominal predicates."""
+        text = "Мұхтар Әуезов — ақын және композитор емес."
+        clauses = self.extractor.split_compound_clauses(text)
+        self.assertEqual(len(clauses), 2)
+        self.assertIn("емес", clauses[0].lower())
+        self.assertIn("емес", clauses[1].lower())
+
 
 if __name__ == "__main__":
     unittest.main()

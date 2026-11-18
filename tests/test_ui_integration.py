@@ -329,6 +329,9 @@ class TestUiIntegration(unittest.TestCase):
             self.assertIn(r"\text{Risk}", md)
             self.assertIn("100.00%", md)
             self.assertIn("66.67%", md)
+            self.assertIn("56.74%", md)
+            self.assertIn("56.03%", md)
+            self.assertIn("KazAI-Bench v2", md)
 
             # Institutional Attribution
             self.assertNotIn("Project Credits", md)

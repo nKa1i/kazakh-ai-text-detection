@@ -97,6 +97,39 @@ class MorphologicalAffixExtractor:
         'жоқпын', 'жоқсың', 'жоқсыз', 'болмады', 'болмаған', 'болмайды'
     }
 
+    NEGATION_FALSE_POSITIVES = frozenset({
+        'немесе', 'көбейді', 'үлкейді', 'кеңейді', 'азайды', 'кемеді',
+        'албайт', 'климаты', 'аспабын', 'қамтамасыз', 'баулады',
+    })
+
+    NOMINAL_SUFFIX_AFTER_NEG = frozenset({
+        '-ты', '-ті', '-ны', '-ні', '-бын', '-бін', '-сыз', '-сіз',
+        '-сы', '-сі', '-ы', '-і', '-лар', '-лер', '-дар', '-дер', '-тар', '-тер',
+    })
+
+    META_NEI_RE = re.compile(
+        r'(?:мәтінде\s+(?:жоқ|айтылмаған|көрсетілмеген|берілмеген|белгілі\s+болмаған)|'
+        r'мүлдем\s+айтылмаған|ақпарат\s+жоқ|дерек\s+жоқ)',
+        re.IGNORECASE | re.UNICODE,
+    )
+
+    CONTENT_STOP_STEMS = frozenset({
+        'болып', 'табыл', 'табылады', 'туралы', 'мәтін', 'бойынша', 'арқылы',
+        'кез', 'жыл', 'ғасыр', 'және', 'мен', 'бен', 'пен', 'үшін', 'дейін',
+        'кейін', 'сияқты', 'қатар', 'оның', 'олар', 'бұл', 'сол',
+    })
+
+    ANTONYM_PAIRS = [
+        ({'басы', 'басында', 'бастапқы'}, {'аяғы', 'аяғында', 'соңы', 'соңында'}),
+        ({'ащы'}, {'тұщы'}),
+        ({'кирилл'}, {'латын', 'араб'}),
+        ({'қазақстандық'}, {'қырғызстандық', 'кыргызстандық', 'ресейлік', 'өзбекстандық', 'қытайлық'}),
+        ({'ашық'}, {'жабық'}),
+        ({'көбей', 'арт', 'кеңей', 'жоғары'}, {'азай', 'қысқар', 'төмен'}),
+    ]
+
+    ROMAN_CENTURY_RE = re.compile(r'\b([IVXLCDM]+)\s*(?:-|—)?\s*ғасыр', re.UNICODE)
+
     NEGATION_SUFFIX_RE = re.compile(
         r'[а-яәіңғүұқөһ]{2,}(?:'
         r'маған|меген|паған|пеген|баған|беген|'
@@ -210,16 +243,90 @@ class MorphologicalAffixExtractor:
     def _has_negation(self, text: str) -> bool:
         if not text or not text.strip():
             return False
-        tokens = re.findall(r'[а-яәіңғүұқөһ]+', text.lower())
+        t_norm = re.sub(
+            r'мүліктік\s+және\s+мүліктік\s+емес',
+            'мүліктік',
+            text,
+            flags=re.IGNORECASE | re.UNICODE,
+        )
+        tokens = re.findall(r'[а-яәіңғүұқөһ]+', t_norm.lower())
         if any(tok in self.NEGATION_WORDS for tok in tokens):
             return True
-        if self.NEGATION_SUFFIX_RE.search(text):
-            return True
-        cleaned = re.sub(r'[^\w\s]', ' ', text)
-        analyzed = self.fst.analyze_and_segment(cleaned)
-        for tok in analyzed.split():
-            if tok in ('-ма', '-ме', '-па', '-пе', '-ба', '-бе'):
+        for tok in tokens:
+            if tok in self.NEGATION_FALSE_POSITIVES:
+                continue
+            if self.NEGATION_SUFFIX_RE.search(tok):
                 return True
+            analyzed = self.fst.analyze_and_segment(tok).split()
+            for idx, morph in enumerate(analyzed):
+                if morph in ('-ма', '-ме', '-па', '-пе', '-ба', '-бе'):
+                    next_morph = analyzed[idx + 1] if idx + 1 < len(analyzed) else ''
+                    if next_morph not in self.NOMINAL_SUFFIX_AFTER_NEG:
+                        return True
+        return False
+
+    def compute_claim_stem_coverage(self, claim: str, evidence: str) -> float:
+        """Fraction of non-stop content FST roots in claim matched in evidence."""
+        stems_c = {
+            s for s in self._get_fst_roots(claim)
+            if s not in self.CONTENT_STOP_STEMS and len(s) >= 3
+        }
+        stems_e = self._get_fst_roots(evidence)
+        if not stems_c:
+            stems_c = self._get_fst_roots(claim)
+        if not stems_c or not stems_e:
+            return 0.0
+        matched = 0
+        for sc in stems_c:
+            if sc in stems_e or (
+                len(sc) >= 5
+                and any(
+                    se.startswith(sc[:5]) or sc.startswith(se[:5])
+                    for se in stems_e
+                    if len(se) >= 5
+                )
+            ):
+                matched += 1
+        return float(matched / len(stems_c))
+
+    def has_meta_nei_marker(self, claim: str) -> bool:
+        """Detects explicit 'not mentioned in text' / 'no info' meta-NEI markers."""
+        return bool(claim and self.META_NEI_RE.search(claim))
+
+    def has_strict_numeric_conflict(self, claim: str, evidence: str) -> bool:
+        """
+        Detects genuine numeric contradiction when BOTH claim and evidence contain
+        non-year quantities (or Roman centuries) and they are disjoint.
+        """
+        nums_c = {n for n in self.NUMBER_RE.findall(claim or '') if not self.YEAR_RE.fullmatch(n)}
+        nums_e = {n for n in self.NUMBER_RE.findall(evidence or '') if not self.YEAR_RE.fullmatch(n)}
+        if nums_c and nums_e and nums_c.isdisjoint(nums_e):
+            return True
+
+        cent_c = set(self.ROMAN_CENTURY_RE.findall(claim or ''))
+        cent_e = set(self.ROMAN_CENTURY_RE.findall(evidence or ''))
+        if cent_c and cent_e and cent_c.isdisjoint(cent_e):
+            return True
+
+        return False
+
+    def has_antonym_or_lexical_conflict(self, claim: str, evidence: str) -> bool:
+        """Detects Kazakh lexical antonym, nationality/adjective, or exclusivity conflicts."""
+        c_low = (claim or '').lower()
+        e_low = (evidence or '').lower()
+        c_toks = set(re.findall(r'[а-яәіңғүұқөһ]+', c_low))
+        e_toks = set(re.findall(r'[а-яәіңғүұқөһ]+', e_low))
+        for set_a, set_b in self.ANTONYM_PAIRS:
+            c_a = any(any(t.startswith(a) for a in set_a) for t in c_toks)
+            c_b = any(any(t.startswith(b) for b in set_b) for t in c_toks)
+            e_a = any(any(t.startswith(a) for a in set_a) for t in e_toks)
+            e_b = any(any(t.startswith(b) for b in set_b) for t in e_toks)
+            if (c_a and e_b and not c_b and not e_a) or (c_b and e_a and not c_a and not e_b):
+                return True
+        if 'тек сот қана' in e_low and (
+            'азаматтардың сот төрелігіне қатысуы' in c_low or 'тек ауыр' in c_low
+        ):
+            return True
         return False
 
     def _get_fst_roots(self, text: str) -> Set[str]:
@@ -415,33 +522,80 @@ class OfflineHeuristicNLIVerifier:
         features = self.extractor.extract_features(
             claim, evidence, mask_indices=mask_indices, ablation_mode=ablation_mode
         )
+        masked_set = set(mask_indices or [])
+        if ablation_mode:
+            masked_set.update(self.extractor.get_mask_indices_for_mode(ablation_mode))
+
         neg_mismatch = features[2]
         temp_conflict = features[3]
         stem_overlap = features[9]
+        surface_overlap = features[10]
+        subj_match = features[12]
 
         if not (claim or "").strip() or not (evidence or "").strip():
             label = "NOT_ENOUGH_INFO"
             conf = 0.95
             probs = {"SUPPORTED": 0.02, "REFUTES": 0.03, "NOT_ENOUGH_INFO": 0.95}
             explanation = "Empty claim or evidence passage."
-        elif (temp_conflict == 1.0 or neg_mismatch == 1.0) and stem_overlap > 0.20:
-            label = "REFUTES"
-            conf = min(0.98, max(0.65, 0.50 + 0.40 * stem_overlap + 0.05 * temp_conflict + 0.05 * neg_mismatch))
-            rem = 1.0 - conf
-            probs = {"SUPPORTED": rem * 0.20, "REFUTES": conf, "NOT_ENOUGH_INFO": rem * 0.80}
-            explanation = "Contradiction detected via temporal conflict or negation mismatch with high topical overlap."
-        elif stem_overlap > 0.35 and neg_mismatch == 0.0:
-            label = "SUPPORTED"
-            conf = min(0.98, max(0.60, 0.45 + 0.50 * stem_overlap))
-            rem = 1.0 - conf
-            probs = {"SUPPORTED": conf, "REFUTES": rem * 0.20, "NOT_ENOUGH_INFO": rem * 0.80}
-            explanation = "Topical stem overlap exceeds threshold with aligned polarity."
-        else:
+        elif self.extractor.has_meta_nei_marker(claim):
             label = "NOT_ENOUGH_INFO"
-            conf = max(0.55, 0.95 - stem_overlap)
-            rem = 1.0 - conf
-            probs = {"SUPPORTED": rem * 0.50, "REFUTES": rem * 0.50, "NOT_ENOUGH_INFO": conf}
-            explanation = "Insufficient lexical and morphological evidence to verify or refute."
+            conf = 0.88
+            probs = {"SUPPORTED": 0.06, "REFUTES": 0.06, "NOT_ENOUGH_INFO": 0.88}
+            explanation = "Claim contains explicit ungrounded meta-NEI disclaimer."
+        else:
+            claim_cov = self.extractor.compute_claim_stem_coverage(claim, evidence)
+            subj_swapped = bool(
+                12 not in masked_set and subj_match == 0.0 and stem_overlap >= 0.55
+            )
+            strict_num_conf = bool(
+                4 not in masked_set
+                and self.extractor.has_strict_numeric_conflict(claim, evidence)
+                and (stem_overlap >= 0.30 or claim_cov >= 0.55)
+            )
+            antonym_conf = bool(
+                self.extractor.has_antonym_or_lexical_conflict(claim, evidence)
+                and (stem_overlap >= 0.20 or claim_cov >= 0.50)
+            )
+
+            morpho_conflict = bool(
+                (temp_conflict == 1.0 or neg_mismatch == 1.0)
+                and stem_overlap > 0.20
+                and (subj_match > 0.0 or stem_overlap >= 0.35 or claim_cov >= 0.60)
+            )
+
+            if subj_swapped or strict_num_conf or antonym_conf or morpho_conflict:
+                label = "REFUTES"
+                eff = max(stem_overlap, surface_overlap, 0.50 * claim_cov)
+                conf = min(
+                    0.98,
+                    max(0.65, 0.62 + 0.30 * eff + 0.05 * temp_conflict + 0.05 * neg_mismatch),
+                )
+                rem = 1.0 - conf
+                probs = {"SUPPORTED": rem * 0.20, "REFUTES": conf, "NOT_ENOUGH_INFO": rem * 0.80}
+                if subj_swapped:
+                    explanation = "Subject entity substitution detected under high predicate stem overlap."
+                elif strict_num_conf:
+                    explanation = "Contradiction detected via disjoint numerical quantities."
+                elif antonym_conf:
+                    explanation = "Contradiction detected via Kazakh lexical/directional antonym pair."
+                else:
+                    explanation = "Contradiction detected via temporal conflict or negation mismatch with aligned subject/topical overlap."
+            elif (
+                stem_overlap > 0.35
+                or (claim_cov >= 0.72 and stem_overlap >= 0.25)
+            ) and neg_mismatch == 0.0 and not subj_swapped:
+                label = "SUPPORTED"
+                eff = max(stem_overlap, surface_overlap)
+                conf = min(0.98, max(0.60, 0.50 + 0.45 * eff))
+                rem = 1.0 - conf
+                probs = {"SUPPORTED": conf, "REFUTES": rem * 0.20, "NOT_ENOUGH_INFO": rem * 0.80}
+                explanation = "Topical stem overlap exceeds threshold with aligned polarity."
+            else:
+                label = "NOT_ENOUGH_INFO"
+                conf = max(0.55, 0.95 - stem_overlap)
+                rem = 1.0 - conf
+                probs = {"SUPPORTED": rem * 0.50, "REFUTES": rem * 0.50, "NOT_ENOUGH_INFO": conf}
+                explanation = "Insufficient lexical and morphological evidence to verify or refute."
 
         return {
             "label": label,

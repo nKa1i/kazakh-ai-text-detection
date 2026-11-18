@@ -39,6 +39,19 @@ SUBJECTIVE_SENTIMENT_PATTERNS = [
     r'\bсапасы\s+(?:керемет|нашар|жақсы)\b',
 ]
 
+META_NEI_CLAUSE_RE = re.compile(
+    r'(?:мәтінде\s+(?:жоқ|айтылмаған|көрсетілмеген|берілмеген|белгілі\s+болмаған)|'
+    r'мүлдем\s+айтылмаған|ақпарат\s+жоқ|дерек\s+жоқ)',
+    re.IGNORECASE | re.UNICODE,
+)
+
+FINITE_CLAUSE_END_RE = re.compile(
+    r'(?:болып\s+табылады|деп\s+аталады|құрылды|құрылған|қабылданды|қабылданған|'
+    r'орналасқан|танылады|өтеді|жетті|алды|берді|болды|болған|шықты|жазды|салды|'
+    r'бастады|аяқталды|бекітілді|жарияланды|тіркелді|сайланды|тағайындалды)[,]?$',
+    re.IGNORECASE | re.UNICODE,
+)
+
 
 class KazakhClaimExtractor:
     """
@@ -112,20 +125,28 @@ class KazakhClaimExtractor:
         """
         Splits coordinate clauses joined by 'және', 'әрі', 'бірақ', 'ал'
         into independent atomic propositions, propagating head subjects when ellipted.
+        Preserves intra-phrase coordinations, meta-NEI disclaimers, and clause-final 'емес'.
         """
         s = sentence.strip()
+        if META_NEI_CLAUSE_RE.search(s):
+            return [s]
+
         # Extract potential head subject before dash copula or first capitalized words
         head_subject = ""
         copula_symbol = " — "
+        has_dash_copula = False
         if " — " in s:
             head_subject = s.split(" — ")[0].strip()
             copula_symbol = " — "
+            has_dash_copula = True
         elif " – " in s:
             head_subject = s.split(" – ")[0].strip()
             copula_symbol = " – "
+            has_dash_copula = True
         elif " - " in s:
             head_subject = s.split(" - ")[0].strip()
             copula_symbol = " - "
+            has_dash_copula = True
 
         # Look for coordinating conjunctions with surrounding whitespace
         conj_pattern = r'\s+(?:және|әрі|бірақ|ал|дегенмен)\s+'
@@ -133,9 +154,18 @@ class KazakhClaimExtractor:
         if len(parts) <= 1:
             return [s]
 
+        if has_dash_copula:
+            rhs0 = parts[0].split(copula_symbol, 1)[-1].strip()
+            if re.search(r'\b(?:тұңғыш|алғашқы|ең|ірі|ұлы|негізгі|басты)$', rhs0.lower()):
+                return [s]
+        else:
+            if not all(FINITE_CLAUSE_END_RE.search(p.strip()) for p in parts[:-1]):
+                return [s]
+
+        trailing_neg = bool(re.search(r'\bемес[.!?]?$', s.lower()))
         clauses = []
         for i, part in enumerate(parts):
-            p_clean = part.strip()
+            p_clean = part.strip().rstrip(',').strip()
             if not p_clean:
                 continue
 
@@ -145,6 +175,9 @@ class KazakhClaimExtractor:
                 p_clean = f"{head_subject}{copula_symbol}{p_clean[0].lower() + p_clean[1:]}"
             else:
                 p_clean = p_clean[0].upper() + p_clean[1:]
+
+            if has_dash_copula and trailing_neg and not re.search(r'\bемес[.!?]?$', p_clean.lower()):
+                p_clean = p_clean.rstrip('.!?') + " емес."
 
             if not p_clean.endswith(('.', '!', '?')):
                 p_clean += '.'

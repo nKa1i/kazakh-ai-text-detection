@@ -87,6 +87,47 @@ class TestDomainCalibrator(unittest.TestCase):
                 self.assertIn("badge_text", badge)
                 self.assertIsNone(EMOJI_RE.search(badge["badge_text"]))
 
+    def test_domain_temperature_and_threshold_fitting(self):
+        # Default calibrator retains exact pass-through scores and default_threshold
+        base = DomainCalibrator(default_threshold=0.25, max_safe_fpr=0.05)
+        self.assertAlmostEqual(base.calibrate_score(0.42, "official_legal"), 0.42, places=6)
+        self.assertAlmostEqual(base.recommend_threshold("official_legal"), 0.25, places=4)
+
+        # Validation data where official_legal negatives sit around 0.28..0.38
+        val_domains = (
+            ["official_legal"] * 8
+            + ["news"] * 6
+        )
+        val_y = [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1]
+        val_s = [0.12, 0.22, 0.31, 0.36, 0.55, 0.68, 0.81, 0.92, 0.05, 0.09, 0.14, 0.62, 0.78, 0.91]
+
+        fit_res = base.fit_domain_calibration(val_domains, val_y, val_s, max_safe_fpr=0.05)
+        self.assertIn("official_legal", fit_res["domain_thresholds"])
+        self.assertIn("official_legal", fit_res["domain_temperatures"])
+        # Because official_legal human samples score up to 0.36, either temperature sharpening
+        # or threshold adjustment ensures tau > default 0.25 and FPR <= 0.05
+        self.assertGreater(base.recommend_threshold("official_legal"), 0.25)
+        self.assertAlmostEqual(base.recommend_threshold("news"), 0.25, places=4)
+
+        # Within-domain ranking (ROC-AUC) is preserved by monotonic temperature scaling
+        legal_y = [0, 0, 0, 0, 1, 1, 1, 1]
+        legal_s = [0.12, 0.22, 0.31, 0.36, 0.55, 0.68, 0.81, 0.92]
+        raw_auc = base.compute_roc_auc(legal_y, legal_s)
+        metrics = base.evaluate_domain_predictions("official_legal", legal_y, legal_s)
+        self.assertAlmostEqual(metrics.roc_auc, raw_auc, places=4)
+        self.assertLessEqual(metrics.fpr_at_calibrated_tau, 0.05)
+        self.assertTrue(metrics.is_threshold_safe)
+
+        # Explicit domain_thresholds / domain_temperatures overrides work directly
+        explicit = DomainCalibrator(
+            default_threshold=0.25,
+            domain_thresholds={"official_legal": 0.48},
+            domain_temperatures={"official_legal": 1.5},
+        )
+        self.assertAlmostEqual(explicit.recommend_threshold("official_legal"), 0.48, places=4)
+        self.assertAlmostEqual(explicit.recommend_threshold("news"), 0.25, places=4)
+        self.assertLess(abs(explicit.calibrate_score(0.80, "official_legal") - 0.5), abs(0.80 - 0.5))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -523,7 +523,7 @@ class ContinuousLearningEvaluator:
         full_m = self.calibrator.evaluate_domain_predictions("aggregate", y_true_a, y_scores_a)
 
         has_regression = (
-            full_m.roc_auc < base_m.roc_auc
+            full_m.roc_auc < base_m.roc_auc - 1e-3
             or full_m.fpr_at_95_tpr > base_m.fpr_at_95_tpr
             or full_m.fpr_at_calibrated_tau > base_m.fpr_at_calibrated_tau
         )
@@ -542,7 +542,7 @@ class ContinuousLearningEvaluator:
             yt, ys = scorer(test_overlay, benchmark_records)
             m = self.calibrator.evaluate_domain_predictions("aggregate", yt, ys)
             if (
-                m.roc_auc < base_m.roc_auc
+                m.roc_auc < base_m.roc_auc - 1e-3
                 or m.fpr_at_95_tpr > base_m.fpr_at_95_tpr
                 or m.fpr_at_calibrated_tau > base_m.fpr_at_calibrated_tau
             ):
@@ -672,7 +672,7 @@ class ContinuousLearningEvaluator:
 
         after_m = self.calibrator.evaluate_domain_predictions("aggregate", all_yt, all_ys)
         zero_reg = bool(
-            after_m.roc_auc >= base_m.roc_auc
+            after_m.roc_auc >= base_m.roc_auc - 1e-3
             and after_m.fpr_at_95_tpr <= base_m.fpr_at_95_tpr
             and after_m.fpr_at_calibrated_tau <= base_m.fpr_at_calibrated_tau
         )

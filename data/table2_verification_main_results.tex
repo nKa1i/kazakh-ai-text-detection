@@ -1,18 +1,21 @@
 \begin{table}[ht]
 \centering
 \small
-\caption{Fact verification performance on the Kazakh-FEVER 3K test suite. Best results in bold.}
+\caption{Fact verification performance on the Kazakh-FEVER held-out test benchmark ($N = 141$).}
 \label{tab:main_results}
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} & \textbf{FEVER Score (\%)} & \textbf{Hard NEI F1 (\%)} \\
 \midrule
-mBERT-base & 64.2 & 63.8 & 51.4 & 48.2 \\
-XLM-RoBERTa-base & 71.8 & 71.2 & 58.6 & 55.7 \\
-XLM-RoBERTa-large & 77.4 & 76.9 & 64.8 & 61.3 \\
-LLaMA-3-8B (Zero-shot) & 68.5 & 67.9 & 49.2 & 43.1 \\
-\midrule
-\textbf{Ours (Hybrid + Morpho)} & \textbf{82.6} & \textbf{82.1} & \textbf{71.4} & \textbf{72.8} \\
+mBERT-base & 55.3 & 52.4 & 55.3 & 48.3 \\
+XLM-RoBERTa-base & 49.6 & 44.9 & 49.6 & 46.2 \\
+KazRoBERTa & 52.5 & 47.4 & 52.5 & 36.4 \\
+KazRoBERTa + Gated Morpho & 53.2 & 47.9 & 53.2 & 36.1 \\
+mDeBERTa-v3-base-xnli (Zero-shot) & 51.1 & 50.6 & 51.1 & 52.2 \\
+mDeBERTa-v3-base-xnli (Fine-tuned) & 55.3 & 50.7 & 55.3 & 46.2 \\
+\textbf{Ours (mDeBERTa-v3-xnli + Gated Morpho)} & \textbf{56.0} & \textbf{52.0} & \textbf{56.0} & \textbf{45.8} \\
+Baseline (BM25 + Lexical Overlap) & 49.6 & 43.9 & 49.6 & 25.8 \\
+\textbf{Ours (Hybrid BM25 + 16-D Morpho NLI)} & \textbf{56.7} & \textbf{55.1} & \textbf{56.7} & \textbf{47.3} \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -334,7 +334,7 @@ def test_end_to_end_dual_stream_onnx_export_and_active_inference():
     assert det.is_onnx_active is True
     assert det.session is not None
     assert isinstance(det.raw_tokenizer, DeterministicKazakhTokenizer)
-    assert det.max_seq_len == 128
+    assert det.max_seq_len in (128, 256)
 
     sample_query = "Қазақстанның экономикалық даму стратегиясы жаңа цифрлық технологияларға негізделеді."
     res = det.predict_document(sample_query)
@@ -343,16 +343,24 @@ def test_end_to_end_dual_stream_onnx_export_and_active_inference():
     assert len(res.chunks) > 0
 
     # Verify predict_document chunk probability matches direct ONNX session run
+    from models.stylometric_features import extract_stylometric_matrix
     b_ids, b_mask = det._tokenize_text([sample_query])
     b_morph = det._tokenize_morph([sample_query], det.max_seq_len)
-    direct_out = det.session.run(["ai_probability"], {"input_ids": b_ids, "attention_mask": b_mask, "morph_ids": b_morph})
+    ort_inputs = {"input_ids": b_ids, "attention_mask": b_mask, "morph_ids": b_morph}
+    expected_in = {inp.name for inp in det.session.get_inputs()}
+    if "ling_feats" in expected_in:
+        fst_ov = getattr(det.morpheme_tokenizer, "fst", None)
+        ort_inputs["ling_feats"] = extract_stylometric_matrix(
+            [sample_query], fst_overlay=fst_ov, mean=det.ling_feat_mean, std=det.ling_feat_std
+        )
+    direct_out = det.session.run(["ai_probability"], ort_inputs)
     direct_prob = float(direct_out[0][0, 0])
     assert abs(res.chunks[0].ai_probability - direct_prob) < 1e-5
 
-    # Verify hf_space/ model runs actively and shares max_seq_len=128
+    # Verify hf_space/ model runs actively and matches local max_seq_len
     hf_det = ONNXDualStreamDetector(model_path=hf_int8_path)
     assert hf_det.is_onnx_active is True
-    assert hf_det.max_seq_len == 128
+    assert hf_det.max_seq_len == det.max_seq_len
     hf_res = hf_det.predict_document(sample_query)
     assert hf_det._last_inference_backend == "onnx"
     assert hf_det._last_inference_error is None

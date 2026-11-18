@@ -171,3 +171,4 @@ def test_cli_extract_teacher_cache_help():
     assert result.returncode == 0
     assert "--train-csv" in result.stdout
     assert "--model-name" in result.stdout
+    assert "--include-formal-aug" in result.stdout

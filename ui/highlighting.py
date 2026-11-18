@@ -2391,6 +2391,7 @@ def render_continuous_learning_card(
 
     guard_passed = bool(guard.get("passed", guard.get("zero_regression_verified", True)))
     roc_auc = float(guard.get("aggregate_roc_auc_after", guard.get("roc_auc_after", 1.0000)))
+    fpr_at_95 = float(guard.get("aggregate_fpr_at_95_tpr_after", guard.get("fpr_at_95_tpr_after", 0.0)))
 
     sorted_roots = sorted(str(k) for k in roots_map.keys())
     root_badges = " ".join(
@@ -2436,7 +2437,7 @@ def render_continuous_learning_card(
         f'    </div>\n'
         f'    <div style="padding: 8px 10px; background: #21232d; border-radius: 6px; border: 1px solid #2d313d;">\n'
         f'      <div style="font-size: 11px; color: #9ca3af;">{html.escape(lbl_guard, quote=True)}</div>\n'
-        f'      <div style="font-size: 14px; font-weight: 700; color: #34d399; margin-top: 2px;">FPR@95%TPR = 0.0000</div>\n'
+        f'      <div style="font-size: 14px; font-weight: 700; color: #34d399; margin-top: 2px;">FPR@95%TPR = {fpr_at_95:.4f}</div>\n'
         f'    </div>\n'
         f'  </div>\n'
         f'  <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">{html.escape(lbl_roots, quote=True)}:</div>\n'

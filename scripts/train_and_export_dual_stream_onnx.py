@@ -233,6 +233,58 @@ def _measure_live_fst_overlay_shift(model_path: str) -> float:
     return float(abs(p_base - p_hot))
 
 
+def _prepare_v2_formal_aug_split(
+    root_dir: str,
+    train_sub: List[Dict[str, Any]],
+    val_sub: List[Dict[str, Any]],
+    formal_aug_pairs: int = 0,
+    val_formal_hard_count: int = 0,
+    seed: int = 42,
+    allowed_train_ai_domains: Optional[Sequence[str]] = None,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """Builds zero-leakage length-matched formal train augmentation and optional val_formal_hard."""
+    if formal_aug_pairs <= 0 and val_formal_hard_count <= 0:
+        return list(train_sub), [], None
+    from src.bench.formal_augmentation import build_formal_legal_augmentation_pool
+
+    target_val_hard = max(int(val_formal_hard_count), 80)
+    aug_bundle = build_formal_legal_augmentation_pool(
+        root_dir=root_dir,
+        train_sub_records=train_sub,
+        val_sub_records=val_sub,
+        target_val_formal_hard=target_val_hard,
+        max_train_aug_pairs=max(0, int(formal_aug_pairs)),
+        seed=seed,
+        allowed_train_ai_domains=allowed_train_ai_domains,
+    )
+    train_out = list(train_sub) + (aug_bundle["train_aug"] if formal_aug_pairs > 0 else [])
+    val_hard = aug_bundle["val_formal_hard"] if val_formal_hard_count > 0 else []
+    return train_out, val_hard, aug_bundle["stats"]
+
+
+def _fit_val_domain_calibration(
+    int8_onnx_path: str,
+    default_threshold: float,
+    val_records: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Fits validation-only per-domain temperatures/thresholds strictly without held-out sets."""
+    from models.document_detector import ONNXDualStreamDetector
+    from models.domain_calibrator import DomainCalibrator
+
+    det = ONNXDualStreamDetector(model_path=int8_onnx_path)
+    domains: List[str] = []
+    y_true: List[int] = []
+    y_scores: List[float] = []
+    for rec in val_records:
+        domains.append(str(rec.get("domain", "news")))
+        y_true.append(int(rec.get("label", 0)))
+        res = det.predict_document(str(rec.get("text", "")))
+        y_scores.append(float(res.document_ai_probability))
+
+    cal = DomainCalibrator(default_threshold=default_threshold, max_safe_fpr=0.05)
+    return cal.fit_domain_calibration(domains, y_true, y_scores, max_safe_fpr=0.05)
+
+
 def run_val_sweep(
     root_dir: str = REPO_ROOT,
     seed: int = 42,
@@ -241,6 +293,10 @@ def run_val_sweep(
     candidates: Optional[List[Dict[str, Any]]] = None,
     epochs: int = 8,
     sweep_dir: Optional[str] = None,
+    formal_aug_pairs: int = 0,
+    val_formal_hard_count: int = 0,
+    allowed_train_ai_domains: Optional[Sequence[str]] = None,
+    neutralize_length_feats: bool = False,
 ) -> Dict[str, Any]:
     """
     Runs hyperparameter sweep strictly evaluated on val_sub (N=160), with zero
@@ -354,14 +410,39 @@ def run_val_sweep(
 
     sweep_results = []
     val_texts = [str(r.get("text") or "") for r in val_sub]
+    _, val_formal_hard, _ = _prepare_v2_formal_aug_split(
+        root_dir=root_dir,
+        train_sub=train_sub,
+        val_sub=val_sub,
+        formal_aug_pairs=0,
+        val_formal_hard_count=val_formal_hard_count,
+        seed=seed,
+    )
+    cached_aug_splits: Dict[Tuple[int, Optional[Tuple[str, ...]]], List[Dict[str, Any]]] = {(0, None): list(train_sub)}
 
     for cand in candidates:
         name = cand.get("name", "candidate")
         cand_dir = os.path.join(sweep_dir, name)
         os.makedirs(cand_dir, exist_ok=True)
+        cand_aug_pairs = int(cand.get("formal_aug_pairs", formal_aug_pairs))
+        cand_domains_raw = cand.get("allowed_train_ai_domains", allowed_train_ai_domains)
+        cand_domains_key = tuple(cand_domains_raw) if cand_domains_raw else None
+        cache_k = (cand_aug_pairs, cand_domains_key if cand_aug_pairs > 0 else None)
+        if cache_k not in cached_aug_splits:
+            aug_train, _, _ = _prepare_v2_formal_aug_split(
+                root_dir=root_dir,
+                train_sub=train_sub,
+                val_sub=val_sub,
+                formal_aug_pairs=cand_aug_pairs,
+                val_formal_hard_count=val_formal_hard_count,
+                seed=seed,
+                allowed_train_ai_domains=cand_domains_key,
+            )
+            cached_aug_splits[cache_k] = aug_train
+        train_records_for_cand = cached_aug_splits[cache_k]
 
         bundle = train_dual_stream_detector(
-            train_records=train_sub,
+            train_records=train_records_for_cand,
             val_records=val_sub,
             vocab_size=8192,
             embed_dim=int(cand.get("embed_dim", 128)),
@@ -383,6 +464,8 @@ def run_val_sweep(
             token_dropout_prob=float(cand.get("token_dropout_prob", 0.05)),
             teacher_cache=teacher_cache_data,
             lambda_feat=float(cand.get("lambda_feat", 0.0)),
+            weight_decay=float(cand.get("weight_decay", 0.01)),
+            neutralize_length_feats=bool(cand.get("neutralize_length_feats", neutralize_length_feats)),
         )
 
         model = bundle["model"]
@@ -470,14 +553,35 @@ def run_val_sweep(
         p50_ms = float(np.percentile(int8_latencies, 50))
 
         val_m = bundle["val_metrics"]
+        val_hard_m = None
+        if val_formal_hard:
+            val_hard_m = evaluate_detector_on_split(
+                model,
+                tokenizer,
+                morpheme_tokenizer,
+                val_formal_hard,
+                threshold=calibrated_threshold,
+                max_seq_len=int(cand.get("max_seq_len", 128)),
+                ling_feat_mean=cfg_fields.get("ling_feat_mean"),
+                ling_feat_std=cfg_fields.get("ling_feat_std"),
+            )
+        val_roc = float(bundle["best_val_roc_auc"])
+        hard_roc = float(val_hard_m["roc_auc"]) if val_hard_m is not None else val_roc
+        composite_score = (0.5 * val_roc + 0.5 * hard_roc) if val_hard_m is not None else val_roc
         res = {
             "name": name,
             "candidate_config": cand,
-            "val_roc_auc": float(bundle["best_val_roc_auc"]),
+            "train_record_count": len(train_records_for_cand),
+            "formal_aug_pairs": cand_aug_pairs,
+            "val_roc_auc": val_roc,
             "val_accuracy_calibrated": float(val_m["accuracy_calibrated"]),
             "val_f1_calibrated": float(val_m["f1_calibrated"]),
             "val_macro_f1": float(val_m.get("macro_f1", 0.0)),
             "val_gate_std": float(val_m["gate_std"]),
+            "val_formal_hard_roc_auc": float(val_hard_m["roc_auc"]) if val_hard_m is not None else None,
+            "val_formal_hard_accuracy": float(val_hard_m["accuracy_calibrated"]) if val_hard_m is not None else None,
+            "val_formal_hard_f1": float(val_hard_m["f1_calibrated"]) if val_hard_m is not None else None,
+            "composite_val_score": float(round(composite_score, 6)),
             "calibrated_threshold": float(calibrated_threshold),
             "int8_size_mb": int8_size_mb,
             "int8_p50_ms": p50_ms,
@@ -490,7 +594,7 @@ def run_val_sweep(
     sweep_results.sort(
         key=lambda x: (
             bool(x.get("meets_size_and_latency", False)),
-            float(x.get("val_roc_auc", 0.0)),
+            float(x.get("composite_val_score", x.get("val_roc_auc", 0.0))),
         ),
         reverse=True,
     )
@@ -498,6 +602,7 @@ def run_val_sweep(
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "seed": seed,
         "val_sample_count": len(val_sub),
+        "val_formal_hard_count": len(val_formal_hard),
         "held_out_inspection_count": 0,
         "best_candidate": sweep_results[0]["name"] if sweep_results else None,
         "results": sweep_results,
@@ -532,6 +637,10 @@ def run_v2_candidate_training(
     use_stylometric_features: bool = False,
     use_genre_balance: bool = False,
     tokenizer_mode: str = "v1",
+    formal_aug_pairs: int = 0,
+    val_formal_hard_count: int = 0,
+    allowed_train_ai_domains: Optional[Sequence[str]] = None,
+    neutralize_length_feats: bool = False,
 ) -> Dict[str, Any]:
     root_dir = os.path.abspath(root_dir)
     print(f"Starting v2 candidate training & verification pipeline (seed={seed}, epochs={epochs})...")
@@ -553,6 +662,20 @@ def run_v2_candidate_training(
         train_rows = list(csv.DictReader(f))
     train_sub, val_sub = stratified_train_val_split(train_rows, val_ratio=0.10, seed=seed)
     print(f"Loaded {len(train_rows)} train rows: split into {len(train_sub)} train_sub and {len(val_sub)} val_sub.")
+    train_records_for_v2, val_formal_hard, formal_aug_stats = _prepare_v2_formal_aug_split(
+        root_dir=root_dir,
+        train_sub=train_sub,
+        val_sub=val_sub,
+        formal_aug_pairs=formal_aug_pairs,
+        val_formal_hard_count=val_formal_hard_count,
+        seed=seed,
+        allowed_train_ai_domains=allowed_train_ai_domains,
+    )
+    if formal_aug_pairs > 0:
+        print(
+            f"Applied zero-leakage formal augmentation: train_records={len(train_records_for_v2)} "
+            f"(+{len(train_records_for_v2) - len(train_sub)}), val_formal_hard={len(val_formal_hard)}."
+        )
 
     teacher_cache_data = None
     if teacher_cache_path and os.path.isfile(teacher_cache_path):
@@ -578,7 +701,7 @@ def run_v2_candidate_training(
 
     print(f"Training v2 detector (tokenizer={eff_tok}, layers={eff_layers}, mconv={eff_mconv}, ling={eff_ling}, genre={eff_genre})...")
     training_bundle = train_dual_stream_detector(
-        train_records=train_sub,
+        train_records=train_records_for_v2,
         val_records=val_sub,
         vocab_size=8192,
         embed_dim=embed_dim,
@@ -601,6 +724,8 @@ def run_v2_candidate_training(
         teacher_cache=teacher_cache_data,
         lambda_feat=eff_feat,
         weight_decay=weight_decay,
+        neutralize_length_feats=neutralize_length_feats,
+        val_formal_hard_records=val_formal_hard,
     )
 
     model = training_bundle["model"]
@@ -620,6 +745,17 @@ def run_v2_candidate_training(
 
     quantize_onnx_model(fp32_scratch, int8_scratch)
     onnx.checker.check_model(onnx.load(int8_scratch))
+
+    val_cal_records = list(val_sub) + list(val_formal_hard)
+    domain_cal_summary = _fit_val_domain_calibration(
+        int8_onnx_path=int8_scratch,
+        default_threshold=calibrated_threshold,
+        val_records=val_cal_records,
+    )
+    cfg_fields["domain_thresholds"] = domain_cal_summary["domain_thresholds"]
+    cfg_fields["domain_temperatures"] = domain_cal_summary["domain_temperatures"]
+    with open(cfg_scratch, "w", encoding="utf-8") as f:
+        json.dump(cfg_fields, f, indent=2)
 
     int8_size_mb = float(os.path.getsize(int8_scratch) / (1024 * 1024))
 
@@ -726,6 +862,7 @@ def run_v2_candidate_training(
         shutil.copy2(os.path.join(root_dir, "models", "document_detector.py"), os.path.join(root_dir, "hf_space", "models", "document_detector.py"))
         shutil.copy2(os.path.join(root_dir, "models", "stylometric_features.py"), os.path.join(root_dir, "hf_space", "models", "stylometric_features.py"))
         shutil.copy2(os.path.join(root_dir, "models", "morpho_contrastive_detector.py"), os.path.join(root_dir, "hf_space", "models", "morpho_contrastive_detector.py"))
+        shutil.copy2(os.path.join(root_dir, "models", "domain_calibrator.py"), os.path.join(root_dir, "hf_space", "models", "domain_calibrator.py"))
         decision = "PROMOTED_V2_UPGRADE"
         print("ALL PROMOTION THRESHOLDS MET! Candidate promoted to models/weights/ and hf_space/models/weights/.")
     else:
@@ -743,6 +880,8 @@ def run_v2_candidate_training(
             "held_out_test": eval_test,
             "cross_domain_5genre": eval_cd,
         },
+        "formal_aug_stats": formal_aug_stats,
+        "domain_calibration_val": domain_cal_summary,
         "parity_and_latency": {
             "num_benchmark_samples": n_benchmark,
             "int8_size_mb": int8_size_mb,
@@ -784,6 +923,10 @@ def run_dual_stream_training_and_onnx_export(
     use_stylometric_features: bool = False,
     use_genre_balance: bool = False,
     tokenizer_mode: str = "v1",
+    formal_aug_pairs: int = 0,
+    val_formal_hard_count: int = 0,
+    allowed_train_ai_domains: Optional[Sequence[str]] = None,
+    neutralize_length_feats: bool = False,
 ) -> Dict[str, Any]:
     if v2_upgrade:
         return run_v2_candidate_training(
@@ -807,6 +950,10 @@ def run_dual_stream_training_and_onnx_export(
             use_stylometric_features=use_stylometric_features,
             use_genre_balance=use_genre_balance,
             tokenizer_mode=tokenizer_mode,
+            formal_aug_pairs=formal_aug_pairs,
+            val_formal_hard_count=val_formal_hard_count,
+            allowed_train_ai_domains=allowed_train_ai_domains,
+            neutralize_length_feats=neutralize_length_feats,
         )
     root_dir = os.path.abspath(root_dir)
     print(f"Starting Sub-Project 3 dual-stream training & ONNX export pipeline (seed={seed}, epochs={epochs})...")
@@ -1526,11 +1673,41 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         choices=["v1", "subword_compact"],
         help="Deterministic tokenizer mode",
     )
+    parser.add_argument(
+        "--formal-aug-pairs",
+        type=int,
+        default=0,
+        help="Number of zero-leakage formal/legal length-matched pairs to append to train_sub (0 disables).",
+    )
+    parser.add_argument(
+        "--formal-ai-domains",
+        type=str,
+        default="",
+        help="Comma-separated source domains allowed for formal augmentation AI pool (e.g. news,academic,official_legal).",
+    )
+    parser.add_argument(
+        "--val-formal-hard",
+        type=int,
+        default=0,
+        help="Size of disjoint length-matched formal validation split to log during val-only sweeps.",
+    )
+    parser.add_argument(
+        "--val-sweep-output",
+        type=str,
+        default="",
+        help="Optional custom output JSON path for --val-sweep.",
+    )
+    parser.add_argument(
+        "--neutralize-length-feats",
+        action="store_true",
+        help="Neutralize raw document/sentence length stylometric confounders during scaling.",
+    )
     return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
     args = parse_args()
+    formal_ai_domains_arg = [s.strip() for s in args.formal_ai_domains.split(",") if s.strip()] or None
     if args.distill_ab:
         out_abs = (
             args.distill_ab_output
@@ -1545,12 +1722,17 @@ if __name__ == "__main__":
             seed=args.seed,
         )
     elif args.val_sweep:
+        sweep_out = args.val_sweep_output.strip() or os.path.join(args.root_dir, "data", "v2_val_sweep_results.json")
         run_val_sweep(
             root_dir=args.root_dir,
             seed=args.seed,
             teacher_cache_path=args.teacher_cache,
-            output_json_path=os.path.join(args.root_dir, "data", "v2_val_sweep_results.json"),
+            output_json_path=sweep_out,
             epochs=args.epochs,
+            formal_aug_pairs=args.formal_aug_pairs,
+            val_formal_hard_count=args.val_formal_hard,
+            allowed_train_ai_domains=formal_ai_domains_arg,
+            neutralize_length_feats=args.neutralize_length_feats,
         )
     elif args.v2_upgrade:
         run_dual_stream_training_and_onnx_export(
@@ -1577,6 +1759,10 @@ if __name__ == "__main__":
             use_stylometric_features=args.use_stylometric_features,
             use_genre_balance=args.use_genre_balance,
             tokenizer_mode=args.tokenizer_mode,
+            formal_aug_pairs=args.formal_aug_pairs,
+            val_formal_hard_count=args.val_formal_hard,
+            allowed_train_ai_domains=formal_ai_domains_arg,
+            neutralize_length_feats=args.neutralize_length_feats,
         )
     else:
         run_dual_stream_training_and_onnx_export(
