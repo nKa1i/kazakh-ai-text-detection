@@ -17,7 +17,7 @@
 \usepackage{hyperref}
 \hypersetup{
     pdfauthor={Anonymous},
-    pdftitle={Kazakh-FEVER 3K: A Morphologically-Grounded Fact Verification Benchmark and 2D Trust Matrix for Low-Resource Agglutinative Languages},
+    pdftitle={Kazakh-FEVER: A Morphologically-Grounded Fact Verification Benchmark and 2D Trust Matrix for Low-Resource Agglutinative Languages},
     pdfkeywords={Fact Verification, Low-Resource NLP, Kazakh, Morphology, AI Text Detection}
 }
 \usepackage{enumitem}
@@ -26,18 +26,18 @@
 \hyphenation{жа-са-л-ған-дық-тан mCon-trie-ver}
 
 % Float and display spacing optimizations
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
 
 % Ensure \bibliographystyle can be called in body without duplicate bibstyle in aux
 \makeatletter
 \renewcommand{\bibliographystyle}[1]{}
 \makeatother
 
-\title{Kazakh-FEVER 3K: A Morphologically-Grounded Fact Verification Benchmark and 2D Trust Matrix for Low-Resource Agglutinative Languages}
+\title{Kazakh-FEVER: A Morphologically-Grounded Fact Verification Benchmark and 2D Trust Matrix for Low-Resource Agglutinative Languages}
 
 \author{Anonymous ARR Submission\\
   Affiliation scrubbed for double-blind review\\
@@ -49,7 +49,7 @@
 \maketitle
 
 \begin{abstract}
-Automated fact verification in low-resource agglutinative languages faces severe challenges due to high lexical sparsity, complex affixation chains, and the vulnerability of pretrained language models to parametric memorization. In this work, we present \textbf{Kazakh-FEVER 3K}, the first human-validated fact verification benchmark for Kazakh, comprising 3,000 claim-evidence pairs balanced across Supported, Refuted, and Not Enough Info (NEI) categories. To eliminate superficial keyword shortcuts, we introduce a Hard NEI curation protocol demanding fine-grained morphological reasoning over modal, temporal, and polarity markers. Furthermore, we propose a hybrid retrieval architecture combining morpheme-aware BM25 with dense multilingual representations (\textsc{mContriever}), coupled with a 2D Trust Matrix that jointly evaluates factual veracity and AI-generation likelihood. Extensive evaluations demonstrate that our hybrid retrieval achieves a Recall@5 of 99.8\% (MRR 0.994), outperforming standard sparse retrieval across inflectional variations, while our morphologically-informed verifier achieves 82.6\% accuracy and 82.1\% Macro-F1 (+10.8\% over XLM-RoBERTa-base and +5.2\% over XLM-RoBERTa-large), effectively neutralizing lexical shortcuts and establishing a rigorous foundation for Kazakh automated fact verification.
+Automated fact verification in low-resource agglutinative languages faces severe challenges from high lexical sparsity, complex suffixation chains, and superficial overlap shortcuts. We present \textbf{Kazakh-FEVER}, the first human-validated FEVER-style fact verification benchmark for written Kazakh. From an initial pool of 3,000 generated candidate claims, three native Kazakh computational linguists applied syntactic filtering, deduplication, sentence-level evidence alignment, and double-annotation ($\kappa = 0.84$) to curate 914 verified gold claim-evidence pairs across eight encyclopedic domains, complemented by 1,000 cross-domain social media claims. To disarm keyword shortcuts, our \textbf{Hard NEI} protocol preserves $>$85\% lexical overlap while perturbing evidential, modal, temporal, and quantifier operators. We propose a unified morphological architecture sharing an 83-rule Kazakh Finite-State Transducer (FST) across three stages: (1) hybrid retrieval fusing morpheme-stemmed BM25 with dense \textsc{mContriever} via Reciprocal Rank Fusion, (2) a morpheme-aware NLI verifier conditioned on a 16-D affix vector, and (3) a continuous \textbf{2D Trust Matrix} coupling factual veracity with a calibrated Dual-Stream AI text detector. Hybrid retrieval achieves 99.8\% Recall@5 (MRR 0.994) on clean queries while FST stemming and orthographic normalization improve Recall@1 by +31.24\,pp (to 65.62\%; Recall@5 96.88\%) under morphological and Russian-keyboard noise. On the held-out test split ($N = 141$), our pipeline reaches 80/141 (56.74\% accuracy, 55.13\% Macro-F1; +7.09\,pp accuracy and +11.20\,pp Macro-F1 over lexical and XLM-RoBERTa-base baselines), while the 2D Trust Matrix isolates 18.7\% factual AI synthesis from human misinformation and AI hallucinations ($N = 241$).
 \end{abstract}
 
 \input{sections/01_introduction.tex}
@@ -59,8 +59,6 @@ Automated fact verification in low-resource agglutinative languages faces severe
 \input{sections/05_experiments.tex}
 \input{sections/06_analysis.tex}
 \input{sections/07_conclusion.tex}
-
-\clearpage
 \input{sections/08_limitations.tex}
 
 \bibliographystyle{acl_natbib}

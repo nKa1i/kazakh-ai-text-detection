@@ -34,6 +34,9 @@ REQUIRED_BIBTEX_KEYS = [
     "tang-etal-2024-minicheck",
     "wang2024raid",
     "chen-etal-2024-m3",
+    "chun-etal-2026-trilogue",
+    "kadyrbek2025small",
+    "cormack2009reciprocal",
 ]
 
 BANNED_PLACEHOLDERS = ["TODO", "TBD", "PLACEHOLDER", "XXX", "FIXME"]
@@ -58,7 +61,7 @@ class TestPaper1LatexManuscript(unittest.TestCase):
     """Test suite verifying Kazakh-FEVER conference paper LaTeX scaffold."""
 
     def test_manuscript_files_exist(self):
-        """Assert all 10 manuscript files exist in the target directory."""
+        """Assert all manuscript files exist in the target directory."""
         for file_path in REQUIRED_MANUSCRIPT_FILES:
             self.assertTrue(
                 file_path.is_file(),
@@ -87,20 +90,21 @@ class TestPaper1LatexManuscript(unittest.TestCase):
             )
 
     def test_main_document_structure(self):
-        """Assert main.tex has valid ACL structure, abstract, and section inputs."""
+        """Assert main.tex has valid ACL structure, revised title, abstract, and section inputs."""
         main_file = PAPER1_DIR / "main.tex"
         if not main_file.is_file():
             self.fail("main.tex does not exist")
 
         content = main_file.read_text(encoding="utf-8")
         self.assertIn("\\documentclass", content)
-        self.assertIn("Kazakh-FEVER 3K", content)
+        self.assertIn("Kazakh-FEVER:", content)
+        self.assertNotIn("Kazakh-FEVER 3K", content)
         self.assertIn("\\begin{abstract}", content)
         self.assertIn("\\end{abstract}", content)
         self.assertIn("Hard NEI", content)
         self.assertIn("Trust Matrix", content)
 
-        # Check section inputs
+        # Check section inputs (01 through 08) and ensure no appendix remains
         for i in range(1, 9):
             prefix = f"{i:02d}_"
             self.assertTrue(
@@ -109,10 +113,16 @@ class TestPaper1LatexManuscript(unittest.TestCase):
                 f"main.tex missing input for section {prefix}*",
             )
 
+        self.assertNotIn("\\appendix", content)
         self.assertIn("\\bibliography{custom}", content)
 
     def test_required_tables_and_equations(self):
         """Assert required table labels and equation formulations exist."""
+        # Related work table in sections/02_related_work.tex
+        rel_file = SECTIONS_DIR / "02_related_work.tex"
+        if rel_file.is_file():
+            self.assertIn("\\label{tab:resource_comparison}", rel_file.read_text(encoding="utf-8"))
+
         # Table 1: tab:dataset_stats in sections/03_dataset.tex
         dataset_file = SECTIONS_DIR / "03_dataset.tex"
         if dataset_file.is_file():
@@ -124,10 +134,11 @@ class TestPaper1LatexManuscript(unittest.TestCase):
             self.assertIn("150", ds_content)
             self.assertIn("3,000", ds_content)
 
-        # Methodology equations in sections/04_methodology.tex
+        # Methodology equations and FST table in sections/04_methodology.tex
         method_file = SECTIONS_DIR / "04_methodology.tex"
         if method_file.is_file():
             m_content = method_file.read_text(encoding="utf-8")
+            self.assertIn("\\label{tab:fst_catalog}", m_content)
             self.assertIn("\\label{eq:hybrid_retrieval}", m_content)
             self.assertIn("S_{\\text{hybrid}}", m_content)
             self.assertIn("\\label{eq:nli_verifier}", m_content)
@@ -139,12 +150,13 @@ class TestPaper1LatexManuscript(unittest.TestCase):
             self.assertIn("\\label{eq:trust_score}", m_content)
             self.assertIn("\\mathcal{T}(x)", m_content)
 
-        # Table 2 & Table 3 in sections/05_experiments.tex
+        # Tables in sections/05_experiments.tex
         exp_file = SECTIONS_DIR / "05_experiments.tex"
         if exp_file.is_file():
             exp_content = exp_file.read_text(encoding="utf-8")
             self.assertIn("\\label{tab:main_results}", exp_content)
             self.assertIn("\\label{tab:retrieval_results}", exp_content)
+            self.assertIn("\\label{tab:rrf_sensitivity}", exp_content)
             self.assertIn("mBERT", exp_content)
             self.assertIn("XLM-RoBERTa", exp_content)
             self.assertIn("LLaMA-3", exp_content)

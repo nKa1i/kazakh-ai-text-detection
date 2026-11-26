@@ -10,25 +10,55 @@
 \vspace{-2pt}
 \includegraphics[width=\textwidth]{figures/fig_framework_architecture.pdf}
 \vspace{-4pt}
-\caption{End-to-end framework architecture for morphologically-grounded fact verification. \textbf{Stage 1}: 83-rule FST stemmer and dense multilingual encoder (\textsc{mContriever}) fused via RRF ($k_0 = 60$) over 250K passages. \textbf{Stage 2}: Cross-encoder representation $\mathbf{h}_{[\text{CLS}]}$ fused with a 16-D morphological diagnostic vector $\mathbf{m}_{\text{affix}}$ via class-weighted softmax head ($w_k$). \textbf{Stage 3}: Continuous 2D Trust Matrix mapping factual veracity $T_{\text{fact}}$ and generative authenticity $T_{\text{gen}}$ into four operational quadrants.}
+\caption{End-to-end architecture sharing an 83-rule Kazakh FST across all three stages. \textbf{Stage 1}: Morpheme-stemmed BM25 and dense \textsc{mContriever} fused via RRF ($k_0 = 60$). \textbf{Stage 2}: Morpheme-aware cross-encoder fusing $\mathbf{h}_{[\text{CLS}]}$ with a 16-D affix vector $\mathbf{m}_{\text{affix}}$. \textbf{Stage 3}: Continuous 2D Trust Matrix coupling veracity $T_{\text{fact}}$ with Dual-Stream provenance $T_{\text{gen}}$ ($T^* = 0.365$) across four operational quadrants (Q1--Q4).}
 \label{fig:framework_architecture}
 \vspace{-4pt}
 \end{figure*}
 
-We formulate fact verification as an end-to-end framework consisting of three coordinated stages (Figure~\ref{fig:framework_architecture}): (1) Morphologically-Grounded Hybrid Evidence Retrieval, (2) Morphological NLI Verification, and (3) Joint Credibility Calibration via the 2D Trust Matrix.
+Our framework (Figure~\ref{fig:framework_architecture}) couples three stages around a shared deterministic \textbf{83-rule Kazakh Finite-State Transducer (FST)}: (1) Morpheme-Stemmed Hybrid Retrieval, (2) Morpheme-Aware NLI Verification, and (3) Provenance-Calibrated 2D Trust Scoring. We strictly distinguish \textit{morpheme-stemmed} indexing in Stage~1 (stripping suffixes to canonical stems) from \textit{morpheme-aware} segmentation in Stage~2 (preserving stripped suffix tags for truth-conditional reasoning).
 
-\subsection{Hybrid Evidence Retrieval}
-Given query claim $c$ and evidence corpus $\mathcal{E} = \{e_1, \dots, e_N\}$ ($N \approx 250,000$), standard BM25 fails in Kazakh due to morphological mismatch between inflected word forms, while dense retrievers often miss exact entity references.
+\subsection{83-Rule FST and Hybrid Retrieval}
+\begin{table*}[t]
+\centering
+\small
+\caption{Rule inventory of the shared Kazakh FST analyzer (\texttt{fst\_analyzer.py}) and Auto-FST v2 overlay.}
+\label{tab:fst_catalog}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrl}
+\toprule
+\textbf{Slot / Category} & \textbf{Representative Suffix Allomorphs} & \textbf{Rules} & \textbf{Pipeline Role} \\
+\midrule
+Nominal Case & \textit{-ның/-нің, -дың/-дің, -тың/-тің, -ға/-ге, -қа/-ке, -ды/-ді, -да/-де, -дан/-ден, -мен} & 33 & Stage 1 Stem + $m_{13}$ ($J_{\text{case}}$) \\
+Possessive & \textit{-ым/-ім, -ың/-ің, -сы/-сі, -ымыз/-іміз, -ыңыз/-іңіз, -лары/-лері, -ларымыз/-леріміз} & 36 & Stage 1 Stem + Root ($m_9$) \\
+Nominal Plural & \textit{-лар/-лер, -дар/-дер, -тар/-тер} & 6 & Stage 1 Stem + Root ($m_9$) \\
+Verbal Negation & \textit{-ба/-бе, -па/-пе, -ма/-ме} (paired with copular negations \textit{емес, жоқ}) & 6 & Stage 2 Polarity ($m_0$--$m_2$) \\
+Agentive Noun & \textit{-шы, -ші} & 2 & Stage 1 Stem + Entity ($m_{12}$) \\
+\midrule
+\textbf{Core Inventory} & \textbf{Shared 83-Rule Nominal \& Polarity Base Transducer} & \textbf{83} & \textbf{Shared Across Stages 1, 2 \& 3} \\
+\midrule
+Verbal Tense / Part. & \textit{-ған/-ген, -қан/-кен, -атын/-етін, -ғандықтан/-гендіктен, -ды/-ді, -мақ/-мек} & 26 & Temporal \& Evidential ($m_5, m_6$) \\
+Verbal Person & \textit{-мын/-мін, -бын/-бін, -мыз/-міз, -сың/-сің, -сыздар/-сіздер} & 16 & Predicate Stemming \\
+Verbalizer Deriv. & \textit{-лан/-лен, -дан/-ден, -тан/-тен} & 6 & Predicate Stemming \\
+Code-Switch Stems & \textit{банк, карта, сервис, грант, оператор, курьер, приложение, ...} & 45 & Cross-Domain Social Media \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
 
-We resolve this by combining a morpheme-stemmed sparse retriever with a multilingual dense encoder. Each claim $c$ and passage $e$ is processed by a Kazakh morphological stemmer that strips inflectional suffixes while retaining grammatical roots, yielding $c_{\text{morph}}$ and $e_{\text{morph}}$. The BM25 score ($k_1 = 1.5, b = 0.75$) is computed over these stemmed representations:
+\paragraph{Kazakh FST Analyzer}
+Our deterministic transducer (\texttt{fst\_analyzer.py}; Table~\ref{tab:fst_catalog}) applies right-to-left agglutinative stripping enforcing a minimum 3-character root constraint ($\lvert\text{root}\rvert \ge 3$), front/back vowel harmony (\textit{а/о/ұ/ы} vs.\ \textit{ә/ө/ү/і/е}), progressive consonant assimilation after voiceless obstruents (\textit{қ, к, п, т, с, ш}), and a toponymic nasal guard preserving \textit{-стан} stems across 83 core nominal and polarity allomorphs---33 case, 36 possessive, 6 plural, 6 verbal negation, and 2 agentive rules---augmented with 48 verbal tense/person/derivational patterns and 45 code-switched loanword stems. Auto-FST v2 (\texttt{DynamicFSTOverlay}) further normalizes stem-final consonant voicing alternations (\textit{қ/ғ, к/г, п/б}) and informal Russian-keyboard substitutions (\textit{а/и/н/г/у/к/о} $\to$ \textit{ә/і/ң/ғ/ү/қ/ө}) prior to inverted-index lookup.
+
+\paragraph{Morpheme-Stemmed BM25 \& RRF}
+Given claim $c$ and corpus $\mathcal{E} = \{e_1, \dots, e_N\}$ ($N \approx 250{,}000$), Stage~1 strips inflectional chains to canonical root sequences $c_{\text{morph}}$ and $e_{\text{morph}}$ (retaining $\ge$3-character roots, mean length $\bar{\ell}$) and scores morpheme-stemmed BM25 ($k_1 = 1.5, b = 0.75$):
 \begin{equation}
 \label{eq:bm25}
 \begin{split}
 S_{\text{BM25}}&(c_{\text{morph}}, e_{\text{morph}}) = \sum_{t \in c_{\text{morph}}} \mathrm{IDF}(t) \\
-&\times \frac{f(t, e_{\text{morph}}) \cdot (k_1 + 1)}{f(t, e_{\text{morph}}) + k_1 \left(1 - b + b \cdot \frac{|e_{\text{morph}}|}{\mathrm{avgdl}}\right)}
+&\!\!\times \frac{f(t, e_{\text{morph}})(k_1 + 1)}{f(t, e_{\text{morph}}) + k_1\bigl(1 - b + b|e_{\text{morph}}|/\bar{\ell}\,\bigr)}
 \end{split}
+\raisetag{16pt}
 \end{equation}
-Concurrently, we encode unstemmed surface texts into dense vectors $\mathbf{h}_c = \mathrm{Encoder}(c)$ and $\mathbf{h}_e = \mathrm{Encoder}(e) \in \mathbb{R}^d$ using \textsc{mContriever}~\citep{izacard2022mcontriever}. The hybrid evidence score balances normalized sparse scoring and dense cosine similarity ($\alpha = 0.45$):
+Concurrently, unstemmed surface texts are encoded via \textsc{mContriever}~\citep{izacard2022mcontriever} into $\mathbf{h}_c, \mathbf{h}_e \in \mathbb{R}^d$. Linear hybrid reranking combines normalized sparse and dense scores ($\alpha = 0.45$):
 \begin{equation}
 \label{eq:hybrid_retrieval}
 \begin{split}
@@ -36,56 +66,39 @@ S_{\text{hybrid}}(c, e) &= \alpha \cdot S_{\text{BM25}}(c_{\text{morph}}, e_{\te
 &\quad + (1 - \alpha) \cdot \cos\left(\mathbf{h}_c, \mathbf{h}_e\right)
 \end{split}
 \end{equation}
-Alternatively, for large candidate pools, Reciprocal Rank Fusion~\citep{mudunuri-etal-2026-bounded} aggregates rankings: $\mathrm{RRF}(c, e) = \sum_{m} (k_0 + r_m(c, e))^{-1}$ with $k_0 = 60$. The top-$k$ retrieved passages form candidate evidence set $E = \{e_{(1)}, \dots, e_{(k)}\}$.
+For full-corpus candidate pools, Reciprocal Rank Fusion~\citep{cormack2009reciprocal,mudunuri-etal-2026-bounded} merges rank lists via $\mathrm{RRF}(c, e) = \sum_{m} (k_0 + r_m(c, e))^{-1}$. Following \citet{cormack2009reciprocal}, we set $k_0 = 60$ to dampen single-retriever rank outliers; sensitivity sweeps across $k_0 \in \{10, 30, 60, 100\}$ vary Recall@1/5 by at most $\pm 0.1\%$ (Table~\ref{tab:rrf_sensitivity}).
 
-\subsection{Morphological NLI Verifier}
-Given claim $c$ and concatenated evidence passage $E$, the verification module predicts veracity label $y \in \{\textsc{Supported}, \textsc{Refuted}, \textsc{Not Enough Info}\}$.
+\subsection{Morpheme-Aware NLI Verifier}
+Given claim $c$ and top-$k$ evidence $E$, Stage~2 predicts $y \in \{\textsc{Supported}, \textsc{Refuted}, \textsc{Not Enough Info}\}$. Unlike Stage~1 stemming, Stage~2 performs full FST segmentation (\texttt{Root + Affix Tags}) alongside transformer encoding $\mathbf{h}_{[\text{CLS}]} \in \mathbb{R}^d$ to construct a 16-dimensional diagnostic vector $\mathbf{m}_{\text{affix}} = [m_0, \dots, m_{15}]^\top \in [0, 1]^{16}$ across five tiers:
+(1)~\textbf{Polarity ($m_0$--$m_2$)}: claim/evidence negation indicators for verbal allomorphs (\textit{-ба/-бе/-па/-пе/-ма/-ме}, \textit{-маған/-меген}) and copulas (\textit{емес, жоқ}), plus mismatch $m_2 = \Delta_{\text{neg}} = |m_0 - m_1|$;
+(2)~\textbf{Temporal/Numerical ($m_3, m_4$)}: disjoint 4-digit year clash $m_3 = \Delta_{\text{year}}$ and unattested number flag $m_4 = \Delta_{\text{num}}$;
+(3)~\textbf{Evidentiality \& Modality ($m_5$--$m_8$)}: indirect evidentials (\textit{-ыпты/-іпті}, \textit{екен}) vs.\ witnessed past (\textit{-ды/-ді}) and deontic/epistemic modals (\textit{керек, тиіс, мүмкін, ықтимал});
+(4)~\textbf{Root vs.\ Surface Overlap ($m_9$--$m_{11}$)}: FST root Jaccard $J_{\text{root}}$, surface Jaccard $J_{\text{surf}}$, and inflectional divergence $|J_{\text{surf}} - J_{\text{root}}|$;
+(5)~\textbf{Entity/Case Agreement ($m_{12}$--$m_{15}$)}: proper-noun grounding, case-suffix overlap $J_{\text{case}}$, and normalized lengths.
 
-Standard cross-encoders process sequence $\texttt{[CLS]} \circ c \circ \texttt{[SEP]} \circ E \circ \texttt{[SEP]}$ through a pretrained transformer to extract pooled representation $\mathbf{h}_{[\text{CLS}]} \in \mathbb{R}^d$. Because standard subword tokenizers fragment agglutinative Turkic morphology into arbitrary byte sequences, we extract an explicit 16-dimensional morphological diagnostic vector $\mathbf{m}_{\text{affix}} \in \mathbb{R}^{16}$.
-
-\paragraph{16-Dimensional Diagnostic Extractor}
-The vector $\mathbf{m}_{\text{affix}} = [m_0, \dots, m_{15}]^{\top} \in [0, 1]^{16}$ captures fine-grained alignments across five functional tiers:
-(1)~\textbf{Polarity Alignment ($m_0, m_1, m_2$)}: Indicators $m_0 = \mathbb{I}(c \text{ has neg})$ and $m_1 = \mathbb{I}(E \text{ has neg})$ detect verbal negation allomorphs (\textit{-ба/-бе/-па/-пе/-ма/-ме}, \textit{-маған/-меген}, \textit{-майды/-мейді}) and copular particles (\textit{емес, жоқ}), yielding directional mismatch $m_2 = \Delta_{\text{neg}} = |m_0 - m_1|$.
-(2)~\textbf{Temporal/Numerical ($m_3, m_4$)}: $m_3 = \Delta_{\text{year}} \in \{0, 1\}$ detects disjoint 4-digit calendar years ($\mathcal{Y}_c \cap \mathcal{Y}_e = \emptyset$); $m_4 = \Delta_{\text{num}} \in \{0, 1\}$ flags quantitative claim numbers absent from $E$.
-(3)~\textbf{Evidentiality and Modality ($m_5, \dots, m_8$)}: $m_5, m_6$ detect indirect evidential markers (\textit{-ыпты/-іпті}, \textit{екен}) in $c$ and $E$, distinguishing hearsay from witnessed past assertions (\textit{-ды/-ді}); $m_7, m_8$ identify necessity (\textit{керек, тиіс}) and possibility operators (\textit{мүмкін, ықтимал}).
-(4)~\textbf{FST Root vs.\ Surface Overlap ($m_9, \dots, m_{11}$)}: Canonical roots $\mathcal{R}_c, \mathcal{R}_e$ and surface words $\mathcal{S}_c, \mathcal{S}_e$ yield FST root Jaccard $m_9 = J_{\text{root}} = \frac{|\mathcal{R}_c \cap \mathcal{R}_e|}{|\mathcal{R}_c \cup \mathcal{R}_e|}$, surface overlap $m_{10} = J_{\text{surf}} = \frac{|\mathcal{S}_c \cap \mathcal{S}_e|}{|\mathcal{S}_c \cup \mathcal{S}_e|}$, and inflectional divergence $m_{11} = \Delta_{\text{div}} = |J_{\text{surf}} - J_{\text{root}}|$.
-(5)~\textbf{Syntactic Agreement and Length ($m_{12}, \dots, m_{15}$)}: $m_{12} = s_{\text{match}}$ indicates proper-noun grounding; $m_{13} = J_{\text{case}}$ measures case inflection root overlap; $m_{14} = \min(1.0, |c| / 30)$ and $m_{15} = \min(1.0, |E| / 100)$ normalize sequence lengths.
-
-\paragraph{Fused Classification and Training Objective}
-Contextual embedding $\mathbf{h}_{[\text{CLS}]} \in \mathbb{R}^d$ and affix vector $\mathbf{m}_{\text{affix}} \in \mathbb{R}^{16}$ are projected to class logits:
+Contextual and morphological streams are fused via gated projection (or linear head $\mathbf{W}_v \in \mathbb{R}^{3 \times (d + 16)}$):
 \begin{equation}
 \label{eq:nli_verifier}
 P(y \mid c, E) = \mathrm{softmax}\left(\mathbf{W}_v \left[\mathbf{h}_{[\text{CLS}]}; \mathbf{m}_{\text{affix}}\right] + \mathbf{b}_v\right)
 \end{equation}
-where $\mathbf{W}_v \in \mathbb{R}^{3 \times (d + 16)}$ and $\mathbf{b}_v \in \mathbb{R}^3$. To counteract class imbalance ($N = 638$; $N_{\textsc{Sup}} = 274, N_{\textsc{Ref}} = 154, N_{\textsc{NEI}} = 210$), we optimize class-weighted cross-entropy:
-\begin{equation}
-\label{eq:class_weighted_loss}
-\mathcal{L}_{\text{NLI}} = - \sum_{k=1}^3 w_k \cdot y_k \log P(y = k \mid c, E)
-\end{equation}
-with inverse-frequency weights $w_k = 3 \cdot \frac{N_k^{-1}}{\sum_{j=1}^3 N_j^{-1}}$ ($w_{\textsc{Sup}} = 0.735, w_{\textsc{Ref}} = 1.307, w_{\textsc{NEI}} = 0.958$), penalizing false confidence on Hard NEI.
+optimized under inverse-frequency class-weighted cross-entropy ($w_{\textsc{Sup}} = 0.735, w_{\textsc{Ref}} = 1.307, w_{\textsc{NEI}} = 0.958$ on $N = 638$ train) with AdamW ($\text{lr}_{\text{enc}} = 2 \times 10^{-5}$, $\text{lr}_{\text{head}} = 2 \times 10^{-4}$).
 
-Optimization uses AdamW ($\beta_1 = 0.9, \beta_2 = 0.999$, weight decay $0.01$) with differential learning rates ($\text{lr}_{\text{encoder}} = 2 \times 10^{-5}, \text{lr}_{\text{head}} = 2 \times 10^{-4}$) and a cosine annealing schedule with $10\%$ warmup over $T_{\text{total}}$ steps: $\eta(t) = \eta_{\text{base}} \frac{t}{T_{\text{warm}}}$ for $t < T_{\text{warm}}$, and $\frac{\eta_{\text{base}}}{2} [1 + \cos(\frac{t - T_{\text{warm}}}{0.9 \cdot T_{\text{total}}} \pi)]$ for $t \ge T_{\text{warm}}$.
-
-\subsection{2D Trust Matrix Formulation}
-To account for factual truth and generative provenance simultaneously, we map predictions into a continuous 2D trust space $\mathcal{T} = [-1, 1] \times [0, 1]$.
-
-We define the \textbf{Factual Veracity Score} $T_{\text{fact}} \in [-1, 1]$ as the calibrated difference between entailment and contradiction probabilities:
+\subsection{Shared-FST 2D Trust Matrix}
+Fact verification and AI-origin detection are unified by our 83-rule FST: whereas Stage~2 inspects truth-conditional suffixes, LLM-generated Kazakh exhibits measurable morphological regularities (shallow suffix-chain depth and calqued postpositional structures). We project each input onto $\mathcal{T} = [-1, 1] \times [0, 1]$ using Factual Veracity:
 \begin{equation}
 \label{eq:trust_fact}
 T_{\text{fact}} = P(\textsc{Supported} \mid c, E) - P(\textsc{Refuted} \mid c, E)
 \end{equation}
-where $T_{\text{fact}} > 0$ indicates verified support, $T_{\text{fact}} < 0$ signifies refutation, and $T_{\text{fact}} \approx 0$ corresponds to insufficient evidence.
-
-The \textbf{Generative Authenticity Score} $T_{\text{gen}} \in [0, 1]$ reflects human-authorship probability:
+and Generative Authenticity:
 \begin{equation}
 \label{eq:trust_gen}
 T_{\text{gen}} = 1 - P(\text{AI-Generated} \mid c)
 \end{equation}
-estimated via a calibrated classifier trained on parallel human-machine Kazakh corpora.
+Here $P(\text{AI-Generated} \mid c)$ is estimated by our \textbf{Dual-Stream Morpho-Gated Detector}, which fuses \texttt{KazRoBERTa} contextual embeddings ($\mathbf{h}_{\text{sem}}$), 83-rule FST segmentation embeddings ($\mathbf{h}_{\text{morph}}$), and 21-D stylometric features through a sigmoid gate, distilled into a 2.11\,MiB INT8 ONNX student (12.78\,ms CPU latency). Trained on \textsc{KazAI-Bench v2} (4,173 train / 494 val / 400 test across human prose and five LLM families: Sherkala-8B, GPT-4o, DeepSeek-R1, Qwen-2.5, Llama-3.3) plus 500 five-genre cross-domain texts, logits are temperature-scaled on validation ($T^* = 0.365$, $\le$5\% formal FPR). The teacher achieves 94.25\% accuracy and 0.9823 ROC-AUC (McNemar $p = 0.000685$ vs.\ semantic-only 90.50\%), while the INT8 ONNX student retains 85.25\% accuracy, 0.9254 in-domain ROC-AUC, and 0.8970 five-genre OOD ROC-AUC.
 
-The unified scalar \textbf{Trust Metric} $\mathcal{T}(x)$ integrates both dimensions:
+The composite scalar \textbf{Trust Metric} is:
 \begin{equation}
 \label{eq:trust_score}
 \mathcal{T}(x) = \sqrt{\frac{1}{2} \left(\max(0, T_{\text{fact}})^2 + T_{\text{gen}}^2\right)}
 \end{equation}
-inducing four operational quadrants: (I)~\textit{Verified Human Ground Truth} ($T_{\text{fact}} > 0, T_{\text{gen}} \ge 0.5$); (II)~\textit{Human Misinformation} ($T_{\text{fact}} \le 0, T_{\text{gen}} \ge 0.5$); (III)~\textit{Malicious AI Hallucination} ($T_{\text{fact}} \le 0, T_{\text{gen}} < 0.5$); and (IV)~\textit{Factual AI Synthesis} ($T_{\text{fact}} > 0, T_{\text{gen}} < 0.5$).
+inducing four operational quadrants: \textbf{Q1}~\textit{Verified Human Fact} ($T_{\text{fact}} \ge 0, T_{\text{gen}} \ge 0.5$); \textbf{Q2}~\textit{Human Misinformation} ($T_{\text{fact}} < 0, T_{\text{gen}} \ge 0.5$); \textbf{Q3}~\textit{Factual AI Synthesis} ($T_{\text{fact}} \ge 0, T_{\text{gen}} < 0.5$); and \textbf{Q4}~\textit{Hallucinatory AI Disinformation} ($T_{\text{fact}} < 0, T_{\text{gen}} < 0.5$).

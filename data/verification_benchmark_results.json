@@ -44,6 +44,18 @@
       "fever_score": 55.3,
       "hard_nei_f1": 46.2
     },
+    "XLM-RoBERTa-large-XNLI (Zero-shot)": {
+      "accuracy": 55.32,
+      "macro_f1": 53.42,
+      "fever_score": 55.32,
+      "hard_nei_f1": 44.21
+    },
+    "Qwen-2.5-7B-Instruct (Zero-shot)": {
+      "accuracy": 63.83,
+      "macro_f1": 60.72,
+      "fever_score": 63.83,
+      "hard_nei_f1": 56.31
+    },
     "Ours (mDeBERTa-v3-xnli + Gated Morpho)": {
       "accuracy": 56.0,
       "macro_f1": 52.0,

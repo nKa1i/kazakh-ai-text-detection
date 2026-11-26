@@ -4,7 +4,7 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{Qualitative case studies comparing baseline XLM-RoBERTa and our proposed system on Kazakh-FEVER 3K.}
+\caption{Qualitative case studies comparing baseline XLM-RoBERTa-base and our system on Kazakh-FEVER.}
 \label{tab:case_studies}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{p{7.1cm}p{7.1cm}ccc}
@@ -33,26 +33,22 @@
 \subsection{Error Analysis across Kazakh Affixation Chains}
 We examine linguistic failure modes across three canonical categories of Kazakh morphological constructions:
 
-\noindent\textbf{1.~Negation Suffix Interference:} In Kazakh, verbal negation is mediated by unstressed allomorphs \textit{-ба/-бе/-па/-пе/-ма/-ме} directly adjacent to the verbal root (\textit{барған} [went] vs.\ \textit{бармаған} [did not go]). Subword tokenizers partition polymorphemic verbs into fragments that obscure this boundary, leading pretrained encoders to predict \textsc{Supported} when surrounding nominal arguments match evidence. Baseline XLM-RoBERTa exhibited a 38.3\% error rate across 120 negated test instances, whereas our morphology-aware verifier reduced errors to 12.5\%.
+\noindent\textbf{1.~Negation Suffix Interference:} Verbal negation in Kazakh is mediated by unstressed allomorphs \textit{-ба/-бе/-па/-пе/-ма/-ме} directly adjacent to the root (\textit{барған} [went] vs.\ \textit{бармаған} [did not go]). Subword tokenizers partition polymorphemic verbs across this boundary, leading surface-overlap and standard subword encoders to predict \textsc{Supported} when nominal arguments match. Explicit polarity alignment ($\Delta_{\text{neg}}$) resolves these suffix-level contradictions.
 
-\noindent\textbf{2.~Indirect Evidentiality and Epistemic Modality:} Kazakh grammar marks direct witnessed past events (\textit{-ды/-ді}) distinct from indirect reportative or inferential events (\textit{-ыпты/-іпті}, particle \textit{екен}). Claims asserting direct certainty when evidence expresses speculative modality should be classified as \textsc{Not Enough Info}. Standard models treat evidential markers as stylistic variants rather than truth-conditional operators, whereas our model conditions on explicit evidential features ($m_5, m_6$).
+\noindent\textbf{2.~Indirect Evidentiality and Epistemic Modality:} Kazakh distinguishes direct witnessed past (\textit{-ды/-ді}) from indirect reportative or inferential markers (\textit{-ыпты/-іпті}, \textit{екен}). Claims asserting ungrounded certainty or adding speculative modality over factual passages require \textsc{Not Enough Info} verdicts; conditioning on $m_5$--$m_8$ prevents false entailment.
 
-\noindent\textbf{3.~Case-Agreement and Syntactic Role Inversion:} As an SOV language, Kazakh marks grammatical relations via case suffixes: accusative (\textit{-ны/-ні}), dative (\textit{-ға/-ге}), locative (\textit{-да/-де}), and ablative (\textit{-дан/-ден}). When claims invert agent-patient roles while retaining identical stems, bag-of-words and naive dense encoders fail to detect contradiction, whereas our model preserves case alignments through explicit feature encoding~($m_{13}$).
+\noindent\textbf{3.~Case-Agreement and Role Inversion:} As an SOV language, Kazakh encodes grammatical roles via case suffixes: accusative (\textit{-ны/-ні}), dative (\textit{-ға/-ге}), locative (\textit{-да/-де}), and ablative (\textit{-дан/-ден}). Preserving stem-and-case alignments ($m_{12}, m_{13}$) mitigates argument-role confusions when entities are swapped across predicates.
 
 \subsection{Qualitative Case Studies}
-Table~\ref{tab:case_studies} illustrates representative examples from Kazakh-FEVER 3K. In Case 2, the claim inserts negative suffix \textit{-ба-} and emphatic adverb \textit{мүлде}, inverting polarity while maintaining 88\% lexical stem overlap. XLM-RoBERTa predicts \textsc{Supported} due to entity overlap; our system detects the negation affix and correctly predicts \textsc{Refuted}. In Case 3 (Hard NEI), the claim introduces ungrounded epistemic speculation (\textit{болуы мүмкін}) and universal quantification (\textit{барлық ... өзі ғана}). Our verifier recognizes that the modal qualification lacks evidential warrant, correctly predicting \textsc{Not Enough Info}.
+Table~\ref{tab:case_studies} illustrates representative examples from Kazakh-FEVER. In Case~2, inserting the negative suffix \textit{-ба-} and emphatic adverb \textit{мүлде} inverts polarity while maintaining 88\% stem overlap; XLM-RoBERTa-base predicts \textsc{Supported}, whereas our verifier detects $\Delta_{\text{neg}} = 1$ and predicts \textsc{Refuted}. In Case~3 (Hard NEI), ungrounded epistemic speculation (\textit{болуы мүмкін}) and universal quantification (\textit{барлық ... өзі ғана}) trigger calibrated restraint (\textsc{NEI}).
 
 \subsection{Interactive Explainability and Deployment}
 \label{sec:explainability}
-To facilitate transparent auditing and human-in-the-loop verification, an interactive web demonstration and code repository are available for peer review,\footnote{Online demo and anonymized repository: \url{https://anonymous.4open.science/r/kazakh-ai-text-detection-57F8}} with the complete interactive environment and scripts included in the supplementary materials archive. Developed with Gradio, the interface provides sub-second verification with bilingual localization in Kazakh (\textit{қазақ тілі}) and English.
-
-The interface maps submitted documents into the continuous 2D trust space $\mathcal{T} = [-1, 1] \times [0, 1]$ via a client-side procedural SVG Cartesian plane (Figure~\ref{fig:trust_matrix}), partitioning predictions into four operational quadrants with real-time telemetry for composite trust $\mathcal{T}(x)$ (Eq.~\ref{eq:trust_score}). A runtime model toggle between \textit{Ours} and \textit{Baseline} demonstrates how suffix manipulations confound models lacking morphological features.
+To support transparent human-in-the-loop auditing, an anonymized Gradio demonstration and repository are provided for peer review,\footnote{Anonymized repository: \url{https://anonymous.4open.science/r/kazakh-ai-text-detection-57F8}} alongside standalone evaluation scripts in the supplementary archive. The interface projects documents into the 2D trust space $\mathcal{T} = [-1, 1] \times [0, 1]$ (Figure~\ref{fig:trust_matrix}), exposing expandable per-claim diagnostic drawers for $\mathbf{m}_{\text{affix}} \in \mathbb{R}^{16}$ and FST-stemmed root highlighting across retrieved passages.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.80\columnwidth]{figures/fig_trust_matrix_plane.pdf}
-\caption{Continuous 2D Cartesian Trust Matrix $(T_{\text{fact}}, T_{\text{gen}})$ partitioning evaluations into four risk quadrants: Verified Human Fact (Q1), Human Misinformation (Q2), AI Disinformation (Q3), and AI Synthesis (Q4).}
+\includegraphics[width=0.88\columnwidth]{figures/fig_trust_matrix_plane.pdf}
+\caption{Continuous 2D Cartesian Trust Matrix $(T_{\text{fact}}, T_{\text{gen}})$ over $N = 241$ items: Verified Human Fact (Q1, 68.9\%), Human Misinformation (Q2, 11.2\%), Factual AI Synthesis (Q3, 18.7\%), and Hallucinatory AI Disinformation (Q4, 1.2\%).}
 \label{fig:trust_matrix}
 \end{figure}
-
-Underneath the executive trust card, each atomic claim is displayed with expandable drawers exposing diagnostic vector $\mathbf{m}_{\text{affix}} \in \mathbb{R}^{16}$ ($\Delta_{\text{neg}}$, $\Delta_{\text{year}}$, $\Delta_{\text{num}}$, evidentials, $J_{\text{root}}$ vs.\ $J_{\text{surf}}$, and case alignment). Crucially, the top evidence passage incorporates real-time stem highlighting: lexical roots shared with the claim (via our 83-rule FST analyzer) are visually highlighted, providing interpretable evidential grounding during high-stakes auditing.

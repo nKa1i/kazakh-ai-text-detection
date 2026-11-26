@@ -1,0 +1,187 @@
+{
+  "n_test": 141,
+  "label_distribution": {
+    "NOT_ENOUGH_INFO": 47,
+    "REFUTES": 33,
+    "SUPPORTED": 61
+  },
+  "models": {
+    "xlm-roberta-large-xnli": {
+      "n_total": 141,
+      "correct": 78,
+      "accuracy": 55.32,
+      "macro_f1": 53.42,
+      "fever_score": 55.32,
+      "hard_nei_f1": 44.21,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 60.56,
+          "recall": 70.49,
+          "f1": 65.15,
+          "support": 61
+        },
+        "REFUTES": {
+          "precision": 63.64,
+          "recall": 42.42,
+          "f1": 50.91,
+          "support": 33
+        },
+        "NOT_ENOUGH_INFO": {
+          "precision": 43.75,
+          "recall": 44.68,
+          "f1": 44.21,
+          "support": 47
+        }
+      },
+      "confusion_matrix": {
+        "SUPPORTED": {
+          "SUPPORTED": 43,
+          "REFUTES": 1,
+          "NOT_ENOUGH_INFO": 17
+        },
+        "REFUTES": {
+          "SUPPORTED": 9,
+          "REFUTES": 14,
+          "NOT_ENOUGH_INFO": 10
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTED": 19,
+          "REFUTES": 7,
+          "NOT_ENOUGH_INFO": 21
+        }
+      },
+      "pred_distribution": {
+        "SUPPORTED": 71,
+        "REFUTES": 22,
+        "NOT_ENOUGH_INFO": 48
+      },
+      "model_id": "joeddav/xlm-roberta-large-xnli",
+      "elapsed_sec": 24.94
+    },
+    "Qwen2.5-7B-Instruct": {
+      "n_total": 141,
+      "correct": 90,
+      "accuracy": 63.83,
+      "macro_f1": 60.72,
+      "fever_score": 63.83,
+      "hard_nei_f1": 56.31,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 68.06,
+          "recall": 80.33,
+          "f1": 73.68,
+          "support": 61
+        },
+        "REFUTES": {
+          "precision": 92.31,
+          "recall": 36.36,
+          "f1": 52.17,
+          "support": 33
+        },
+        "NOT_ENOUGH_INFO": {
+          "precision": 51.79,
+          "recall": 61.7,
+          "f1": 56.31,
+          "support": 47
+        }
+      },
+      "confusion_matrix": {
+        "SUPPORTED": {
+          "SUPPORTED": 49,
+          "REFUTES": 0,
+          "NOT_ENOUGH_INFO": 12
+        },
+        "REFUTES": {
+          "SUPPORTED": 6,
+          "REFUTES": 12,
+          "NOT_ENOUGH_INFO": 15
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTED": 17,
+          "REFUTES": 1,
+          "NOT_ENOUGH_INFO": 29
+        }
+      },
+      "pred_distribution": {
+        "SUPPORTED": 72,
+        "NOT_ENOUGH_INFO": 56,
+        "REFUTES": 13
+      },
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "elapsed_sec": 151.05,
+      "unparsed_count": 0,
+      "sample_outputs": [
+        {
+          "id": "kz_fever_0535",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "SUPPORTED",
+          "parsed_ok": true,
+          "raw": "SUPPORTED"
+        },
+        {
+          "id": "kz_fever_0905",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "NOT_ENOUGH_INFO",
+          "parsed_ok": true,
+          "raw": "NOT_ENOUGH_INFO"
+        },
+        {
+          "id": "kz_fever_0047",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "NOT_ENOUGH_INFO",
+          "parsed_ok": true,
+          "raw": "NOT_ENOUGH_INFO"
+        },
+        {
+          "id": "kz_fever_0850",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "NOT_ENOUGH_INFO",
+          "parsed_ok": true,
+          "raw": "NOT_ENOUGH_INFO"
+        },
+        {
+          "id": "kz_fever_0191",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "NOT_ENOUGH_INFO",
+          "parsed_ok": true,
+          "raw": "NOT_ENOUGH_INFO"
+        },
+        {
+          "id": "kz_fever_0865",
+          "gold": "REFUTES",
+          "pred": "SUPPORTED",
+          "parsed_ok": true,
+          "raw": "SUPPORTED"
+        },
+        {
+          "id": "kz_fever_0172",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "NOT_ENOUGH_INFO",
+          "parsed_ok": true,
+          "raw": "NOT_ENOUGH_INFO"
+        },
+        {
+          "id": "kz_fever_0500",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "NOT_ENOUGH_INFO",
+          "parsed_ok": true,
+          "raw": "NOT_ENOUGH_INFO"
+        },
+        {
+          "id": "kz_fever_0796",
+          "gold": "NOT_ENOUGH_INFO",
+          "pred": "SUPPORTED",
+          "parsed_ok": true,
+          "raw": "SUPPORTED"
+        },
+        {
+          "id": "kz_fever_0155",
+          "gold": "SUPPORTED",
+          "pred": "SUPPORTED",
+          "parsed_ok": true,
+          "raw": "SUPPORTED"
+        }
+      ]
+    }
+  }
+}

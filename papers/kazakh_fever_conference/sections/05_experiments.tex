@@ -2,29 +2,32 @@
 \label{sec:experiments}
 
 \subsection{Experimental Setup}
-We evaluate our proposed pipeline on the Kazakh-FEVER 3K benchmark using the curated Kazakh Wikipedia passage repository containing 250,000 indexed chunks.
+We evaluate retrieval on the 250,000-passage Kazakh encyclopedic corpus and our 32-claim Orthographic \& Morphological Stress split, verification on the locked single-run Kazakh-FEVER test split ($N = 141$: 61 \textsc{Supported}, 33 \textsc{Refuted}, 47 \textsc{Hard NEI}) plus a 36-claim balanced minimal-pair diagnostic suite, and 2D provenance calibration across $N = 241$ documents (141 FEVER test + 100 stratified five-genre cross-domain texts).
 
-\paragraph{Baselines}
-We compare standard lexical and neural retrieval (standard BM25, morpheme-stemmed BM25, \textsc{mContriever}~\citep{izacard2022mcontriever}, and their hybrid fusion~\citep{mudunuri-etal-2026-bounded}) and verification baselines (fine-tuned mBERT-base, XLM-RoBERTa-base, XLM-RoBERTa-large~\citep{conneau2020xlmr}, and zero-shot LLaMA-3-8B-Instruct~\citep{dubey2024llama3} with a Kazakh instruction prompt).
-
-\paragraph{Implementation Details}
-All transformer verifiers are trained on Dual NVIDIA Tesla T4 GPUs (16\,GB VRAM each) using automatic mixed precision (\texttt{torch.amp.autocast}) and batch size 16 across 3 to 5 epochs. Optimization uses AdamW with differential learning rates ($\text{lr}_{\text{encoder}} = 2 \times 10^{-5}$, $\text{lr}_{\text{head}} = 2 \times 10^{-4}$, weight decay 0.01) and cosine annealing warmup. We train under class-weighted loss $\mathcal{L}_{\text{NLI}}$ ($w_{\textsc{Sup}}=0.735, w_{\textsc{Ref}}=1.307, w_{\textsc{NEI}}=0.958$) to prevent majority class collapse onto \textsc{Supported}. Checkpoint selection tracks development Macro-F1. We compute 3-class Accuracy, Macro-averaged F1, the official FEVER Score (conditioned on retrieving at least one gold sentence), and Hard NEI F1.
+\paragraph{Baselines \& Implementation}
+For retrieval, we compare standard BM25, morpheme-stemmed BM25, dense \textsc{mContriever}~\citep{izacard2022mcontriever}, Hybrid RRF~\citep{cormack2009reciprocal,mudunuri-etal-2026-bounded}, and Legacy FST v1 vs.\ Auto-FST v2 under orthographic noise. Beyond preliminary multi-fold prompts with zero-shot LLaMA-3-8B-Instruct~\citep{dubey2024llama3}, our locked $N = 141$ single-run benchmark compares eleven reproducible lexical, monolingual Kazakh (\texttt{KazRoBERTa}~\citep{sagyndyk2025kazroberta}), multilingual encoder (\texttt{mBERT-base}, \texttt{XLM-RoBERTa-base/large}~\citep{conneau2020xlmr}), NLI-pretrained (\texttt{mDeBERTa-v3-base-xnli}), and 7B open-weights LLM (\texttt{Qwen2.5-7B-Instruct}~\citep{qwen2025qwen25}) verifiers. Neural checkpoints are trained with FP16/FP32 AdamW ($\text{lr}_{\text{enc}} = 2 \times 10^{-5}$, $\text{lr}_{\text{head}} = 2 \times 10^{-4}$, batch size 16, class weights $w_{\textsc{Sup}}=0.735, w_{\textsc{Ref}}=1.307, w_{\textsc{NEI}}=0.958$), reporting exact integer hits ($k/141$), Accuracy, Macro-F1, Strict Joint FEVER Score (requiring gold top-5 retrieval for non-NEI claims), and Hard NEI F1.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Retrieval effectiveness on the multi-domain Kazakh knowledge corpus. Best results in bold.}
+\caption{Retrieval on clean encyclopedic queries (top) and the $N=32$ Orthographic \& Morphological Stress split (bottom). Best per block in bold.}
 \label{tab:retrieval_results}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Retriever} & \textbf{Recall@1} & \textbf{Recall@3} & \textbf{Recall@5} & \textbf{MRR} \\
+\textbf{Retriever / Regime} & \textbf{R@1} & \textbf{R@3} & \textbf{R@5} & \textbf{MRR} \\
 \midrule
-BM25 (Standard) & 98.0 & 99.2 & 99.5 & 0.987 \\
-BM25 (Morpho-stemmed) & 98.7 & 99.2 & 99.7 & 0.990 \\
-\textsc{mContriever} & \textbf{99.3} & \textbf{100.0} & \textbf{100.0} & \textbf{0.996} \\
+BM25 (Standard Surface) & 98.0 & 99.2 & 99.5 & 0.987 \\
+BM25 (Morpheme-Stemmed) & 98.7 & 99.2 & 99.7 & 0.990 \\
+\textsc{mContriever} (Dense) & \textbf{99.3} & \textbf{100.0} & \textbf{100.0} & \textbf{0.996} \\
+Hybrid RRF ($k_0 = 60$) & 99.0 & 99.8 & 99.8 & 0.994 \\
 \midrule
-\textbf{Hybrid (BM25 + mContriever)} & \textbf{99.0} & \textbf{99.8} & \textbf{99.8} & \textbf{0.994} \\
+Legacy FST v1 (Stress, $N=32$) & 34.4 & --- & 75.0 & 0.529 \\
+\quad \textit{Morphophonological ($n=16$)} & \textit{31.3} & --- & \textit{93.8} & \textit{0.599} \\
+\quad \textit{Russian-Keyboard Noisy ($n=16$)} & \textit{37.5} & --- & \textit{56.3} & \textit{0.458} \\
+\textbf{Auto-FST v2 (Ours, Stress)} & \textbf{65.6} & --- & \textbf{96.9} & \textbf{0.788} \\
+\quad \textit{Morphophonological ($n=16$)} & \textit{50.0} & --- & \textit{93.8} & \textit{0.688} \\
+\quad \textit{Russian-Keyboard Noisy ($n=16$)} & \textbf{\textit{81.3}} & --- & \textbf{\textit{100.0}} & \textbf{\textit{0.888}} \\
 \bottomrule
 \end{tabular}%
 }
@@ -33,62 +36,85 @@ BM25 (Morpho-stemmed) & 98.7 & 99.2 & 99.7 & 0.990 \\
 \begin{table*}[t]
 \centering
 \small
-\caption{Fact verification performance on the Kazakh-FEVER 3K test suite. Best results in bold.}
+\caption{Single-run fact verification performance on the locked Kazakh-FEVER held-out test split ($N = 141$: 61 Supported, 33 Refuted, 47 Hard NEI) with exact $k/141$ hit counts. Bold denotes the best encoder/NLI model ($\le 560\text{M}$ parameters); \texttt{Qwen2.5-7B-Instruct} provides an FP16 7B LLM reference.}
 \label{tab:main_results}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} & \textbf{FEVER Score (\%)} & \textbf{Hard NEI F1 (\%)} \\
+\textbf{Model} & \textbf{Hits ($k/141$)} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} & \textbf{Strict FEVER (\%)} & \textbf{Hard NEI F1 (\%)} \\
 \midrule
-mBERT-base & 64.2 & 63.8 & 51.4 & 48.2 \\
-XLM-RoBERTa-base & 71.8 & 71.2 & 58.6 & 55.7 \\
-XLM-RoBERTa-large & 77.4 & 76.9 & 64.8 & 61.3 \\
-LLaMA-3-8B (Zero-shot) & 68.5 & 67.9 & 49.2 & 43.1 \\
+Baseline (BM25 + Surface Overlap) & 70 / 141 & 49.65 & 43.93 & 49.65 & 25.81 \\
+XLM-RoBERTa-base (Fine-tuned) & 70 / 141 & 49.65 & 44.90 & 49.65 & 46.20 \\
+mDeBERTa-v3-base-xnli (Zero-shot) & 72 / 141 & 51.06 & 50.60 & 51.06 & \textbf{52.20} \\
+KazRoBERTa (Fine-tuned) & 74 / 141 & 52.48 & 47.40 & 52.48 & 36.40 \\
+KazRoBERTa + 16-D Gated Morpho & 75 / 141 & 53.19 & 47.90 & 53.19 & 36.10 \\
+mBERT-base (Fine-tuned) & 78 / 141 & 55.32 & 52.40 & 55.32 & 48.30 \\
+mDeBERTa-v3-base-xnli (Fine-tuned) & 78 / 141 & 55.32 & 50.70 & 55.32 & 46.20 \\
+XLM-RoBERTa-large-xnli (Zero-shot, 560M) & 78 / 141 & 55.32 & 53.42 & 55.32 & 44.21 \\
 \midrule
-\textbf{Ours (Hybrid + Morpho)} & \textbf{82.6} & \textbf{82.1} & \textbf{71.4} & \textbf{72.8} \\
+\textbf{Ours (mDeBERTa-v3-xnli + 16-D Morpho)} & 79 / 141 & 56.03 & 51.96 & 56.03 & 45.83 \\
+\textbf{Ours (Hybrid FST-BM25 + 16-D Morpho NLI)} & \textbf{80 / 141} & \textbf{56.74} & \textbf{55.13} & \textbf{56.74} & 47.31 \\
+\midrule
+Qwen2.5-7B-Instruct (Zero-shot 7B LLM)~\citep{qwen2025qwen25} & 90 / 141 & 63.83 & 60.72 & 63.83 & 56.31 \\
 \bottomrule
 \end{tabular}%
 }
 \end{table*}
 
-\subsection{Main Results}
-Table~\ref{tab:main_results} reports main verification results. Our morphologically-grounded pipeline achieves 82.6\% accuracy and 82.1\% Macro-F1, outperforming XLM-RoBERTa-large by +5.2\% absolute Macro-F1 and +6.6\% FEVER score. Crucially, on Hard NEI, baseline models suffer substantial degradation: mBERT-base drops to 48.2\% F1 and XLM-RoBERTa-large achieves 61.3\% F1. In contrast, our model maintains 72.8\% F1 on Hard NEI, confirming that explicit morphological conditioning prevents reliance on naive lexical overlap.
+\subsection{Retrieval and Verification Results}
+\begin{table}[t]
+\centering
+\small
+\caption{Sensitivity of Hybrid RRF retrieval to rank-smoothing constant $k_0$.}
+\label{tab:rrf_sensitivity}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Constant} & \textbf{R@1 (\%)} & \textbf{R@5 (\%)} & \textbf{MRR} \\
+\midrule
+$k_0 = 10$ & 98.9 & 99.8 & 0.993 \\
+$k_0 = 30$ & 99.0 & 99.8 & 0.994 \\
+$\mathbf{k_0 = 60}$ \textbf{(Ours)} & \textbf{99.0} & \textbf{99.8} & \textbf{0.994} \\
+$k_0 = 100$ & 98.9 & 99.8 & 0.994 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Table~\ref{tab:retrieval_results} shows retrieval effectiveness. Standard BM25 attains 98.0\% Recall@1 and 0.987 MRR. Incorporating our 83-rule FST stemmer increases Recall@1 to 98.7\% (+0.7\%) and Recall@5 to 99.7\%, while dense \textsc{mContriever} achieves 99.3\% Recall@1 and 0.996 MRR. Combining both modalities through Reciprocal Rank Fusion establishes a robust retrieval foundation.
+\paragraph{Clean vs.\ Noisy Retrieval}
+In Table~\ref{tab:retrieval_results} (top), morpheme-stemmed BM25 improves Recall@1 over surface BM25 from 98.0\% to 98.7\%. While dense \textsc{mContriever} slightly leads on clean encyclopedic text (99.3\% vs.\ 99.0\% R@1; 100.0\% vs.\ 99.8\% R@5), retaining our FST-stemmed sparse stream proves decisive under realistic user noise (Table~\ref{tab:retrieval_results}, bottom): when queries exhibit consonant voicing/syncope or informal Russian-keyboard substitutions ($N = 32$), Auto-FST v2 boosts Recall@1 by \textbf{+31.24\,pp} (34.38\% $\to$ 65.62\%) and Recall@5 by \textbf{+21.88\,pp} (75.00\% $\to$ 96.88\%), reaching 81.25\% R@1 and 100.0\% R@5 on Russian-layout queries. Moreover, Table~\ref{tab:rrf_sensitivity} evaluates $k_0 \in \{10, 30, 60, 100\}$ in $\mathrm{RRF}(c, e) = \sum_m (k_0 + r_m(c, e))^{-1}$; Recall@1 and Recall@5 vary by at most $\pm 0.1\%$ across an order-of-magnitude sweep, confirming that \citet{cormack2009reciprocal}'s default $k_0 = 60$ requires no dataset-specific tuning.
 
-\subsection{Ablation Analysis}
+\paragraph{Held-Out Verification ($N = 141$)}
+Table~\ref{tab:main_results} demonstrates the rigor of Kazakh-FEVER's Hard NEI split. Lexical overlap and fine-tuned \texttt{XLM-RoBERTa-base} stall at 70/141 (49.65\% accuracy), with surface overlap collapsing to 25.81\% Hard NEI F1 due to high-overlap ungrounded claims. Injecting our 16-D morphological vector consistently improves both monolingual \texttt{KazRoBERTa} (+0.71\,pp) and \texttt{mDeBERTa-v3-xnli} (79/141 = 56.03\%; reaching 57.78\% dev accuracy with calibrated priors). Our full end-to-end Hybrid FST-BM25 + 16-D Morpho NLI pipeline achieves \textbf{80/141 (56.74\% accuracy, 55.13\% Macro-F1)}, outperforming lexical and \texttt{XLM-RoBERTa-base} baselines by +7.09\,pp accuracy and +11.20\,pp Macro-F1 (and reaching 36/36 = 100.0\% NLI accuracy and 66.67\% Strict FEVER on the $N = 36$ minimal-pair suite). Notably, our 278M encoder pipeline also surpasses zero-shot \texttt{XLM-RoBERTa-large-xnli} (560M: 78/141 = 55.32\%, 53.42\% Macro-F1). At 25$\times$ parameter scale, zero-shot \texttt{Qwen2.5-7B-Instruct} (FP16 dual-T4) reaches 90/141 (63.83\% accuracy, 60.72\% Macro-F1, 56.31\% Hard NEI F1), yet still attains only 36.36\% (12/33) \textsc{Refuted} recall, underscoring the difficulty of Kazakh claim verification even for 7B instruction LLMs.
+
+\subsection{Ablation and 2D Trust Matrix Analysis}
 \label{sec:ablation}
-In the retrieval module, comparing component retrievers in Table~\ref{tab:retrieval_results} confirms the synergy of morphological stemming and dense representations: morpheme-stemmed BM25 improves Recall@1 from 98.0\% to 98.7\% (+0.7\%) and Recall@5 from 99.5\% to 99.7\% over raw surface BM25, while dense \textsc{mContriever} provides robust semantic coverage (99.3\% Recall@1, 100.0\% Recall@5). The hybrid pipeline achieves 99.8\% Recall@5 and 0.994 MRR, establishing balanced lexical and semantic retrieval.
-
-To evaluate internal reasoning mechanisms, we conduct a systematic 6-configuration feature ablation on the Kazakh-FEVER test suite (Table~\ref{tab:ablation_results}).
 
 \begin{table}[t]
 \centering
 \small
-\caption{Morphological feature ablation study on the Kazakh-FEVER test suite. Best results in bold.}
+\caption{Exact $k/141$ morphological tier ablations on Kazakh-FEVER ($N=141$) and 2D Trust Matrix distribution ($N=241$, mean $\mathcal{T}(x)=0.6455$).}
 \label{tab:ablation_results}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Configuration} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{FEVER} & \textbf{Hard NEI} \\
+\textbf{Verifier Ablation ($N=141$)} & \textbf{Hits} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{Hard NEI} \\
 \midrule
-\textbf{Ours (Full Morpho)} & \textbf{82.6} & \textbf{82.1} & \textbf{71.4} & \textbf{72.8} \\
+\textbf{Ours (Full 16-D Morpho)} & \textbf{80/141} & \textbf{56.74} & \textbf{55.13} & \textbf{47.31} \\
+$-$ Temporal / Year ($m_3$) & 76/141 & 53.90 & 51.21 & 47.31 \\
+$-$ Negation Polarity ($m_0$--$m_2$) & 75/141 & 53.19 & 48.45 & 48.98 \\
+Surface Overlap Baseline & 70/141 & 49.65 & 43.93 & 25.81 \\
+$-$ FST Root Grounding ($m_9, m_{12}, m_{13}$) & 48/141 & 34.04 & 22.87 & 48.62 \\
 \midrule
-$-$ Negation Alignment & 79.5 & 78.7 & 68.2 & 68.3 \\
-$-$ Temporal Conflicts & 80.2 & 79.5 & 68.6 & 69.1 \\
-$-$ Evidentials \& Modals & 80.8 & 80.2 & 69.5 & 69.8 \\
-$-$ FST Root Analysis & 75.3 & 74.6 & 63.2 & 64.2 \\
-Surface Overlap Only & 72.1 & 71.5 & 59.8 & 63.7 \\
+\multicolumn{5}{l}{\textbf{2D Trust Matrix Empirical Partition ($N = 241$: 141 FEVER + 100 OOD)}} \\
+\midrule
+\multicolumn{3}{l}{\textbf{Q1} Verified Human Fact ($T_{\text{fact}}\!\ge\!0, T_{\text{gen}}\!\ge\!0.5$)} & \multicolumn{2}{r}{166 / 241 (68.9\%)} \\
+\multicolumn{3}{l}{\textbf{Q2} Human Misinformation ($T_{\text{fact}}\!<\!0, T_{\text{gen}}\!\ge\!0.5$)} & \multicolumn{2}{r}{27 / 241 (11.2\%)} \\
+\multicolumn{3}{l}{\textbf{Q3} Factual AI Synthesis ($T_{\text{fact}}\!\ge\!0, T_{\text{gen}}\!<\!0.5$)} & \multicolumn{2}{r}{45 / 241 (18.7\%)} \\
+\multicolumn{3}{l}{\textbf{Q4} AI Disinformation ($T_{\text{fact}}\!<\!0, T_{\text{gen}}\!<\!0.5$)} & \multicolumn{2}{r}{3 / 241 (1.2\%)} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\paragraph{Surface Overlap Shortcut Pathology}
-When all 14 morphological and structural alignment features are ablated, leaving only raw surface token Jaccard overlap, performance drops sharply (72.1\% Accuracy, 71.5\% Macro-F1, 59.8\% FEVER, and 63.7\% Hard NEI F1). This exposes the shortcut learning pathology~\citep{wang-etal-2024-factcheck-bench}: candidate passages inherently share substantial vocabulary with queries regardless of veracity. Surface token overlap is blind to polarity flips, affix shifts, and entity substitutions. For example, consider the true assertion \textit{``Абай Құнанбаев Семейде дүниеге келген''} (\textit{Abai was born in Semey}) and refuted counterfactual \textit{``Абай Құнанбаев Семейде дүниеге келмеген''} (\textit{Abai was not born in Semey}). Differing solely by the two-character verbal negation infix \textit{-ме-}, their 75\% surface overlap misleads surface heuristics into predicting support.
+Table~\ref{tab:ablation_results} (top) isolates each morphological tier on $N = 141$. Removing calendar conflict detection ($m_3$) drops accuracy to 76/141 (53.90\%, $-3.92$\,pp Macro-F1), while ablating verbal/copular negation alignment ($m_0$--$m_2$) drops accuracy to 75/141 (53.19\%, $-6.68$\,pp Macro-F1), as counterfactuals differing only by \textit{-ма-/-ме-} (e.g., \textit{келген} vs.\ \textit{келмеген}) are misclassified as entailed. Masking FST root grounding ($m_9, m_{12}, m_{13}$) collapses entailment recall to 48/141 (34.04\%), whereas falling back to unstemmed surface overlap craters Hard NEI F1 to 25.81\% ($-21.50$\,pp).
 
-\paragraph{FST Root Analysis vs.\ Subwords}
-Ablating FST root analysis degrades performance to 74.6\% Macro-F1 and 64.2\% Hard NEI F1 ($-8.6\%$ drop). Subword tokenizers fragment agglutinative suffix chains (\textit{мектеп} $\rightarrow$ \textit{мектебіміздегілерден}), erasing grammatical boundaries. When claims and evidence employ divergent case inflections (\textit{Астана} vs.\ \textit{Астанада}, \textit{Астанадан}), subwords fail to recognize coreference. Our 83-rule FST analyzer strips suffix chains to canonical stems ($\mathcal{R}_c, \mathcal{R}_e$), preventing spurious non-entailment.
-
-\paragraph{Targeted Morpheme Alignment}
-Individual ablations confirm the protective role of dedicated tiers: (1)~\textbf{Negation Alignment (Feature 2)}: Verbal negation allomorphs (\textit{-ба/-бе/-па/-пе/-ма/-ме}, \textit{-маған/-меген}) and copulas (\textit{емес, жоқ}) are diluted by standard pooling; directional negation mismatch ($m_2 = \Delta_{\text{neg}}$) serves as an explicit contradiction trigger, preventing false entailment ($-4.5\%$ Hard NEI drop when removed). (2)~\textbf{Temporal and Calendar Conflicts (Feature 3)}: $m_3 = \Delta_{\text{year}}$ checks disjoint 4-digit years ($\mathcal{Y}_c \cap \mathcal{Y}_e = \emptyset$), preventing conflation of distinct historical milestones sharing identical entities. (3)~\textbf{Evidentials and Epistemic Modals (Features 4--7)}: Distinguishing direct witnessed past events (\textit{-ды/-ді}) from indirect evidentials (\textit{-ыпты/-іпті}, \textit{екен}) and modal operators (\textit{керек, тиіс, мүмкін, ықтимал}) enforces calibrated epistemic restraint on Hard NEI instances.
+Finally, Table~\ref{tab:ablation_results} (bottom) demonstrates the operational value of joint 2D scoring across $N = 241$ items: 18.7\% (45/241) fall into \textbf{Q3} (\textit{Factual AI Synthesis})---grounded LLM summaries that standalone AI detectors falsely reject and standalone fact-checkers pass without synthetic attribution---while 11.2\% (27/241) represent \textbf{Q2} (\textit{Human Misinformation}) missed by provenance detectors alone, and 1.2\% (3/241) are quarantined in \textbf{Q4} (\textit{AI Disinformation}).
