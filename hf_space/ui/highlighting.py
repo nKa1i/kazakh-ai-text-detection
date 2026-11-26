@@ -1615,16 +1615,16 @@ def render_2d_trust_matrix_plane(
         quad_name_en = "Human Misinformation"
         quad_name_kz = "Адам қателігі"
         point_color = "#f43f5e"
-    elif "Q3" in raw_quad or "Disinformation" in raw_quad or "дезинформация" in raw_quad:
+    elif "Q3" in raw_quad or "Accurate AI" in raw_quad or "Нақты AI" in raw_quad:
         quad_code = "Q3"
-        quad_name_en = "Hallucinatory AI Disinformation"
-        quad_name_kz = "AI дезинформациясы"
-        point_color = "#f59e0b"
-    elif "Q4" in raw_quad or "Accurate AI" in raw_quad or "Нақты AI" in raw_quad:
-        quad_code = "Q4"
         quad_name_en = "Accurate AI Synthesis"
         quad_name_kz = "Нақты AI синтезі"
         point_color = "#0ea5e9"
+    elif "Q4" in raw_quad or "Disinformation" in raw_quad or "дезинформация" in raw_quad:
+        quad_code = "Q4"
+        quad_name_en = "Hallucinatory AI Disinformation"
+        quad_name_kz = "AI дезинформациясы"
+        point_color = "#f59e0b"
     else:
         if t_fact_clamped > 0.0 and t_gen_clamped >= 0.5:
             quad_code = "Q1"
@@ -1636,16 +1636,16 @@ def render_2d_trust_matrix_plane(
             quad_name_en = "Human Misinformation"
             quad_name_kz = "Адам қателігі"
             point_color = "#f43f5e"
-        elif t_fact_clamped <= 0.0 and t_gen_clamped < 0.5:
+        elif t_fact_clamped > 0.0 and t_gen_clamped < 0.5:
             quad_code = "Q3"
-            quad_name_en = "Hallucinatory AI Disinformation"
-            quad_name_kz = "AI дезинформациясы"
-            point_color = "#f59e0b"
-        else:
-            quad_code = "Q4"
             quad_name_en = "Accurate AI Synthesis"
             quad_name_kz = "Нақты AI синтезі"
             point_color = "#0ea5e9"
+        else:
+            quad_code = "Q4"
+            quad_name_en = "Hallucinatory AI Disinformation"
+            quad_name_kz = "AI дезинформациясы"
+            point_color = "#f59e0b"
 
     safe_raw_quad = html.escape(raw_quad, quote=True)
     safe_quad_code = html.escape(quad_code, quote=True)
@@ -1663,10 +1663,10 @@ def render_2d_trust_matrix_plane(
         q1_sub = "Verified Human Fact"
         q2_label = "Q2: Адам қателігі"
         q2_sub = "Human Misinformation"
-        q3_label = "Q3: AI дезинформация"
-        q3_sub = "Hallucinatory AI Disinformation"
-        q4_label = "Q4: Нақты AI синтезі"
-        q4_sub = "Accurate AI Synthesis"
+        q3_label = "Q3: Нақты AI синтезі"
+        q3_sub = "Accurate AI Synthesis"
+        q4_label = "Q4: AI дезинформация"
+        q4_sub = "Hallucinatory AI Disinformation"
 
         x_title = "Деректік ақиқаттық (T_fact) →"
         y_title = "↑ Адам жазған / AI қаупі (T_gen)"
@@ -1683,10 +1683,10 @@ def render_2d_trust_matrix_plane(
         q1_sub = "High Veracity · Human Style"
         q2_label = "Q2: Human Misinformation"
         q2_sub = "Low Veracity · Human Style"
-        q3_label = "Q3: Hallucinatory AI Disinformation"
-        q3_sub = "Low Veracity · AI Disinformation"
-        q4_label = "Q4: Accurate AI Synthesis"
-        q4_sub = "High Veracity · AI Generated"
+        q3_label = "Q3: Accurate AI Synthesis"
+        q3_sub = "High Veracity · AI Generated"
+        q4_label = "Q4: Hallucinatory AI Disinformation"
+        q4_sub = "Low Veracity · AI Disinformation"
 
         x_title = "Factual Veracity (T_fact) →"
         y_title = "↑ Human Origin vs AI Risk (T_gen)"
@@ -1723,15 +1723,15 @@ def render_2d_trust_matrix_plane(
         f'  <text x="120" y="95" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb7185">{q2_label}</text>\n'
         f'  <text x="120" y="112" text-anchor="middle" font-size="8.5" fill="#fecdd3">{q2_sub}</text>\n'
         f'\n'
-        f'  <!-- Bottom-Left: Q3 Hallucinatory AI Disinformation -->\n'
-        f'  <rect x="40" y="160" width="160" height="100" fill="#451a03" fill-opacity="{0.7 if quad_code == "Q3" else 0.25}" stroke="{"#f59e0b" if quad_code == "Q3" else "#78350f"}" stroke-width="{"2.5" if quad_code == "Q3" else "1"}"/>\n'
-        f'  <text x="120" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fbbf24">{q3_label}</text>\n'
-        f'  <text x="120" y="232" text-anchor="middle" font-size="8.5" fill="#fde68a">{q3_sub}</text>\n'
+        f'  <!-- Bottom-Left: Q4 Hallucinatory AI Disinformation -->\n'
+        f'  <rect x="40" y="160" width="160" height="100" fill="#451a03" fill-opacity="{0.7 if quad_code == "Q4" else 0.25}" stroke="{"#f59e0b" if quad_code == "Q4" else "#78350f"}" stroke-width="{"2.5" if quad_code == "Q4" else "1"}"/>\n'
+        f'  <text x="120" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fbbf24">{q4_label}</text>\n'
+        f'  <text x="120" y="232" text-anchor="middle" font-size="8.5" fill="#fde68a">{q4_sub}</text>\n'
         f'\n'
-        f'  <!-- Bottom-Right: Q4 Accurate AI Synthesis -->\n'
-        f'  <rect x="200" y="160" width="160" height="100" fill="#082f49" fill-opacity="{0.7 if quad_code == "Q4" else 0.25}" stroke="{"#0ea5e9" if quad_code == "Q4" else "#0369a1"}" stroke-width="{"2.5" if quad_code == "Q4" else "1"}"/>\n'
-        f'  <text x="280" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#38bdf8">{q4_label}</text>\n'
-        f'  <text x="280" y="232" text-anchor="middle" font-size="8.5" fill="#bae6fd">{q4_sub}</text>\n'
+        f'  <!-- Bottom-Right: Q3 Accurate AI Synthesis -->\n'
+        f'  <rect x="200" y="160" width="160" height="100" fill="#082f49" fill-opacity="{0.7 if quad_code == "Q3" else 0.25}" stroke="{"#0ea5e9" if quad_code == "Q3" else "#0369a1"}" stroke-width="{"2.5" if quad_code == "Q3" else "1"}"/>\n'
+        f'  <text x="280" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#38bdf8">{q3_label}</text>\n'
+        f'  <text x="280" y="232" text-anchor="middle" font-size="8.5" fill="#bae6fd">{q3_sub}</text>\n'
         f'\n'
         f'  <!-- Center Crosshairs: Vertical at X=200 (T_fact=0.0), Horizontal at Y=160 (T_gen=0.5) -->\n'
         f'  <line x1="200" y1="60" x2="200" y2="260" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>\n'

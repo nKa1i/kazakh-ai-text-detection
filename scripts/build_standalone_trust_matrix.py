@@ -19,9 +19,9 @@ tikz_standalone = r"""\documentclass[tikz,border=2pt]{standalone}
 \fill[teal!12] (0, 0.5) rectangle (1.0, 1.0);
 % Q2: Upper-Left (Amber/Orange)
 \fill[orange!12] (-1.0, 0.5) rectangle (0, 1.0);
-% Q3: Lower-Left (Crimson/Red)
+% Q4: Lower-Left (Crimson/Red)
 \fill[red!12] (-1.0, 0) rectangle (0, 0.5);
-% Q4: Lower-Right (Cyan/Blue)
+% Q3: Lower-Right (Cyan/Blue)
 \fill[cyan!12] (0, 0) rectangle (1.0, 0.5);
 
 % 2. Subtle Grid
@@ -67,15 +67,15 @@ tikz_standalone = r"""\documentclass[tikz,border=2pt]{standalone}
     \textbf{\fontsize{6.2pt}{7.2pt}\selectfont\color{orange!80!black}Human Misinformation}
 };
 
-% Q3: Lower-Left (centered at (-0.50, 0.36))
+% Q4: Lower-Left (centered at (-0.50, 0.36))
 \node[align=center] at (-0.50, 0.36) {
-    \textbf{\fontsize{7pt}{8pt}\selectfont\color{red!90!black}Quadrant III}\\[1.5pt]
-    \textbf{\fontsize{6.2pt}{7.2pt}\selectfont\color{red!80!black}AI Hallucination}
+    \textbf{\fontsize{7pt}{8pt}\selectfont\color{red!90!black}Quadrant IV}\\[1.5pt]
+    \textbf{\fontsize{6.2pt}{7.2pt}\selectfont\color{red!80!black}AI Disinformation}
 };
 
-% Q4: Lower-Right (centered at (0.50, 0.36))
+% Q3: Lower-Right (centered at (0.50, 0.36))
 \node[align=center] at (0.50, 0.36) {
-    \textbf{\fontsize{7pt}{8pt}\selectfont\color{cyan!90!black}Quadrant IV}\\[1.5pt]
+    \textbf{\fontsize{7pt}{8pt}\selectfont\color{cyan!90!black}Quadrant III}\\[1.5pt]
     \textbf{\fontsize{6.2pt}{7.2pt}\selectfont\color{cyan!80!black}Accurate AI Synthesis}
 };
 
@@ -88,11 +88,11 @@ tikz_standalone = r"""\documentclass[tikz,border=2pt]{standalone}
 \filldraw[orange!90!black] (-0.85, 0.88) circle (1.8pt);
 \node[right=3pt, font=\fontsize{5.2pt}{6pt}\selectfont\bfseries, text=orange!95!black] at (-0.85, 0.88) {Abai (1890s)};
 
-% Sample 3: Q3 (Synthetic Disinfo) at (-0.85, 0.14)
+% Sample 3: Q4 (Synthetic Disinfo) at (-0.85, 0.14)
 \filldraw[red!90!black] (-0.85, 0.14) circle (1.8pt);
 \node[right=3pt, font=\fontsize{5.2pt}{6pt}\selectfont\bfseries, text=red!90!black] at (-0.85, 0.14) {Synthetic Disinfo};
 
-% Sample 4: Q4 (Qwen Summary) at (0.85, 0.14)
+% Sample 4: Q3 (Qwen Summary) at (0.85, 0.14)
 \filldraw[cyan!90!black] (0.85, 0.14) circle (1.8pt);
 \node[left=3pt, font=\fontsize{5.2pt}{6pt}\selectfont\bfseries, text=cyan!90!black] at (0.85, 0.14) {Qwen-2.5 Summary};
 

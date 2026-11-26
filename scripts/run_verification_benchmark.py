@@ -110,8 +110,8 @@ def compute_trust_matrix_quadrants(
     Quadrant Definitions:
         - Q1 (Verified Human Truth):     T_fact >= threshold_fact and p_ai < threshold_ai
         - Q2 (Plausible Human Rumor):    T_fact < threshold_fact  and p_ai < threshold_ai
-        - Q3 (Hallucinated AI Output):   T_fact >= threshold_fact and p_ai >= threshold_ai
-        - Q4 (Coordinated AI Disinfo):   T_fact < threshold_fact  and p_ai >= threshold_ai
+        - Q3 (Factual AI Synthesis):     T_fact >= threshold_fact and p_ai >= threshold_ai
+        - Q4 (Hallucinatory AI Disinfo): T_fact < threshold_fact  and p_ai >= threshold_ai
 
     Continuous Composite Trust Score:
         T(x) = sqrt(0.5 * (max(0, T_fact)^2 + T_gen^2))
