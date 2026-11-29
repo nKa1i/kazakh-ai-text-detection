@@ -81,6 +81,9 @@ papers/**/*.blg
 papers/**/*.log
 papers/**/*.out
 papers/**/*.pdf
+!papers/**/figures/*.pdf
+papers/**/figures/*_standalone.pdf
+!proposal/figures/*.pdf
 thesis/**/*.aux
 thesis/**/*.bbl
 thesis/**/*.blg
@@ -107,4 +110,36 @@ presentation/*.out
 presentation/*.snm
 presentation/*.toc
 presentation/*.log
+
+# Agent, skill, local rule & session hygiene (never commit)
+.agents/
+.agent/
+_agents/
+_agent/
+.claude/
+.cursor/
+.gemini/
+**/SKILL.md
+GEMINI.md
+AGENTS.md
+plans/
+specs/
+docs/reports/
+RESEARCH_NOTES.md
+thesis_presentation_*speaker_notes*.md
+**/*Rebuttal*
+**/*rebuttal*
+data/threads_staged/
+
+# Obsolete local-only advisor/brain-mirror tests
+tests/test_presentation_speaker_notes.py
+tests/test_presentation_verification_checklist.py
+tests/test_publication_strategy.py
+
+# Logs and compiled non-figure manuscripts/decks
+**/*.log
+aist2026/*.pdf
+aist2026/*.docx
+presentation/*.pdf
+proposal/main.pdf
 
