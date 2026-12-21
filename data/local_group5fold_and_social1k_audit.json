@@ -1,0 +1,355 @@
+{
+  "group_5fold_offline_baselines": {
+    "Baseline (Surface Overlap Only)": {
+      "n_total": 914,
+      "correct": 301,
+      "hits": "301/914",
+      "accuracy": 32.93,
+      "acc_ci95": [
+        29.98,
+        36.0
+      ],
+      "macro_f1": 16.79,
+      "hard_nei_f1": 49.46,
+      "refuted_recall": 0.45,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 393
+        },
+        "REFUTES": {
+          "precision": 50.0,
+          "recall": 0.45,
+          "f1": 0.9,
+          "support": 220
+        },
+        "NOT_ENOUGH_INFO": {
+          "precision": 32.89,
+          "recall": 99.67,
+          "f1": 49.46,
+          "support": 301
+        }
+      },
+      "by_subtype": {
+        "causal_anchoring": {
+          "n": 2,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "evidential_modal": {
+          "n": 41,
+          "correct": 16,
+          "accuracy": 39.02
+        },
+        "lexical_entity_paraphrase": {
+          "n": 677,
+          "correct": 196,
+          "accuracy": 28.95
+        },
+        "negation_polarity": {
+          "n": 85,
+          "correct": 32,
+          "accuracy": 37.65
+        },
+        "quantifier_scope": {
+          "n": 12,
+          "correct": 6,
+          "accuracy": 50.0
+        },
+        "temporal_numerical": {
+          "n": 97,
+          "correct": 51,
+          "accuracy": 52.58
+        }
+      }
+    },
+    "Ours (16-D Morpho Heuristic NLI)": {
+      "n_total": 914,
+      "correct": 458,
+      "hits": "458/914",
+      "accuracy": 50.11,
+      "acc_ci95": [
+        46.83,
+        53.39
+      ],
+      "macro_f1": 46.31,
+      "hard_nei_f1": 47.61,
+      "refuted_recall": 24.09,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 62.44,
+          "recall": 61.32,
+          "f1": 61.87,
+          "support": 393
+        },
+        "REFUTES": {
+          "precision": 37.86,
+          "recall": 24.09,
+          "f1": 29.44,
+          "support": 220
+        },
+        "NOT_ENOUGH_INFO": {
+          "precision": 42.27,
+          "recall": 54.49,
+          "f1": 47.61,
+          "support": 301
+        }
+      },
+      "by_subtype": {
+        "causal_anchoring": {
+          "n": 2,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "evidential_modal": {
+          "n": 41,
+          "correct": 15,
+          "accuracy": 36.59
+        },
+        "lexical_entity_paraphrase": {
+          "n": 677,
+          "correct": 352,
+          "accuracy": 51.99
+        },
+        "negation_polarity": {
+          "n": 85,
+          "correct": 33,
+          "accuracy": 38.82
+        },
+        "quantifier_scope": {
+          "n": 12,
+          "correct": 7,
+          "accuracy": 58.33
+        },
+        "temporal_numerical": {
+          "n": 97,
+          "correct": 51,
+          "accuracy": 52.58
+        }
+      }
+    },
+    "Ours (16-D Morpho LogReg, 5-Fold CV)": {
+      "n_total": 914,
+      "correct": 489,
+      "hits": "489/914",
+      "accuracy": 53.5,
+      "acc_ci95": [
+        50.33,
+        56.67
+      ],
+      "macro_f1": 50.76,
+      "hard_nei_f1": 45.44,
+      "refuted_recall": 39.55,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 61.36,
+          "recall": 68.7,
+          "f1": 64.83,
+          "support": 393
+        },
+        "REFUTES": {
+          "precision": 44.85,
+          "recall": 39.55,
+          "f1": 42.03,
+          "support": 220
+        },
+        "NOT_ENOUGH_INFO": {
+          "precision": 47.14,
+          "recall": 43.85,
+          "f1": 45.44,
+          "support": 301
+        }
+      },
+      "by_subtype": {
+        "causal_anchoring": {
+          "n": 2,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "evidential_modal": {
+          "n": 41,
+          "correct": 13,
+          "accuracy": 31.71
+        },
+        "lexical_entity_paraphrase": {
+          "n": 677,
+          "correct": 367,
+          "accuracy": 54.21
+        },
+        "negation_polarity": {
+          "n": 85,
+          "correct": 51,
+          "accuracy": 60.0
+        },
+        "quantifier_scope": {
+          "n": 12,
+          "correct": 6,
+          "accuracy": 50.0
+        },
+        "temporal_numerical": {
+          "n": 97,
+          "correct": 52,
+          "accuracy": 53.61
+        }
+      }
+    },
+    "Ours (16-D Morpho GBDT, 5-Fold CV)": {
+      "n_total": 914,
+      "correct": 510,
+      "hits": "510/914",
+      "accuracy": 55.8,
+      "acc_ci95": [
+        52.52,
+        59.08
+      ],
+      "macro_f1": 52.56,
+      "hard_nei_f1": 49.92,
+      "refuted_recall": 33.18,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 62.33,
+          "recall": 70.74,
+          "f1": 66.27,
+          "support": 393
+        },
+        "REFUTES": {
+          "precision": 55.3,
+          "recall": 33.18,
+          "f1": 41.48,
+          "support": 220
+        },
+        "NOT_ENOUGH_INFO": {
+          "precision": 47.32,
+          "recall": 52.82,
+          "f1": 49.92,
+          "support": 301
+        }
+      },
+      "by_subtype": {
+        "causal_anchoring": {
+          "n": 2,
+          "correct": 1,
+          "accuracy": 50.0
+        },
+        "evidential_modal": {
+          "n": 41,
+          "correct": 15,
+          "accuracy": 36.59
+        },
+        "lexical_entity_paraphrase": {
+          "n": 677,
+          "correct": 377,
+          "accuracy": 55.69
+        },
+        "negation_polarity": {
+          "n": 85,
+          "correct": 48,
+          "accuracy": 56.47
+        },
+        "quantifier_scope": {
+          "n": 12,
+          "correct": 5,
+          "accuracy": 41.67
+        },
+        "temporal_numerical": {
+          "n": 97,
+          "correct": 64,
+          "accuracy": 65.98
+        }
+      }
+    }
+  },
+  "mcnemar_offline": {
+    "morpho_heur_vs_surface": {
+      "a_only": 293,
+      "b_only": 136,
+      "p_value": 0.0
+    },
+    "morpho_gbdt_vs_surface": {
+      "a_only": 351,
+      "b_only": 142,
+      "p_value": 0.0
+    }
+  },
+  "social_media_1k_audit": {
+    "n_total": 1000,
+    "label_counts": {
+      "ai": 1000
+    },
+    "detector_class": "ONNXDualStreamDetector",
+    "ai_recall_at_0_5_pct": 90.6,
+    "mean_p_ai": 0.861,
+    "fst_morpho_coverage_pct": 100.0,
+    "by_platform": {
+      "instagram": {
+        "n": 198,
+        "mean_p_ai": 0.8501,
+        "detected_ai_pct": 89.9
+      },
+      "telegram": {
+        "n": 204,
+        "mean_p_ai": 0.8463,
+        "detected_ai_pct": 90.69
+      },
+      "tiktok": {
+        "n": 199,
+        "mean_p_ai": 0.8818,
+        "detected_ai_pct": 92.96
+      },
+      "twitter": {
+        "n": 199,
+        "mean_p_ai": 0.8555,
+        "detected_ai_pct": 89.45
+      },
+      "vk": {
+        "n": 200,
+        "mean_p_ai": 0.8716,
+        "detected_ai_pct": 90.0
+      }
+    },
+    "by_persona": {
+      "casual_chat": {
+        "n": 125,
+        "mean_p_ai": 0.8382,
+        "detected_ai_pct": 86.4
+      },
+      "consumer": {
+        "n": 124,
+        "mean_p_ai": 0.8804,
+        "detected_ai_pct": 94.35
+      },
+      "entrepreneur": {
+        "n": 124,
+        "mean_p_ai": 0.8819,
+        "detected_ai_pct": 93.55
+      },
+      "gamer": {
+        "n": 124,
+        "mean_p_ai": 0.8624,
+        "detected_ai_pct": 89.52
+      },
+      "news_commenter": {
+        "n": 126,
+        "mean_p_ai": 0.8438,
+        "detected_ai_pct": 88.89
+      },
+      "sports_fan": {
+        "n": 125,
+        "mean_p_ai": 0.8116,
+        "detected_ai_pct": 86.4
+      },
+      "student": {
+        "n": 126,
+        "mean_p_ai": 0.8651,
+        "detected_ai_pct": 90.48
+      },
+      "tech_enthusiast": {
+        "n": 126,
+        "mean_p_ai": 0.9047,
+        "detected_ai_pct": 95.24
+      }
+    }
+  }
+}

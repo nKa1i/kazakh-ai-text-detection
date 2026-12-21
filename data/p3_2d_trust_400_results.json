@@ -1,0 +1,226 @@
+{
+  "n_total": 400,
+  "source": "KazAI-Bench v2 Held-Out Test (200 Human + 200 Multi-Family AI across 6 domains)",
+  "quadrant_counts": {
+    "Q1": 100,
+    "Q2": 100,
+    "Q3": 100,
+    "Q4": 100
+  },
+  "axis_diagnostics": {
+    "ai_detector_auroc": 0.9253,
+    "mean_p_ai_human": 0.1458,
+    "mean_p_ai_ai": 0.8128,
+    "veracity_acc_morpho_fst_pct": 88.0,
+    "veracity_acc_surface_pct": 50.0
+  },
+  "systems": {
+    "1D Fact-Checker Only (T_fact)": {
+      "n_total": 400,
+      "correct": 169,
+      "hits": "169/400",
+      "accuracy": 42.25,
+      "acc_ci95": [
+        37.5,
+        47.0
+      ],
+      "macro_f1": 28.18,
+      "mean_routing_cost": 0.76,
+      "per_quadrant": {
+        "Q1": {
+          "precision": 38.12,
+          "recall": 77.0,
+          "f1": 50.99,
+          "support": 100
+        },
+        "Q2": {
+          "precision": 46.46,
+          "recall": 92.0,
+          "f1": 61.74,
+          "support": 100
+        },
+        "Q3": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        },
+        "Q4": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        }
+      }
+    },
+    "1D AI Detector Only (T_gen)": {
+      "n_total": 400,
+      "correct": 174,
+      "hits": "174/400",
+      "accuracy": 43.5,
+      "acc_ci95": [
+        38.5,
+        48.5
+      ],
+      "macro_f1": 29.0,
+      "mean_routing_cost": 1.31,
+      "per_quadrant": {
+        "Q1": {
+          "precision": 42.79,
+          "recall": 89.0,
+          "f1": 57.79,
+          "support": 100
+        },
+        "Q2": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        },
+        "Q3": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        },
+        "Q4": {
+          "precision": 44.27,
+          "recall": 85.0,
+          "f1": 58.22,
+          "support": 100
+        }
+      }
+    },
+    "Independent 2D (Surface NLI + Lexical AI)": {
+      "n_total": 400,
+      "correct": 109,
+      "hits": "109/400",
+      "accuracy": 27.25,
+      "acc_ci95": [
+        23.0,
+        31.5
+      ],
+      "macro_f1": 16.09,
+      "mean_routing_cost": 1.7275,
+      "per_quadrant": {
+        "Q1": {
+          "precision": 26.95,
+          "recall": 90.0,
+          "f1": 41.47,
+          "support": 100
+        },
+        "Q2": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        },
+        "Q3": {
+          "precision": 28.79,
+          "recall": 19.0,
+          "f1": 22.89,
+          "support": 100
+        },
+        "Q4": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        }
+      }
+    },
+    "Shared-FST 2D Trust Matrix (Ours, th=0.50)": {
+      "n_total": 400,
+      "correct": 305,
+      "hits": "305/400",
+      "accuracy": 76.25,
+      "acc_ci95": [
+        72.0,
+        80.5
+      ],
+      "macro_f1": 76.22,
+      "mean_routing_cost": 0.42,
+      "per_quadrant": {
+        "Q1": {
+          "precision": 71.43,
+          "recall": 70.0,
+          "f1": 70.71,
+          "support": 100
+        },
+        "Q2": {
+          "precision": 72.73,
+          "recall": 80.0,
+          "f1": 76.19,
+          "support": 100
+        },
+        "Q3": {
+          "precision": 79.81,
+          "recall": 83.0,
+          "f1": 81.37,
+          "support": 100
+        },
+        "Q4": {
+          "precision": 81.82,
+          "recall": 72.0,
+          "f1": 76.6,
+          "support": 100
+        }
+      }
+    },
+    "Shared-FST 2D Trust Matrix (Calibrated th=0.25)": {
+      "n_total": 400,
+      "correct": 300,
+      "hits": "300/400",
+      "accuracy": 75.0,
+      "acc_ci95": [
+        70.74,
+        79.01
+      ],
+      "macro_f1": 74.8,
+      "mean_routing_cost": 0.4325,
+      "per_quadrant": {
+        "Q1": {
+          "precision": 75.56,
+          "recall": 68.0,
+          "f1": 71.58,
+          "support": 100
+        },
+        "Q2": {
+          "precision": 73.12,
+          "recall": 68.0,
+          "f1": 70.47,
+          "support": 100
+        },
+        "Q3": {
+          "precision": 78.57,
+          "recall": 88.0,
+          "f1": 83.02,
+          "support": 100
+        },
+        "Q4": {
+          "precision": 72.38,
+          "recall": 76.0,
+          "f1": 74.15,
+          "support": 100
+        }
+      }
+    }
+  },
+  "mcnemar": {
+    "shared_2d_vs_1d_fact": {
+      "a_only": 155,
+      "b_only": 19,
+      "p_value": 0.0
+    },
+    "shared_2d_vs_1d_ai": {
+      "a_only": 163,
+      "b_only": 32,
+      "p_value": 0.0
+    },
+    "shared_2d_vs_indep_2d": {
+      "a_only": 226,
+      "b_only": 30,
+      "p_value": 0.0
+    }
+  }
+}

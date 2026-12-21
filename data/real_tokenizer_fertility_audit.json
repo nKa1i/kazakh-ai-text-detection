@@ -1,0 +1,726 @@
+{
+  "n_kz_claims": 914,
+  "n_en_ref": 20,
+  "n_neg_probes": 30,
+  "n_evid_probes": 20,
+  "models": {
+    "mBERT-base": {
+      "model_id": "google-bert/bert-base-multilingual-cased",
+      "kz_fertility_tw": 2.549,
+      "en_fertility_tw": 1.411,
+      "kz_vs_en_ratio": 1.81,
+      "kz_words_split_ge3_pct": 48.29,
+      "negation_affix_severed_pct": 16.7,
+      "evidential_affix_severed_pct": 100.0,
+      "mean_neg_subwords": 3.9,
+      "mean_evid_subwords": 3.75,
+      "sample_neg_splits": [
+        {
+          "word": "жазбаған",
+          "pieces": [
+            "жа",
+            "з",
+            "ба",
+            "ған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "бармаған",
+          "pieces": [
+            "бар",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келмеген",
+          "pieces": [
+            "к",
+            "ел",
+            "ме",
+            "ген"
+          ],
+          "severed": false
+        },
+        {
+          "word": "айтпаған",
+          "pieces": [
+            "ай",
+            "т",
+            "па",
+            "ған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "болмаған",
+          "pieces": [
+            "бол",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көрмеген",
+          "pieces": [
+            "к",
+            "өр",
+            "ме",
+            "ген"
+          ],
+          "severed": false
+        }
+      ],
+      "sample_evid_splits": [
+        {
+          "word": "жазыпты",
+          "pieces": [
+            "жа",
+            "зы",
+            "п",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "барыпты",
+          "pieces": [
+            "барып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "келіпті",
+          "pieces": [
+            "к",
+            "елі",
+            "пті"
+          ],
+          "severed": true
+        },
+        {
+          "word": "айтыпты",
+          "pieces": [
+            "ай",
+            "тып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "болыпты",
+          "pieces": [
+            "болып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "көріпті",
+          "pieces": [
+            "к",
+            "өр",
+            "іп",
+            "ті"
+          ],
+          "severed": true
+        }
+      ]
+    },
+    "XLM-RoBERTa-base": {
+      "model_id": "FacebookAI/xlm-roberta-base",
+      "kz_fertility_tw": 1.841,
+      "en_fertility_tw": 1.521,
+      "kz_vs_en_ratio": 1.21,
+      "kz_words_split_ge3_pct": 21.4,
+      "negation_affix_severed_pct": 26.7,
+      "evidential_affix_severed_pct": 90.0,
+      "mean_neg_subwords": 2.67,
+      "mean_evid_subwords": 2.4,
+      "sample_neg_splits": [
+        {
+          "word": "жазбаған",
+          "pieces": [
+            "жаз",
+            "ба",
+            "ған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "бармаған",
+          "pieces": [
+            "бар",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келмеген",
+          "pieces": [
+            "кел",
+            "меген"
+          ],
+          "severed": false
+        },
+        {
+          "word": "айтпаған",
+          "pieces": [
+            "айтпа",
+            "ған"
+          ],
+          "severed": true
+        },
+        {
+          "word": "болмаған",
+          "pieces": [
+            "бол",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көрмеген",
+          "pieces": [
+            "көрме",
+            "ген"
+          ],
+          "severed": true
+        }
+      ],
+      "sample_evid_splits": [
+        {
+          "word": "жазыпты",
+          "pieces": [
+            "жазып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "барыпты",
+          "pieces": [
+            "барып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "келіпті",
+          "pieces": [
+            "келіп",
+            "ті"
+          ],
+          "severed": true
+        },
+        {
+          "word": "айтыпты",
+          "pieces": [
+            "айтып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "болыпты",
+          "pieces": [
+            "болып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "көріпті",
+          "pieces": [
+            "көріп",
+            "ті"
+          ],
+          "severed": true
+        }
+      ]
+    },
+    "mDeBERTa-v3-base": {
+      "model_id": "microsoft/mdeberta-v3-base",
+      "kz_fertility_tw": 2.179,
+      "en_fertility_tw": 1.553,
+      "kz_vs_en_ratio": 1.4,
+      "kz_words_split_ge3_pct": 30.16,
+      "negation_affix_severed_pct": 26.7,
+      "evidential_affix_severed_pct": 10.0,
+      "mean_neg_subwords": 2.47,
+      "mean_evid_subwords": 2.05,
+      "sample_neg_splits": [
+        {
+          "word": "жазбаған",
+          "pieces": [
+            "ж",
+            "жазба",
+            "ған"
+          ],
+          "severed": true
+        },
+        {
+          "word": "бармаған",
+          "pieces": [
+            "бар",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келмеген",
+          "pieces": [
+            "кел",
+            "меген"
+          ],
+          "severed": false
+        },
+        {
+          "word": "айтпаған",
+          "pieces": [
+            "айт",
+            "па",
+            "ған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "болмаған",
+          "pieces": [
+            "бол",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көрмеген",
+          "pieces": [
+            "көр",
+            "меген"
+          ],
+          "severed": false
+        }
+      ],
+      "sample_evid_splits": [
+        {
+          "word": "жазыпты",
+          "pieces": [
+            "жаз",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "барыпты",
+          "pieces": [
+            "бар",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келіпті",
+          "pieces": [
+            "кел",
+            "іпті"
+          ],
+          "severed": false
+        },
+        {
+          "word": "айтыпты",
+          "pieces": [
+            "айт",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "болыпты",
+          "pieces": [
+            "бол",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көріпті",
+          "pieces": [
+            "көр",
+            "іпті"
+          ],
+          "severed": false
+        }
+      ]
+    },
+    "BGE-M3": {
+      "model_id": "BAAI/bge-m3",
+      "kz_fertility_tw": 1.841,
+      "en_fertility_tw": 1.521,
+      "kz_vs_en_ratio": 1.21,
+      "kz_words_split_ge3_pct": 21.4,
+      "negation_affix_severed_pct": 26.7,
+      "evidential_affix_severed_pct": 90.0,
+      "mean_neg_subwords": 2.67,
+      "mean_evid_subwords": 2.4,
+      "sample_neg_splits": [
+        {
+          "word": "жазбаған",
+          "pieces": [
+            "жаз",
+            "ба",
+            "ған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "бармаған",
+          "pieces": [
+            "бар",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келмеген",
+          "pieces": [
+            "кел",
+            "меген"
+          ],
+          "severed": false
+        },
+        {
+          "word": "айтпаған",
+          "pieces": [
+            "айтпа",
+            "ған"
+          ],
+          "severed": true
+        },
+        {
+          "word": "болмаған",
+          "pieces": [
+            "бол",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көрмеген",
+          "pieces": [
+            "көрме",
+            "ген"
+          ],
+          "severed": true
+        }
+      ],
+      "sample_evid_splits": [
+        {
+          "word": "жазыпты",
+          "pieces": [
+            "жазып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "барыпты",
+          "pieces": [
+            "барып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "келіпті",
+          "pieces": [
+            "келіп",
+            "ті"
+          ],
+          "severed": true
+        },
+        {
+          "word": "айтыпты",
+          "pieces": [
+            "айтып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "болыпты",
+          "pieces": [
+            "болып",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "көріпті",
+          "pieces": [
+            "көріп",
+            "ті"
+          ],
+          "severed": true
+        }
+      ]
+    },
+    "Qwen2.5-7B-Instruct": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "kz_fertility_tw": 4.56,
+      "en_fertility_tw": 1.683,
+      "kz_vs_en_ratio": 2.71,
+      "kz_words_split_ge3_pct": 88.11,
+      "negation_affix_severed_pct": 53.3,
+      "evidential_affix_severed_pct": 100.0,
+      "mean_neg_subwords": 5.37,
+      "mean_evid_subwords": 5.2,
+      "sample_neg_splits": [
+        {
+          "word": "жазбаған",
+          "pieces": [
+            "ж",
+            "аз",
+            "ба",
+            "ғ",
+            "ан"
+          ],
+          "severed": false
+        },
+        {
+          "word": "бармаған",
+          "pieces": [
+            "бар",
+            "ма",
+            "ғ",
+            "ан"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келмеген",
+          "pieces": [
+            "к",
+            "ел",
+            "м",
+            "ег",
+            "ен"
+          ],
+          "severed": true
+        },
+        {
+          "word": "айтпаған",
+          "pieces": [
+            "ай",
+            "т",
+            "па",
+            "ғ",
+            "ан"
+          ],
+          "severed": false
+        },
+        {
+          "word": "болмаған",
+          "pieces": [
+            "бол",
+            "ма",
+            "ғ",
+            "ан"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көрмеген",
+          "pieces": [
+            "к",
+            "ө",
+            "р",
+            "м",
+            "ег",
+            "ен"
+          ],
+          "severed": true
+        }
+      ],
+      "sample_evid_splits": [
+        {
+          "word": "жазыпты",
+          "pieces": [
+            "ж",
+            "аз",
+            "ы",
+            "п",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "барыпты",
+          "pieces": [
+            "бар",
+            "ы",
+            "п",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "келіпті",
+          "pieces": [
+            "к",
+            "ел",
+            "і",
+            "пт",
+            "і"
+          ],
+          "severed": true
+        },
+        {
+          "word": "айтыпты",
+          "pieces": [
+            "ай",
+            "ты",
+            "п",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "болыпты",
+          "pieces": [
+            "бол",
+            "ы",
+            "п",
+            "ты"
+          ],
+          "severed": true
+        },
+        {
+          "word": "көріпті",
+          "pieces": [
+            "к",
+            "ө",
+            "р",
+            "і",
+            "пт",
+            "і"
+          ],
+          "severed": true
+        }
+      ]
+    },
+    "KazRoBERTa": {
+      "model_id": "kz-transformers/kaz-roberta-conversational",
+      "kz_fertility_tw": 1.67,
+      "en_fertility_tw": 2.337,
+      "kz_vs_en_ratio": 0.71,
+      "kz_words_split_ge3_pct": 13.33,
+      "negation_affix_severed_pct": 23.3,
+      "evidential_affix_severed_pct": 30.0,
+      "mean_neg_subwords": 2.23,
+      "mean_evid_subwords": 2.25,
+      "sample_neg_splits": [
+        {
+          "word": "жазбаған",
+          "pieces": [
+            "жаз",
+            "баған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "бармаған",
+          "pieces": [
+            "бар",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келмеген",
+          "pieces": [
+            "кел",
+            "меген"
+          ],
+          "severed": false
+        },
+        {
+          "word": "айтпаған",
+          "pieces": [
+            "айт",
+            "паған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "болмаған",
+          "pieces": [
+            "бол",
+            "маған"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көрмеген",
+          "pieces": [
+            "көр",
+            "меген"
+          ],
+          "severed": false
+        }
+      ],
+      "sample_evid_splits": [
+        {
+          "word": "жазыпты",
+          "pieces": [
+            "жаз",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "барыпты",
+          "pieces": [
+            "бар",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "келіпті",
+          "pieces": [
+            "кел",
+            "іпті"
+          ],
+          "severed": false
+        },
+        {
+          "word": "айтыпты",
+          "pieces": [
+            "айт",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "болыпты",
+          "pieces": [
+            "бол",
+            "ыпты"
+          ],
+          "severed": false
+        },
+        {
+          "word": "көріпті",
+          "pieces": [
+            "көр",
+            "іпті"
+          ],
+          "severed": false
+        }
+      ]
+    }
+  },
+  "elapsed_sec": 38.75
+}

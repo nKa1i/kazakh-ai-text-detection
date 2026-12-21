@@ -6,100 +6,91 @@
 [![Live Demo: Hugging Face Spaces](https://img.shields.io/badge/Hugging%20Face-Live%20Spaces%20Demo-blueviolet.svg)](https://huggingface.co/spaces/nKa1i/kazakh-ai-text-detector)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-nKa1i%2Fkazakh--ai--text--detection-lightgrey.svg)](https://github.com/nKa1i/kazakh-ai-text-detection)
 
-An open-source framework and benchmark suite for dual-axis document auditing in low-resource agglutinative languages. The system unifies **83-rule Kazakh FST / Auto-FST v2 morphological analysis**, **dual-stream AI text detection (`KazAI-Bench v2`, `2.11 MiB` INT8 ONNX)**, and **evidence-grounded factual verification (`Kazakh-FEVER`)** into an operational **2D Cartesian Trust Matrix** $(T_{\text{fact}}, T_{\text{gen}})$.
+An open-source framework and benchmark suite for dual-axis document auditing in low-resource agglutinative languages. The system unifies **83-rule Kazakh FST / Auto-FST v2 morphological analysis**, **dual-stream AI text detection (`KazAI-Bench v2`, `2.11 MiB` INT8 ONNX)**, and **web-scale evidence-grounded fact verification (`Kazakh-FEVER`)** into an operational **2D Cartesian Trust Matrix** $(T_{\text{fact}}, T_{\text{gen}})$.
 
 ---
 
 ## Overview & Key Components
 
-1. **83-Rule Shared Kazakh FST & Auto-FST v2:** Deterministic finite-state analyzer (`fst_analyzer.py`, `src/auto_fst/`) decomposing nominal case, possessive, plural, verbal tense/person/negation, and code-switched loanword suffixes, paired with orthographic/phonological normalization for informal Russian-keyboard text and consonant voicing alternations.
-2. **Kazakh-FEVER Benchmark (`data/`):** **914** human-verified gold claim-evidence pairs curated from 3,000 candidates by three native Kazakh computational linguists (Cohen's $\kappa = 0.84$; split into **638 train / 135 dev / 141 held-out test**) grounded in a self-contained **152-passage** curated encyclopedic index (Kazakh Wikipedia & Factcheck.kz), complemented by **1,000** cross-domain social media claims and a **32-claim** orthographic/morphophonological retrieval stress split. Under our **Hard NEI** protocol, ungrounded claims preserve $>$85% lexical overlap while shifting evidential, modal, temporal, or quantifier operators.
-3. **16-D Morpho-Gated NLI Verifier (`verification/`):** Couples morpheme-stemmed BM25 + dense `mContriever` via Reciprocal Rank Fusion ($k_0 = 60$) with a 16-dimensional morphotactic feature vector covering polarity/negation mismatch, calendar/year clashes, evidentials/modals, FST root Jaccard overlap, and entity/case agreement.
-4. **Dual-Stream Morpho-Gated AI Detector (`models/`, `src/`):** Fuses `KazRoBERTa` contextual embeddings, 83-rule FST segmentation signals, and 21-D stylometric features through a dynamic sigmoid gate, distilled into a `2.11 MiB` INT8 ONNX student (`12.78 ms` CPU latency) trained on `KazAI-Bench v2`.
-5. **Interactive Gradio Dashboard & FastAPI Service (`ui/`, `api/`, `hf_space/`):** Bilingual (Kazakh / English) forensic dashboard with sentence-level heatmaps, morphological FST decomposition tables, `Kaz-MAGE` cross-domain telemetry, per-claim 16-D diagnostic drawers, and a live 2D Trust Matrix HUD.
+1. **83-Rule Shared Kazakh FST & Auto-FST v2:** Deterministic finite-state analyzer (`fst_analyzer.py`, `src/auto_fst/`) decomposing nominal case, possessive, plural, verbal tense/person/negation, and code-switched loanword suffixes, paired with orthographic/phonological normalization (`98.75%` normalization accuracy and `100.0%` stem/segmentation/boundary F1 on 160 native-audited tokens).
+2. **Kazakh-FEVER Benchmark & Zero-Leakage Suites (`data/`):**
+   - **Gold Corpus:** **914** human-verified claim-evidence pairs curated from 3,000 candidates by three native Kazakh linguists (Cohen's $\kappa = 0.84$, Fleiss' $\kappa = 0.81$), evaluated under both the locked static split (**638 train / 135 dev / 141 test**) and strict **Article-Disjoint 5-Fold Stratified Group CV** (`data/kazakh_fever_group5fold_914.json`; zero article overlap).
+   - **Web-Scale Retrieval Index:** **50,152** Kazakh Wikipedia passages (`wikimedia/wikipedia`, `20231101.kk` + 152 curated gold passages) evaluated across clean ($N = 613$; test $N = 94$) and expanded identical stress queries ($N = 314$).
+   - **Strictly Separated Zero-Leakage Extensions:** `Silver-Morpho-1800` (train-only augmentation over 836 disjoint Wiki articles), `MorphoStress-400` (200 disjoint articles, 4 operator subtypes), zero-shot Kipchak `Kyrgyz-FEVER-180`, held-out balanced `Trust-400` (100 Q1--Q4 across 6 domains), and `1,000` cross-domain social media claims across 5 platforms.
+3. **Morpheme-Aware Encoders & FST-Grounded LLMs (`verification/`, `models/`):** Couples morpheme-stemmed BM25 + dense `mContriever` / `BGE-M3` via Reciprocal Rank Fusion ($k_0 = 60$) with 16-D morpho-gated encoders and deterministic `+83-Rule FST` morphological diffs for open-weights LLMs (`Qwen2.5-3B/7B/14B`, `Mistral-Nemo-12B`, and `Qwen2.5-7B + FST-Morpho QLoRA`).
+4. **Dual-Stream Morpho-Gated AI Detector (`models/`, `src/`):** Fuses `KazRoBERTa` contextual embeddings, 83-rule FST segmentation signals, and 21-D stylometric features via a dynamic sigmoid gate (`KazAI-Bench v2` teacher: `94.25%` Acc / `0.9823` AUC; distilled `2.11 MiB` INT8 ONNX student: `85.25%` Acc / `0.9254` in-domain / `0.8970` OOD AUC at `12.78 ms` CPU latency).
+5. **Interactive Gradio Dashboard & FastAPI Service (`ui/`, `api/`, `hf_space/`):** Bilingual (Kazakh / English) forensic dashboard with sentence-level heatmaps, FST decomposition tables, per-claim 16-D diagnostic drawers, and a live 2D Trust Matrix HUD.
 
 - **Live Hugging Face Spaces Demo:** [https://huggingface.co/spaces/nKa1i/kazakh-ai-text-detector](https://huggingface.co/spaces/nKa1i/kazakh-ai-text-detector)
 
 ---
 
-## 2D Cartesian Trust Matrix
-
-Treating AI authorship and factual veracity independently either penalizes factually accurate LLM syntheses or misses human-written misinformation. We project every document onto $\mathcal{T} = [-1, 1] \times [0, 1]$ using Factual Veracity $T_{\text{fact}} = P(\textsc{Supported} \mid c, E) - P(\textsc{Refuted} \mid c, E)$ and Generative Authenticity $T_{\text{gen}} = 1 - P(\text{AI-Generated} \mid c)$:
-
-$$\mathcal{T}(x) = \sqrt{\frac{1}{2}\left(\max(0, T_{\text{fact}})^2 + T_{\text{gen}}^2\right)}$$
-
-| Quadrant | Region | Category | Empirical Share ($N = 241$) | Operational Routing |
-| :---: | :---: | :--- | :---: | :--- |
-| **Q1** | $T_{\text{fact}} \ge 0,\; T_{\text{gen}} \ge 0.5$ | **Verified Human Fact** | **166 / 241 (68.9%)** | Grounded human prose; cleared for dissemination. |
-| **Q2** | $T_{\text{fact}} < 0,\; T_{\text{gen}} \ge 0.5$ | **Human Misinformation** | **27 / 241 (11.2%)** | Human-authored falsehood; routed to editorial fact-check without false AI flags. |
-| **Q3** | $T_{\text{fact}} \ge 0,\; T_{\text{gen}} < 0.5$ | **Factual AI Synthesis** | **45 / 241 (18.7%)** | Factually grounded LLM summary; published with AI disclosure rather than false rejection. |
-| **Q4** | $T_{\text{fact}} < 0,\; T_{\text{gen}} < 0.5$ | **Hallucinatory AI Disinformation** | **3 / 241 (1.2%)** | Synthetic fabrication / hallucination; flagged for quarantine. |
-
-Mean composite trust score across the $N = 241$ combined evaluation set (`141` FEVER test + `100` five-genre cross-domain texts): **$\mathcal{T}(x) = 0.6455$**. Joint 2D routing resolves **48/241 (19.9%)** provenance-blind 1D fact-checking decisions (45 Q3 + 3 Q4) and **72/241 (29.9%)** misrouted 1D AI-detector decisions (45 falsely flagged Q3 + 27 missed Q2 human falsehoods).
-
----
-
 ## Verified Empirical Benchmarks
 
-### 1. Same-Query Evidence Retrieval (`152` Curated Passages, `facebook/mcontriever-msmarco` vs. BM25 vs. Hybrid RRF)
+### 1. Real 6-Model HuggingFace Tokenizer Fragmentation (`N = 914` Kazakh Claims)
 
-All five retrievers are evaluated head-to-head on identical queries over `data/kazakh_knowledge_corpus.jsonl` (`152` curated passages), recorded in [`data/same_query_retrieval_benchmark.json`](data/same_query_retrieval_benchmark.json). Hybrid RRF ($k_0 \in \{10, 30, 60, 100\}$) is invariant across all tested $k_0$ values on both clean and stress splits.
+Recorded in [`data/real_tokenizer_fertility_audit.json`](data/real_tokenizer_fertility_audit.json) over all 914 gold Kazakh claims, 30 verbal negation probes (`-ма/-ме/-ба/-бе/-па/-пе`), and 20 reportative evidential probes (`-ыпты/-іпті`):
 
-| Retriever / Regime | R@1 (%) | R@3 (%) | R@5 (%) | MRR |
-| :--- | :---: | :---: | :---: | :---: |
-| *Clean Verifiable Gold Claims ($N = 613$; Held-out Test $N = 94$ R@5 $= 100.0\%$)* | | | | |
-| BM25 (Standard Surface) | 90.38 | 99.02 | 99.51 | 0.9461 |
-| BM25 (Legacy FST v1) | 92.82 | 99.18 | 99.51 | 0.9583 |
-| BM25 (Auto-FST v2) | 92.99 | **99.67** | **99.67** | 0.9619 |
-| `mContriever` (Dense, `facebook/mcontriever-msmarco`) | 92.01 | **99.67** | **99.67** | 0.9573 |
-| **Hybrid RRF (Auto-FST v2 + Dense, $k_0 = 60$)** | **93.31** | **99.67** | **99.67** | **0.9638** |
-| *Orthographic & Morphological Stress Split ($N = 32$, Identical Queries)* | | | | |
-| BM25 (Standard Surface) | 40.62 | 84.38 | 87.50 | 0.6104 |
-| BM25 (Legacy FST v1) | 53.12 | 84.38 | 90.62 | 0.6979 |
-| BM25 (Auto-FST v2) | **65.62** | 90.62 | **96.88** | 0.7969 |
-| &nbsp;&nbsp;*Auto-FST v2 — Morphophonological ($n = 16$)* | *50.00* | *81.25* | *93.75* | *0.6875* |
-| &nbsp;&nbsp;*Auto-FST v2 — Russian-Keyboard Noisy ($n = 16$)* | ***81.25*** | ***100.00*** | ***100.00*** | ***0.9062*** |
-| `mContriever` (Dense) | **65.62** | **93.75** | **96.88** | 0.7979 |
-| &nbsp;&nbsp;*`mContriever` — Morphophonological ($n = 16$)* | ***56.25*** | ***93.75*** | *93.75* | ***0.7500*** |
-| &nbsp;&nbsp;*`mContriever` — Russian-Keyboard Noisy ($n = 16$)* | *75.00* | *93.75* | *100.00* | *0.8458* |
-| **Hybrid RRF (Auto-FST v2 + Dense, $k_0 = 60$)** | **65.62** | **93.75** | **96.88** | **0.8047** |
-| &nbsp;&nbsp;*Hybrid RRF — Morphophonological ($n = 16$)* | ***56.25*** | *87.50* | *93.75* | *0.7344* |
-| &nbsp;&nbsp;*Hybrid RRF — Russian-Keyboard Noisy ($n = 16$)* | *75.00* | ***100.00*** | ***100.00*** | *0.8750* |
+| Model | KZ Tokens/Word | EN Tokens/Word | KZ / EN | Words $\ge 3$ Subwords | Negation Severed | Evidential Severed |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `KazRoBERTa` (Monolingual) | **1.670** | 2.337 | **0.71x** | **13.33%** | 23.3% | 30.0% |
+| `XLM-RoBERTa-base` / `BGE-M3` | 1.841 | 1.521 | 1.21x | 21.40% | 26.7% | 90.0% |
+| `mDeBERTa-v3-base` | 2.179 | 1.553 | 1.40x | 30.16% | 26.7% | **10.0%** |
+| `mBERT-base` | 2.549 | 1.411 | 1.81x | 48.29% | **16.7%** | 100.0% |
+| `Qwen2.5-7B-Instruct` | 4.560 | 1.683 | 2.71x | 88.11% | 53.3% | 100.0% |
 
-### 2. Fact Verification on Locked Kazakh-FEVER Held-Out Test Split (`N = 141`)
+### 2. Web-Scale 50,152-Passage Kazakh Wikipedia Retrieval
 
-All metrics below reflect single-run evaluation on `data/kazakh_fever_test.jsonl` (`61` Supported, `33` Refuted, `47` Hard NEI), recorded in [`data/verification_benchmark_results.json`](data/verification_benchmark_results.json) and [`data/kaggle_llm_baselines_n141_results.json`](data/kaggle_llm_baselines_n141_results.json):
+Recorded in [`data/webscale_retrieval_benchmark_50k.json`](data/webscale_retrieval_benchmark_50k.json) across identical clean ($N = 613$; held-out test $N = 94$) and stress ($N = 314$) queries over 50,152 passages (`wikimedia/wikipedia`, `20231101.kk` + 152 gold passages):
 
-| Model | Hits ($k/141$) | Accuracy (%) | Macro-F1 (%) | Strict FEVER (%) | Hard NEI F1 (%) |
+| Retriever (50,152 Passages) | Clean R@1 ($N=613$) | Clean R@5 | Clean MRR | Stress R@1 ($N=314$) | Stress R@5 | Stress MRR |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| BM25 (Standard Surface) | 88.58 | 98.04 | 0.9287 | 48.73 | 65.61 | 0.5690 |
+| BM25 (Legacy FST v1) | 91.52 | 98.37 | 0.9467 | 54.14 | 69.43 | 0.6191 |
+| `mContriever` (Dense) | 87.44 | 98.53 | 0.9241 | 59.87 | 80.25 | 0.6924 |
+| `BGE-M3` (Dense, 568M) | 81.89 | 98.86 | 0.8963 | 71.66 | 89.17 | 0.7976 |
+| BM25 (Auto-FST v2, CPU-only) | **92.66** | 99.18 | **0.9565** | 76.43 | 91.72 | 0.8345 |
+| Hybrid RRF (Auto-FST v2 + `mContriever`) | 91.68 | **99.51** | 0.9530 | 74.84 | **94.59** | 0.8298 |
+| **Hybrid RRF (Auto-FST v2 + `BGE-M3`)** | 90.38 | 99.35 | 0.9483 | **80.25** | 94.27 | **0.8660** |
+
+*Exact two-sided McNemar tests on 50K R@1: Auto-FST v2 vs. Surface BM25 ($p = 7.0 \times 10^{-5}$ clean; $p < 10^{-20}$ stress), Hybrid+mContriever vs. mContriever ($26:0$, $p < 10^{-7}$ clean; $51:4$, $p < 10^{-10}$ stress), Hybrid+BGE-M3 vs. BGE-M3 ($54:2$, $p < 10^{-12}$ clean; $35:8$, $p = 4.2 \times 10^{-5}$ stress).*
+
+### 3. Multi-Paradigm Fact Verification, 5-Fold Gold CV, and Kipchak Transfer
+
+Recorded in [`data/p2a_encoders_cv_results.json`](data/p2a_encoders_cv_results.json) and [`data/p2b_fst_llms_qlora_results.json`](data/p2b_fst_llms_qlora_results.json):
+
+| Model / Paradigm | Locked $N=141$ Acc (Hits) | Macro-F1 | Hard NEI F1 | RefRec | 50K Strict | `Stress400` | `Kyrgyz180` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `MiniCheck-Flan-T5-Large` | 29.08 (41/141) | 27.77 | 24.72 | 66.67 | --- | 49.50 | 45.00 |
+| `BGE-Reranker-v2-m3` (568M) | 59.57 (84/141) | 56.43 | 56.86 | 36.36 | --- | 52.50 (0.0 NEI) | 35.00 (0.0 NEI) |
+| `mDeBERTa-v3-base-xnli` (FT Gold, 3-seed) | 61.94 $\pm$ 1.46 | 59.14 $\pm$ 2.14 | 53.61 | 51.52 | 63.83 | 79.17 | 72.41 |
+| **Ours: `XLM-R-large` + 16-D Morpho (G+S, 3-seed)** | **63.59 $\pm$ 0.33** | **60.23 $\pm$ 0.32** | **54.95** | 51.52 | 63.12 | **99.67** | **99.63** |
+| `Qwen2.5-3B-Instruct` (Vanilla -> +FST) | 58.16 -> 60.99 | 56.39 -> 60.44 | 46.8 -> 47.9 | 54.6 -> **69.7** | 58.2 -> 61.0 | 71.8 -> 97.5 | 50.6 -> 97.8 |
+| `Qwen2.5-7B-Instruct` (4-bit Van -> +FST) | 60.99 -> 58.16 | 57.14 -> 58.63 | 54.6 -> 50.0 | 30.3 -> 54.6 | 61.0 -> 58.2 | 83.8 -> 88.8 | 67.2 -> 96.7 |
+| `Qwen2.5-14B-Instruct` (4-bit Van -> +FST) | 56.74 -> 55.32 | 52.69 -> 56.19 | 56.1 -> 54.8 | 24.2 -> 54.6 | 56.7 -> 55.3 | 95.8 -> 92.5 | 90.0 -> 99.4 |
+| `Mistral-Nemo-12B` (4-bit Van -> +FST) | 60.28 -> 60.99 | 55.82 -> 56.18 | 42.0 -> 34.8 | 45.5 -> 54.6 | 60.3 -> 61.0 | 93.0 -> 98.0 | 84.4 -> 99.4 |
+| **Ours: `Qwen2.5-7B` + FST-Morpho QLoRA** | **71.63 (101/141)** | **68.69** | **64.00** | 48.48 | **71.63** | **99.25** | **100.0** |
+
+**Article-Disjoint 5-Fold Gold CV ($N = 914$, zero article leakage):**
+- `Surface Overlap Only`: `32.93%` (`301/914`, `16.79%` Macro-F1)
+- `mDeBERTa-v3-base-xnli (Zero-shot)`: `51.20%` (`468/914`, `49.43%` Macro-F1)
+- `XLM-RoBERTa-large-xnli (Zero-shot)`: `53.94%` (`493/914`, `51.79%` Macro-F1)
+- `16-D Morpho GBDT` (CPU-only, 0 neural params): `55.80%` (`510/914`, `52.56%` Macro-F1)
+- `mDeBERTa-v3-base-xnli (FT Gold)`: `58.42%` (`534/914`, `55.95%` Macro-F1)
+- **`Ours: XLM-R-large + 16-D Morpho (Gold+Silver)`:** **`61.27%`** `[58.10, 64.44]` (`560/914`, **`58.59%` Macro-F1**, **`53.44%` Hard NEI F1**, McNemar $p = 6 \times 10^{-6}$ vs. zero-shot).
+
+### 4. Held-Out Ground-Truth 2D Trust Matrix (`Trust-400`: 100 Q1--Q4)
+
+Recorded in [`data/p3_2d_trust_400_results.json`](data/p3_2d_trust_400_results.json) over all 400 held-out documents of `KazAI-Bench v2 Test` across 6 domains (200 Human + 200 multi-family AI; ONNX AI ROC-AUC `0.9253`):
+
+| System ($N = 400$) | Hits | 4-Quad Acc (%) | 4-Quad Macro-F1 (%) | Q1 / Q2 / Q3 / Q4 F1 | Asym. Cost (Lower is Better) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Baseline (BM25 + Surface Overlap) | 70 / 141 | 49.65 | 43.93 | 49.65 | 25.81 |
-| `XLM-RoBERTa-base` (Fine-tuned) | 70 / 141 | 49.65 | 44.90 | 49.65 | 46.20 |
-| `mDeBERTa-v3-base-xnli` (Zero-shot) | 72 / 141 | 51.06 | 50.60 | 51.06 | **52.20** |
-| `KazRoBERTa` (Fine-tuned) | 74 / 141 | 52.48 | 47.40 | 52.48 | 36.40 |
-| `KazRoBERTa` + 16-D Gated Morpho | 75 / 141 | 53.19 | 47.90 | 53.19 | 36.10 |
-| `mBERT-base` (Fine-tuned) | 78 / 141 | 55.32 | 52.40 | 55.32 | 48.30 |
-| `mDeBERTa-v3-base-xnli` (Fine-tuned) | 78 / 141 | 55.32 | 50.70 | 55.32 | 46.20 |
-| `XLM-RoBERTa-large-xnli` (Zero-shot, 560M) | 78 / 141 | 55.32 | 53.42 | 55.32 | 44.21 |
-| **Ours (`mDeBERTa-v3-xnli` + 16-D Morpho)** | 79 / 141 | 56.03 | 51.96 | 56.03 | 45.83 |
-| **Ours (Hybrid FST-BM25 + 16-D Morpho NLI)** | **80 / 141** | **56.74** | **55.13** | **56.74** | 47.31 |
-| *`Qwen2.5-7B-Instruct` (Zero-shot 7B LLM reference)* | *90 / 141* | *63.83* | *60.72* | *63.83* | *56.31* |
+| Independent 2D (Surface + Lexical AI) | 109 / 400 | 27.25 | 16.09 | 41.5 / 0.0 / 22.9 / 0.0 | 1.728 |
+| 1D Fact-Checker Only ($T_{\text{fact}}$) | 169 / 400 | 42.25 | 28.18 | 51.0 / 61.7 / 0.0 / 0.0 | 0.760 |
+| 1D AI Detector Only ($T_{\text{gen}}$) | 174 / 400 | 43.50 | 29.00 | 57.8 / 0.0 / 0.0 / 58.2 | 1.310 |
+| **Shared-FST 2D Trust Matrix (Ours)** | **305 / 400** | **76.25** | **76.22** | **70.7 / 76.2 / 81.4 / 76.6** | **0.420** |
 
-*Note: `Qwen2.5-7B-Instruct` (FP16, $25\times$ parameter scale vs.\ our 278M encoder) still attains only `36.36%` (`12/33`) `REFUTED` recall, highlighting the difficulty of Kazakh morphological refutation and Hard NEI grounding.*
-
-### 3. Morphological Tier Ablations (`N = 141`)
-
-| Ablation Configuration | Hits ($k/141$) | Accuracy (%) | Macro-F1 (%) | Hard NEI F1 (%) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Ours (Full 16-D Morpho)** | **80 / 141** | **56.74** | **55.13** | **47.31** |
-| $-$ Temporal / Year ($m_3$) | 76 / 141 | 53.90 | 51.21 | 47.31 |
-| $-$ Negation Polarity ($m_0$--$m_2$) | 75 / 141 | 53.19 | 48.45 | 48.98 |
-| Surface Overlap Baseline | 70 / 141 | 49.65 | 43.93 | 25.81 |
-| $-$ FST Root Grounding ($m_9, m_{12}, m_{13}$) | 48 / 141 | 34.04 | 22.87 | 48.62 |
-
-### 4. Dual-Stream AI Provenance Detector (`KazAI-Bench v2`)
-
-* **Teacher (Dual-Stream Morpho-Gated `KazRoBERTa`):** **94.25%** test accuracy, **0.9823** ROC-AUC (`McNemar p = 0.000685` over semantic-only `90.50%`), calibrated at $T^* = 0.365$ ($\le 5\%$ formal FPR).
-* **Distilled INT8 ONNX Student (`2.11 MiB`):** **85.25%** test accuracy, **0.9254** in-domain ROC-AUC, and **0.8970** five-genre OOD ROC-AUC at **12.78 ms** mean CPU inference latency.
+*Shared-FST 2D cuts asymmetric moderation cost by `44.7%` vs. 1D fact-checking ($p < 10^{-25}$), `67.9%` vs. 1D AI detection ($p < 10^{-20}$), and `75.7%` vs. Independent 2D ($p < 10^{-35}$). On the `1,000`-claim cross-domain social media audit across 5 platforms, the deployed ONNX student achieves `90.60%` AI recall with `100.0%` FST coverage.*
 
 ---
 
@@ -122,16 +113,6 @@ python ui/app.py
 docker-compose up
 ```
 
-### Morphological FST Segmentation
-
-```python
-from fst_analyzer import AdvancedKazakhFSTAnalyzer
-
-analyzer = AdvancedKazakhFSTAnalyzer()
-sentence = "Қаныш Сәтбаев Жезқазған мыс кен орындарын зерттемеген."
-print(analyzer.analyze_and_segment(sentence))
-```
-
 ### End-to-End Fact Verification & 2D Trust Scoring
 
 ```python
@@ -147,25 +128,13 @@ print(f"Composite Trust:   T(x)   = {result.composite_trust:.4f}")
 print(f"Trust Quadrant:    {result.quadrant_code} ({result.quadrant_verdict})")
 ```
 
-### Memory-Bounded Long-Document Chunking
-
-```python
-from kaz_mage.chunker import SentencePreservingChunker
-
-chunker = SentencePreservingChunker(max_words=200, overlap_sentences=1)
-with open("sample_report.txt", encoding="utf-8") as fh:
-    chunks = chunker.chunk_document(fh.read())
-
-print(f"Partitioned into {len(chunks)} abbreviation-guarded sentence chunks.")
-```
-
 ### Running Benchmarks & Tests
 
 ```bash
 # Run verification & 2D Trust Matrix benchmark script
 python scripts/run_verification_benchmark.py
 
-# Run full automated regression test suite
+# Run automated regression test suite
 python -m pytest tests/
 ```
 
@@ -176,7 +145,7 @@ python -m pytest tests/
 ```text
 kazakh-ai-text-detection/
 ├── api/                 # FastAPI backend endpoints & schemas
-├── data/                # Curated Kazakh-FEVER, Auto-FST, KazAI-Bench v2 splits & benchmark JSONs
+├── data/                # Kazakh-FEVER, 50K retrieval, 5-fold CV, Stress-400, Kyrgyz-180 & Trust-400 suites
 ├── hf_space/            # Synchronized Hugging Face Spaces deployment bundle
 ├── kaz_mage/            # Long-document SentencePreservingChunker & Top-K risk aggregation
 ├── kaz_raid/            # Adversarial & code-switching stress perturbations
@@ -197,11 +166,11 @@ kazakh-ai-text-detection/
 ## Citation
 
 ```bibtex
-@inproceedings{kazakh_fever_2026,
+@inproceedings{kazakh_fever_2027,
   title     = {Kazakh-{FEVER}: A Morphologically-Grounded Fact Verification Benchmark and 2{D} Trust Matrix for Low-Resource Agglutinative Languages},
   author    = {Anonymous},
   booktitle = {ACL Rolling Review (ARR) Submission},
-  year      = {2026},
+  year      = {2027},
   note      = {Under double-blind peer review}
 }
 ```

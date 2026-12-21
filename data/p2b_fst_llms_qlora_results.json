@@ -1,0 +1,2428 @@
+{
+  "zeroshot_vanilla_vs_fst": {
+    "Qwen2.5-3B-Instruct": {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "vanilla": {
+        "test141": {
+          "n_total": 141,
+          "correct": 82,
+          "hits": "82/141",
+          "accuracy": 58.16,
+          "acc_ci95": [
+            49.65,
+            65.96
+          ],
+          "macro_f1": 56.39,
+          "hard_nei_f1": 46.81,
+          "refuted_recall": 54.55,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 77.78,
+              "recall": 68.85,
+              "f1": 73.04,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 45.0,
+              "recall": 54.55,
+              "f1": 49.32,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 46.81,
+              "recall": 46.81,
+              "f1": 46.81,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 0,
+              "accuracy": 0.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 5,
+              "accuracy": 71.43
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 58,
+              "accuracy": 59.18
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 7,
+              "accuracy": 41.18
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 12,
+              "accuracy": 66.67
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 287,
+          "hits": "287/400",
+          "accuracy": 71.75,
+          "acc_ci95": [
+            67.25,
+            76.5
+          ],
+          "macro_f1": 54.64,
+          "hard_nei_f1": 1.87,
+          "refuted_recall": 92.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 77.29,
+              "recall": 97.0,
+              "f1": 86.03,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 64.79,
+              "recall": 92.0,
+              "f1": 76.03,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 14.29,
+              "recall": 1.0,
+              "f1": 1.87,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 50,
+              "accuracy": 50.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 92,
+              "accuracy": 92.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 47,
+              "accuracy": 47.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 98,
+              "accuracy": 98.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 91,
+          "hits": "91/180",
+          "accuracy": 50.56,
+          "acc_ci95": [
+            42.78,
+            57.78
+          ],
+          "macro_f1": 43.81,
+          "hard_nei_f1": 8.82,
+          "refuted_recall": 55.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 42.31,
+              "recall": 91.67,
+              "f1": 57.89,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 78.57,
+              "recall": 55.0,
+              "f1": 64.71,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 37.5,
+              "recall": 5.0,
+              "f1": 8.82,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 3,
+              "accuracy": 5.0
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 16,
+              "accuracy": 37.21
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 17,
+              "accuracy": 100.0
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 55,
+              "accuracy": 91.67
+            }
+          }
+        }
+      },
+      "plus_fst": {
+        "test141": {
+          "n_total": 141,
+          "correct": 86,
+          "hits": "86/141",
+          "accuracy": 60.99,
+          "acc_ci95": [
+            53.19,
+            68.79
+          ],
+          "macro_f1": 60.44,
+          "hard_nei_f1": 47.92,
+          "refuted_recall": 69.7,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 80.0,
+              "recall": 65.57,
+              "f1": 72.07,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 54.76,
+              "recall": 69.7,
+              "f1": 61.33,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 46.94,
+              "recall": 48.94,
+              "f1": 47.92,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 0,
+              "accuracy": 0.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 4,
+              "accuracy": 57.14
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 60,
+              "accuracy": 61.22
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 11,
+              "accuracy": 64.71
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 11,
+              "accuracy": 61.11
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 390,
+          "hits": "390/400",
+          "accuracy": 97.5,
+          "acc_ci95": [
+            96.0,
+            99.0
+          ],
+          "macro_f1": 97.41,
+          "hard_nei_f1": 97.96,
+          "refuted_recall": 97.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 97.04,
+              "recall": 98.5,
+              "f1": 97.77,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 96.04,
+              "recall": 97.0,
+              "f1": 96.52,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 100.0,
+              "recall": 96.0,
+              "f1": 97.96,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 95,
+              "accuracy": 95.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 96,
+              "accuracy": 96.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 100,
+              "accuracy": 100.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 99,
+              "accuracy": 99.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 176,
+          "hits": "176/180",
+          "accuracy": 97.78,
+          "acc_ci95": [
+            95.56,
+            99.44
+          ],
+          "macro_f1": 97.79,
+          "hard_nei_f1": 98.31,
+          "refuted_recall": 96.67,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 93.75,
+              "recall": 100.0,
+              "f1": 96.77,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 100.0,
+              "recall": 96.67,
+              "f1": 98.31,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 100.0,
+              "recall": 96.67,
+              "f1": 98.31,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 58,
+              "accuracy": 96.67
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 41,
+              "accuracy": 95.35
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 17,
+              "accuracy": 100.0
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            }
+          }
+        }
+      },
+      "mcnemar_fst_vs_vanilla": {
+        "test141": {
+          "a_only": 8,
+          "b_only": 4,
+          "p_value": 0.387695
+        },
+        "stress400": {
+          "a_only": 107,
+          "b_only": 4,
+          "p_value": 0.0
+        },
+        "kyrgyz180": {
+          "a_only": 85,
+          "b_only": 0,
+          "p_value": 0.0
+        }
+      },
+      "open_50k_strict_fever": {
+        "vanilla": {
+          "bm25_surface": 58.16,
+          "bm25_autofst_v2": 58.16,
+          "mcontriever_dense": 58.16,
+          "bge_m3_dense": 58.16,
+          "hybrid_rrf_autofst_mcontriever": 58.16,
+          "hybrid_rrf_autofst_bge_m3": 58.16
+        },
+        "plus_fst": {
+          "bm25_surface": 60.99,
+          "bm25_autofst_v2": 60.99,
+          "mcontriever_dense": 60.99,
+          "bge_m3_dense": 60.99,
+          "hybrid_rrf_autofst_mcontriever": 60.99,
+          "hybrid_rrf_autofst_bge_m3": 60.99
+        }
+      },
+      "elapsed_sec": 294.07
+    },
+    "Qwen2.5-7B-Instruct": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "vanilla": {
+        "test141": {
+          "n_total": 141,
+          "correct": 86,
+          "hits": "86/141",
+          "accuracy": 60.99,
+          "acc_ci95": [
+            52.48,
+            68.79
+          ],
+          "macro_f1": 57.14,
+          "hard_nei_f1": 54.55,
+          "refuted_recall": 30.3,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 69.7,
+              "recall": 75.41,
+              "f1": 72.44,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 83.33,
+              "recall": 30.3,
+              "f1": 44.44,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 47.62,
+              "recall": 63.83,
+              "f1": 54.55,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 1,
+              "accuracy": 100.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 6,
+              "accuracy": 85.71
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 60,
+              "accuracy": 61.22
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 9,
+              "accuracy": 52.94
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 10,
+              "accuracy": 55.56
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 335,
+          "hits": "335/400",
+          "accuracy": 83.75,
+          "acc_ci95": [
+            80.0,
+            87.25
+          ],
+          "macro_f1": 81.25,
+          "hard_nei_f1": 68.6,
+          "refuted_recall": 93.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 85.92,
+              "recall": 91.5,
+              "f1": 88.62,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 80.87,
+              "recall": 93.0,
+              "f1": 86.51,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 81.94,
+              "recall": 59.0,
+              "f1": 68.6,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 71,
+              "accuracy": 71.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 90,
+              "accuracy": 90.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 77,
+              "accuracy": 77.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 97,
+              "accuracy": 97.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 121,
+          "hits": "121/180",
+          "accuracy": 67.22,
+          "acc_ci95": [
+            60.0,
+            73.89
+          ],
+          "macro_f1": 65.8,
+          "hard_nei_f1": 48.84,
+          "refuted_recall": 66.67,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 53.1,
+              "recall": 100.0,
+              "f1": 69.36,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 97.56,
+              "recall": 66.67,
+              "f1": 79.21,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 80.77,
+              "recall": 35.0,
+              "f1": 48.84,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 21,
+              "accuracy": 35.0
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 24,
+              "accuracy": 55.81
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 16,
+              "accuracy": 94.12
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            }
+          }
+        }
+      },
+      "plus_fst": {
+        "test141": {
+          "n_total": 141,
+          "correct": 82,
+          "hits": "82/141",
+          "accuracy": 58.16,
+          "acc_ci95": [
+            50.34,
+            65.96
+          ],
+          "macro_f1": 58.63,
+          "hard_nei_f1": 50.0,
+          "refuted_recall": 54.55,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 72.0,
+              "recall": 59.02,
+              "f1": 64.86,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 69.23,
+              "recall": 54.55,
+              "f1": 61.02,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 43.08,
+              "recall": 59.57,
+              "f1": 50.0,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 0,
+              "accuracy": 0.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 4,
+              "accuracy": 57.14
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 55,
+              "accuracy": 56.12
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 11,
+              "accuracy": 64.71
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 12,
+              "accuracy": 66.67
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 355,
+          "hits": "355/400",
+          "accuracy": 88.75,
+          "acc_ci95": [
+            85.5,
+            91.75
+          ],
+          "macro_f1": 87.89,
+          "hard_nei_f1": 84.26,
+          "refuted_recall": 83.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 99.43,
+              "recall": 86.5,
+              "f1": 92.51,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 91.21,
+              "recall": 83.0,
+              "f1": 86.91,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 73.33,
+              "recall": 99.0,
+              "f1": 84.26,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 94,
+              "accuracy": 94.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 88,
+              "accuracy": 88.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 91,
+              "accuracy": 91.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 82,
+              "accuracy": 82.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 174,
+          "hits": "174/180",
+          "accuracy": 96.67,
+          "acc_ci95": [
+            93.89,
+            98.89
+          ],
+          "macro_f1": 96.66,
+          "hard_nei_f1": 95.16,
+          "refuted_recall": 91.67,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 98.36,
+              "recall": 100.0,
+              "f1": 99.17,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 100.0,
+              "recall": 91.67,
+              "f1": 95.65,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 92.19,
+              "recall": 98.33,
+              "f1": 95.16,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 59,
+              "accuracy": 98.33
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 43,
+              "accuracy": 100.0
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 12,
+              "accuracy": 70.59
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            }
+          }
+        }
+      },
+      "mcnemar_fst_vs_vanilla": {
+        "test141": {
+          "a_only": 15,
+          "b_only": 19,
+          "p_value": 0.607591
+        },
+        "stress400": {
+          "a_only": 46,
+          "b_only": 26,
+          "p_value": 0.024461
+        },
+        "kyrgyz180": {
+          "a_only": 58,
+          "b_only": 5,
+          "p_value": 0.0
+        }
+      },
+      "open_50k_strict_fever": {
+        "vanilla": {
+          "bm25_surface": 60.99,
+          "bm25_autofst_v2": 60.99,
+          "mcontriever_dense": 60.99,
+          "bge_m3_dense": 60.99,
+          "hybrid_rrf_autofst_mcontriever": 60.99,
+          "hybrid_rrf_autofst_bge_m3": 60.99
+        },
+        "plus_fst": {
+          "bm25_surface": 58.16,
+          "bm25_autofst_v2": 58.16,
+          "mcontriever_dense": 58.16,
+          "bge_m3_dense": 58.16,
+          "hybrid_rrf_autofst_mcontriever": 58.16,
+          "hybrid_rrf_autofst_bge_m3": 58.16
+        }
+      },
+      "elapsed_sec": 737.98
+    },
+    "Qwen2.5-14B-Instruct": {
+      "model_id": "Qwen/Qwen2.5-14B-Instruct",
+      "vanilla": {
+        "test141": {
+          "n_total": 141,
+          "correct": 80,
+          "hits": "80/141",
+          "accuracy": 56.74,
+          "acc_ci95": [
+            48.23,
+            64.54
+          ],
+          "macro_f1": 52.69,
+          "hard_nei_f1": 56.06,
+          "refuted_recall": 24.24,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 83.33,
+              "recall": 57.38,
+              "f1": 67.96,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 57.14,
+              "recall": 24.24,
+              "f1": 34.04,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 43.53,
+              "recall": 78.72,
+              "f1": 56.06,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 0,
+              "accuracy": 0.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 4,
+              "accuracy": 57.14
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 60,
+              "accuracy": 61.22
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 5,
+              "accuracy": 29.41
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 11,
+              "accuracy": 61.11
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 383,
+          "hits": "383/400",
+          "accuracy": 95.75,
+          "acc_ci95": [
+            93.75,
+            97.5
+          ],
+          "macro_f1": 95.42,
+          "hard_nei_f1": 94.12,
+          "refuted_recall": 93.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 96.52,
+              "recall": 97.0,
+              "f1": 96.76,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 97.89,
+              "recall": 93.0,
+              "f1": 95.38,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 92.31,
+              "recall": 96.0,
+              "f1": 94.12,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 96,
+              "accuracy": 96.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 93,
+              "accuracy": 93.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 97,
+              "accuracy": 97.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 97,
+              "accuracy": 97.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 162,
+          "hits": "162/180",
+          "accuracy": 90.0,
+          "acc_ci95": [
+            85.56,
+            93.9
+          ],
+          "macro_f1": 89.89,
+          "hard_nei_f1": 93.33,
+          "refuted_recall": 76.67,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 81.08,
+              "recall": 100.0,
+              "f1": 89.55,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 100.0,
+              "recall": 76.67,
+              "f1": 86.79,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 93.33,
+              "recall": 93.33,
+              "f1": 93.33,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 56,
+              "accuracy": 93.33
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 31,
+              "accuracy": 72.09
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 15,
+              "accuracy": 88.24
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            }
+          }
+        }
+      },
+      "plus_fst": {
+        "test141": {
+          "n_total": 141,
+          "correct": 78,
+          "hits": "78/141",
+          "accuracy": 55.32,
+          "acc_ci95": [
+            46.81,
+            63.12
+          ],
+          "macro_f1": 56.19,
+          "hard_nei_f1": 54.81,
+          "refuted_recall": 54.55,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 82.14,
+              "recall": 37.7,
+              "f1": 51.69,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 72.0,
+              "recall": 54.55,
+              "f1": 62.07,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 42.05,
+              "recall": 78.72,
+              "f1": 54.81,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 0,
+              "accuracy": 0.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 4,
+              "accuracy": 57.14
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 50,
+              "accuracy": 51.02
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 12,
+              "accuracy": 70.59
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 12,
+              "accuracy": 66.67
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 370,
+          "hits": "370/400",
+          "accuracy": 92.5,
+          "acc_ci95": [
+            90.0,
+            95.0
+          ],
+          "macro_f1": 92.51,
+          "hard_nei_f1": 89.69,
+          "refuted_recall": 96.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 99.43,
+              "recall": 87.0,
+              "f1": 92.8,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 94.12,
+              "recall": 96.0,
+              "f1": 95.05,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 81.3,
+              "recall": 100.0,
+              "f1": 89.69,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 95,
+              "accuracy": 95.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 87,
+              "accuracy": 87.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 91,
+              "accuracy": 91.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 97,
+              "accuracy": 97.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 179,
+          "hits": "179/180",
+          "accuracy": 99.44,
+          "acc_ci95": [
+            98.33,
+            100.0
+          ],
+          "macro_f1": 99.44,
+          "hard_nei_f1": 99.17,
+          "refuted_recall": 98.33,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 100.0,
+              "recall": 100.0,
+              "f1": 100.0,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 100.0,
+              "recall": 98.33,
+              "f1": 99.16,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 98.36,
+              "recall": 100.0,
+              "f1": 99.17,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 43,
+              "accuracy": 100.0
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 16,
+              "accuracy": 94.12
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            }
+          }
+        }
+      },
+      "mcnemar_fst_vs_vanilla": {
+        "test141": {
+          "a_only": 14,
+          "b_only": 16,
+          "p_value": 0.855536
+        },
+        "stress400": {
+          "a_only": 8,
+          "b_only": 21,
+          "p_value": 0.02412
+        },
+        "kyrgyz180": {
+          "a_only": 18,
+          "b_only": 1,
+          "p_value": 7.6e-05
+        }
+      },
+      "open_50k_strict_fever": {
+        "vanilla": {
+          "bm25_surface": 56.74,
+          "bm25_autofst_v2": 56.74,
+          "mcontriever_dense": 56.74,
+          "bge_m3_dense": 56.74,
+          "hybrid_rrf_autofst_mcontriever": 56.74,
+          "hybrid_rrf_autofst_bge_m3": 56.74
+        },
+        "plus_fst": {
+          "bm25_surface": 55.32,
+          "bm25_autofst_v2": 55.32,
+          "mcontriever_dense": 55.32,
+          "bge_m3_dense": 55.32,
+          "hybrid_rrf_autofst_mcontriever": 55.32,
+          "hybrid_rrf_autofst_bge_m3": 55.32
+        }
+      },
+      "elapsed_sec": 1813.18
+    },
+    "Mistral-Nemo-12B-Instruct": {
+      "model_id": "mistralai/Mistral-Nemo-Instruct-2407",
+      "vanilla": {
+        "test141": {
+          "n_total": 141,
+          "correct": 85,
+          "hits": "85/141",
+          "accuracy": 60.28,
+          "acc_ci95": [
+            52.48,
+            68.09
+          ],
+          "macro_f1": 55.82,
+          "hard_nei_f1": 41.98,
+          "refuted_recall": 45.45,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 65.43,
+              "recall": 86.89,
+              "f1": 74.65,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 57.69,
+              "recall": 45.45,
+              "f1": 50.85,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 50.0,
+              "recall": 36.17,
+              "f1": 41.98,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 1,
+              "accuracy": 100.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 5,
+              "accuracy": 71.43
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 58,
+              "accuracy": 59.18
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 10,
+              "accuracy": 58.82
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 11,
+              "accuracy": 61.11
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 372,
+          "hits": "372/400",
+          "accuracy": 93.0,
+          "acc_ci95": [
+            90.5,
+            95.26
+          ],
+          "macro_f1": 91.85,
+          "hard_nei_f1": 88.27,
+          "refuted_recall": 96.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 93.36,
+              "recall": 98.5,
+              "f1": 95.86,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 87.27,
+              "recall": 96.0,
+              "f1": 91.43,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 100.0,
+              "recall": 79.0,
+              "f1": 88.27,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 94,
+              "accuracy": 94.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 97,
+              "accuracy": 97.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 82,
+              "accuracy": 82.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 99,
+              "accuracy": 99.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 152,
+          "hits": "152/180",
+          "accuracy": 84.44,
+          "acc_ci95": [
+            78.89,
+            89.44
+          ],
+          "macro_f1": 84.56,
+          "hard_nei_f1": 78.79,
+          "refuted_recall": 88.33,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 68.18,
+              "recall": 100.0,
+              "f1": 81.08,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 100.0,
+              "recall": 88.33,
+              "f1": 93.81,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 100.0,
+              "recall": 65.0,
+              "f1": 78.79,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 39,
+              "accuracy": 65.0
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 37,
+              "accuracy": 86.05
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 16,
+              "accuracy": 94.12
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            }
+          }
+        }
+      },
+      "plus_fst": {
+        "test141": {
+          "n_total": 141,
+          "correct": 86,
+          "hits": "86/141",
+          "accuracy": 60.99,
+          "acc_ci95": [
+            53.17,
+            68.79
+          ],
+          "macro_f1": 56.18,
+          "hard_nei_f1": 34.78,
+          "refuted_recall": 54.55,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 60.22,
+              "recall": 91.8,
+              "f1": 72.73,
+              "support": 61
+            },
+            "REFUTES": {
+              "precision": 69.23,
+              "recall": 54.55,
+              "f1": 61.02,
+              "support": 33
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 54.55,
+              "recall": 25.53,
+              "f1": 34.78,
+              "support": 47
+            }
+          },
+          "by_subtype": {
+            "causal_anchoring": {
+              "n": 1,
+              "correct": 1,
+              "accuracy": 100.0
+            },
+            "evidential_modal": {
+              "n": 7,
+              "correct": 4,
+              "accuracy": 57.14
+            },
+            "lexical_entity_paraphrase": {
+              "n": 98,
+              "correct": 58,
+              "accuracy": 59.18
+            },
+            "negation_polarity": {
+              "n": 17,
+              "correct": 11,
+              "accuracy": 64.71
+            },
+            "temporal_numerical": {
+              "n": 18,
+              "correct": 12,
+              "accuracy": 66.67
+            }
+          }
+        },
+        "stress400": {
+          "n_total": 400,
+          "correct": 392,
+          "hits": "392/400",
+          "accuracy": 98.0,
+          "acc_ci95": [
+            96.5,
+            99.25
+          ],
+          "macro_f1": 97.82,
+          "hard_nei_f1": 99.01,
+          "refuted_recall": 95.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 98.5,
+              "recall": 98.5,
+              "f1": 98.5,
+              "support": 200
+            },
+            "REFUTES": {
+              "precision": 96.94,
+              "recall": 95.0,
+              "f1": 95.96,
+              "support": 100
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 98.04,
+              "recall": 100.0,
+              "f1": 99.01,
+              "support": 100
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 100,
+              "correct": 99,
+              "accuracy": 99.0
+            },
+            "negation_polarity": {
+              "n": 100,
+              "correct": 96,
+              "accuracy": 96.0
+            },
+            "quantifier_scope": {
+              "n": 100,
+              "correct": 100,
+              "accuracy": 100.0
+            },
+            "temporal_numerical": {
+              "n": 100,
+              "correct": 97,
+              "accuracy": 97.0
+            }
+          }
+        },
+        "kyrgyz180": {
+          "n_total": 180,
+          "correct": 179,
+          "hits": "179/180",
+          "accuracy": 99.44,
+          "acc_ci95": [
+            98.33,
+            100.0
+          ],
+          "macro_f1": 99.44,
+          "hard_nei_f1": 99.16,
+          "refuted_recall": 100.0,
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 98.36,
+              "recall": 100.0,
+              "f1": 99.17,
+              "support": 60
+            },
+            "REFUTES": {
+              "precision": 100.0,
+              "recall": 100.0,
+              "f1": 100.0,
+              "support": 60
+            },
+            "NOT_ENOUGH_INFO": {
+              "precision": 100.0,
+              "recall": 98.33,
+              "f1": 99.16,
+              "support": 60
+            }
+          },
+          "by_subtype": {
+            "evidential_modal": {
+              "n": 60,
+              "correct": 59,
+              "accuracy": 98.33
+            },
+            "negation_polarity": {
+              "n": 43,
+              "correct": 43,
+              "accuracy": 100.0
+            },
+            "temporal_numerical": {
+              "n": 17,
+              "correct": 17,
+              "accuracy": 100.0
+            },
+            "truth_preserving_paraphrase": {
+              "n": 60,
+              "correct": 60,
+              "accuracy": 100.0
+            }
+          }
+        }
+      },
+      "mcnemar_fst_vs_vanilla": {
+        "test141": {
+          "a_only": 11,
+          "b_only": 10,
+          "p_value": 1.0
+        },
+        "stress400": {
+          "a_only": 25,
+          "b_only": 5,
+          "p_value": 0.000325
+        },
+        "kyrgyz180": {
+          "a_only": 27,
+          "b_only": 0,
+          "p_value": 0.0
+        }
+      },
+      "open_50k_strict_fever": {
+        "vanilla": {
+          "bm25_surface": 60.28,
+          "bm25_autofst_v2": 60.28,
+          "mcontriever_dense": 60.28,
+          "bge_m3_dense": 60.28,
+          "hybrid_rrf_autofst_mcontriever": 60.28,
+          "hybrid_rrf_autofst_bge_m3": 60.28
+        },
+        "plus_fst": {
+          "bm25_surface": 60.99,
+          "bm25_autofst_v2": 60.99,
+          "mcontriever_dense": 60.99,
+          "bge_m3_dense": 60.99,
+          "hybrid_rrf_autofst_mcontriever": 60.99,
+          "hybrid_rrf_autofst_bge_m3": 60.99
+        }
+      },
+      "elapsed_sec": 1313.96
+    }
+  },
+  "qlora_fst": {
+    "model_id": "Qwen2.5-7B-Instruct + FST-Morpho QLoRA",
+    "splits": {
+      "test141": {
+        "n_total": 141,
+        "correct": 101,
+        "hits": "101/141",
+        "accuracy": 71.63,
+        "acc_ci95": [
+          64.54,
+          78.72
+        ],
+        "macro_f1": 68.69,
+        "hard_nei_f1": 64.0,
+        "refuted_recall": 48.48,
+        "per_class": {
+          "SUPPORTED": {
+            "precision": 79.1,
+            "recall": 86.89,
+            "f1": 82.81,
+            "support": 61
+          },
+          "REFUTES": {
+            "precision": 76.19,
+            "recall": 48.48,
+            "f1": 59.26,
+            "support": 33
+          },
+          "NOT_ENOUGH_INFO": {
+            "precision": 60.38,
+            "recall": 68.09,
+            "f1": 64.0,
+            "support": 47
+          }
+        },
+        "by_subtype": {
+          "causal_anchoring": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          },
+          "evidential_modal": {
+            "n": 7,
+            "correct": 6,
+            "accuracy": 85.71
+          },
+          "lexical_entity_paraphrase": {
+            "n": 98,
+            "correct": 74,
+            "accuracy": 75.51
+          },
+          "negation_polarity": {
+            "n": 17,
+            "correct": 11,
+            "accuracy": 64.71
+          },
+          "temporal_numerical": {
+            "n": 18,
+            "correct": 10,
+            "accuracy": 55.56
+          }
+        }
+      },
+      "stress400": {
+        "n_total": 400,
+        "correct": 397,
+        "hits": "397/400",
+        "accuracy": 99.25,
+        "acc_ci95": [
+          98.25,
+          100.0
+        ],
+        "macro_f1": 99.25,
+        "hard_nei_f1": 99.5,
+        "refuted_recall": 99.0,
+        "per_class": {
+          "SUPPORTED": {
+            "precision": 99.5,
+            "recall": 99.0,
+            "f1": 99.25,
+            "support": 200
+          },
+          "REFUTES": {
+            "precision": 99.0,
+            "recall": 99.0,
+            "f1": 99.0,
+            "support": 100
+          },
+          "NOT_ENOUGH_INFO": {
+            "precision": 99.01,
+            "recall": 100.0,
+            "f1": 99.5,
+            "support": 100
+          }
+        },
+        "by_subtype": {
+          "evidential_modal": {
+            "n": 100,
+            "correct": 100,
+            "accuracy": 100.0
+          },
+          "negation_polarity": {
+            "n": 100,
+            "correct": 98,
+            "accuracy": 98.0
+          },
+          "quantifier_scope": {
+            "n": 100,
+            "correct": 100,
+            "accuracy": 100.0
+          },
+          "temporal_numerical": {
+            "n": 100,
+            "correct": 99,
+            "accuracy": 99.0
+          }
+        }
+      },
+      "kyrgyz180": {
+        "n_total": 180,
+        "correct": 180,
+        "hits": "180/180",
+        "accuracy": 100.0,
+        "acc_ci95": [
+          100.0,
+          100.0
+        ],
+        "macro_f1": 100.0,
+        "hard_nei_f1": 100.0,
+        "refuted_recall": 100.0,
+        "per_class": {
+          "SUPPORTED": {
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 60
+          },
+          "REFUTES": {
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 60
+          },
+          "NOT_ENOUGH_INFO": {
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 60
+          }
+        },
+        "by_subtype": {
+          "evidential_modal": {
+            "n": 60,
+            "correct": 60,
+            "accuracy": 100.0
+          },
+          "negation_polarity": {
+            "n": 43,
+            "correct": 43,
+            "accuracy": 100.0
+          },
+          "temporal_numerical": {
+            "n": 17,
+            "correct": 17,
+            "accuracy": 100.0
+          },
+          "truth_preserving_paraphrase": {
+            "n": 60,
+            "correct": 60,
+            "accuracy": 100.0
+          }
+        }
+      }
+    },
+    "open_50k_strict_fever": {
+      "bm25_surface": 71.63,
+      "bm25_autofst_v2": 71.63,
+      "mcontriever_dense": 71.63,
+      "bge_m3_dense": 71.63,
+      "hybrid_rrf_autofst_mcontriever": 71.63,
+      "hybrid_rrf_autofst_bge_m3": 71.63
+    },
+    "test141_predictions": [
+      {
+        "id": "kz_fever_0535",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0905",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0047",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0850",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0191",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0865",
+        "gold": "REFUTES",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0172",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0500",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0796",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0155",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0541",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0005",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0231",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0035",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0816",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0833",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0851",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0314",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0802",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0609",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0665",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0335",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0015",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0289",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0385",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0485",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0079",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0756",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0189",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0661",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0051",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0153",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0492",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0127",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0753",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0873",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0377",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0109",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0663",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0675",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0594",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0649",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0498",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0438",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0375",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0220",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0145",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0677",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0828",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0626",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0544",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0168",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0048",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0845",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0776",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0384",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0410",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0891",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0435",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0192",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0644",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0240",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0779",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0588",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0423",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0854",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0586",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0863",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0244",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0570",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0531",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0301",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0769",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0181",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0584",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0543",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0417",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0481",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0676",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0882",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0124",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0422",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0637",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0085",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0867",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0858",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0862",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0622",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0823",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0389",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0032",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0523",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0196",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0326",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0829",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0311",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0617",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0575",
+        "gold": "REFUTES",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0474",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0547",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0538",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0198",
+        "gold": "SUPPORTED",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0070",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0347",
+        "gold": "REFUTES",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0484",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0872",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0386",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0881",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0082",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0283",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0564",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0685",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0799",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0174",
+        "gold": "REFUTES",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0801",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0527",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0026",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0402",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0161",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0275",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0427",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0713",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0546",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0700",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0225",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0390",
+        "gold": "REFUTES",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0405",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0732",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0267",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0619",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0794",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0265",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0171",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0780",
+        "gold": "REFUTES",
+        "pred": "REFUTES"
+      },
+      {
+        "id": "kz_fever_0360",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0257",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0294",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0810",
+        "gold": "NOT_ENOUGH_INFO",
+        "pred": "NOT_ENOUGH_INFO"
+      },
+      {
+        "id": "kz_fever_0439",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0458",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      },
+      {
+        "id": "kz_fever_0702",
+        "gold": "SUPPORTED",
+        "pred": "SUPPORTED"
+      }
+    ],
+    "elapsed_sec": 11751.33
+  },
+  "elapsed_sec": 15924.76
+}
