@@ -16,7 +16,7 @@ An open-source framework and benchmark suite for dual-axis document auditing in 
 2. **Kazakh-FEVER Benchmark & Zero-Leakage Suites (`data/`):**
    - **Gold Corpus:** **914** human-verified claim-evidence pairs curated from 3,000 candidates by three native Kazakh linguists (Cohen's $\kappa = 0.84$, Fleiss' $\kappa = 0.81$), evaluated under both the locked static split (**638 train / 135 dev / 141 test**) and strict **Article-Disjoint 5-Fold Stratified Group CV** (`data/kazakh_fever_group5fold_914.json`; zero article overlap).
    - **Web-Scale Retrieval Index:** **50,152** Kazakh Wikipedia passages (`wikimedia/wikipedia`, `20231101.kk` + 152 curated gold passages) evaluated across clean ($N = 613$; test $N = 94$) and expanded identical stress queries ($N = 314$).
-   - **Strictly Separated Zero-Leakage Extensions:** `Silver-Morpho-1800` (train-only augmentation over 836 disjoint Wiki articles), `MorphoStress-400` (200 disjoint articles, 4 operator subtypes), zero-shot Kipchak `Kyrgyz-FEVER-180`, held-out balanced `Trust-400` (100 Q1--Q4 across 6 domains), and `1,000` cross-domain social media claims across 5 platforms.
+   - **Strictly Separated Zero-Leakage Extensions:** `Silver-Morpho-1800` (train-only augmentation over 836 disjoint Wiki articles), `MorphoStress-400` (200 disjoint articles, 4 operator subtypes), held-out balanced `Trust-400` (100 Q1--Q4 across 6 domains), and `1,000` cross-domain social media claims across 5 platforms.
 3. **Morpheme-Aware Encoders & FST-Grounded LLMs (`verification/`, `models/`):** Couples morpheme-stemmed BM25 + dense `mContriever` / `BGE-M3` via Reciprocal Rank Fusion ($k_0 = 60$) with 16-D morpho-gated encoders and deterministic `+83-Rule FST` morphological diffs for open-weights LLMs (`Qwen2.5-3B/7B/14B`, `Mistral-Nemo-12B`, and `Qwen2.5-7B + FST-Morpho QLoRA`).
 4. **Dual-Stream Morpho-Gated AI Detector (`models/`, `src/`):** Fuses `KazRoBERTa` contextual embeddings, 83-rule FST segmentation signals, and 21-D stylometric features via a dynamic sigmoid gate (`KazAI-Bench v2` teacher: `94.25%` Acc / `0.9823` AUC; distilled `2.11 MiB` INT8 ONNX student: `85.25%` Acc / `0.9254` in-domain / `0.8970` OOD AUC at `12.78 ms` CPU latency).
 5. **Interactive Gradio Dashboard & FastAPI Service (`ui/`, `api/`, `hf_space/`):** Bilingual (Kazakh / English) forensic dashboard with sentence-level heatmaps, FST decomposition tables, per-claim 16-D diagnostic drawers, and a live 2D Trust Matrix HUD.
@@ -55,21 +55,21 @@ Recorded in [`data/webscale_retrieval_benchmark_50k.json`](data/webscale_retriev
 
 *Exact two-sided McNemar tests on 50K R@1: Auto-FST v2 vs. Surface BM25 ($p = 7.0 \times 10^{-5}$ clean; $p < 10^{-20}$ stress), Hybrid+mContriever vs. mContriever ($26:0$, $p < 10^{-7}$ clean; $51:4$, $p < 10^{-10}$ stress), Hybrid+BGE-M3 vs. BGE-M3 ($54:2$, $p < 10^{-12}$ clean; $35:8$, $p = 4.2 \times 10^{-5}$ stress).*
 
-### 3. Multi-Paradigm Fact Verification, 5-Fold Gold CV, and Kipchak Transfer
+### 3. Multi-Paradigm Fact Verification, 5-Fold Gold CV, and LLM+FST Ablations
 
 Recorded in [`data/p2a_encoders_cv_results.json`](data/p2a_encoders_cv_results.json) and [`data/p2b_fst_llms_qlora_results.json`](data/p2b_fst_llms_qlora_results.json):
 
-| Model / Paradigm | Locked $N=141$ Acc (Hits) | Macro-F1 | Hard NEI F1 | RefRec | 50K Strict | `Stress400` | `Kyrgyz180` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `MiniCheck-Flan-T5-Large` | 29.08 (41/141) | 27.77 | 24.72 | 66.67 | --- | 49.50 | 45.00 |
-| `BGE-Reranker-v2-m3` (568M) | 59.57 (84/141) | 56.43 | 56.86 | 36.36 | --- | 52.50 (0.0 NEI) | 35.00 (0.0 NEI) |
-| `mDeBERTa-v3-base-xnli` (FT Gold, 3-seed) | 61.94 $\pm$ 1.46 | 59.14 $\pm$ 2.14 | 53.61 | 51.52 | 63.83 | 79.17 | 72.41 |
-| **Ours: `XLM-R-large` + 16-D Morpho (G+S, 3-seed)** | **63.59 $\pm$ 0.33** | **60.23 $\pm$ 0.32** | **54.95** | 51.52 | 63.12 | **99.67** | **99.63** |
-| `Qwen2.5-3B-Instruct` (Vanilla -> +FST) | 58.16 -> 60.99 | 56.39 -> 60.44 | 46.8 -> 47.9 | 54.6 -> **69.7** | 58.2 -> 61.0 | 71.8 -> 97.5 | 50.6 -> 97.8 |
-| `Qwen2.5-7B-Instruct` (4-bit Van -> +FST) | 60.99 -> 58.16 | 57.14 -> 58.63 | 54.6 -> 50.0 | 30.3 -> 54.6 | 61.0 -> 58.2 | 83.8 -> 88.8 | 67.2 -> 96.7 |
-| `Qwen2.5-14B-Instruct` (4-bit Van -> +FST) | 56.74 -> 55.32 | 52.69 -> 56.19 | 56.1 -> 54.8 | 24.2 -> 54.6 | 56.7 -> 55.3 | 95.8 -> 92.5 | 90.0 -> 99.4 |
-| `Mistral-Nemo-12B` (4-bit Van -> +FST) | 60.28 -> 60.99 | 55.82 -> 56.18 | 42.0 -> 34.8 | 45.5 -> 54.6 | 60.3 -> 61.0 | 93.0 -> 98.0 | 84.4 -> 99.4 |
-| **Ours: `Qwen2.5-7B` + FST-Morpho QLoRA** | **71.63 (101/141)** | **68.69** | **64.00** | 48.48 | **71.63** | **99.25** | **100.0** |
+| Model / Paradigm | Locked $N=141$ Acc (Hits) | Macro-F1 | Hard NEI F1 | RefRec | 50K Strict | `Stress400` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `MiniCheck-Flan-T5-Large` | 29.08 (41/141) | 27.77 | 24.72 | 66.67 | --- | 49.50 |
+| `BGE-Reranker-v2-m3` (568M) | 59.57 (84/141) | 56.43 | 56.86 | 36.36 | --- | 52.50 (0.0 NEI) |
+| `mDeBERTa-v3-base-xnli` (FT Gold, 3-seed) | 61.94 $\pm$ 1.46 | 59.14 $\pm$ 2.14 | 53.61 | 51.52 | 63.83 | 79.17 |
+| **Ours: `XLM-R-large` + 16-D Morpho (G+S, 3-seed)** | **63.59 $\pm$ 0.33** | **60.23 $\pm$ 0.32** | **54.95** | 51.52 | 63.12 | **99.67** |
+| `Qwen2.5-3B-Instruct` (Vanilla -> +FST) | 58.16 -> 60.99 | 56.39 -> 60.44 | 46.8 -> 47.9 | 54.6 -> **69.7** | 58.2 -> 61.0 | 71.8 -> 97.5 |
+| `Qwen2.5-7B-Instruct` (4-bit Van -> +FST) | 60.99 -> 58.16 | 57.14 -> 58.63 | 54.6 -> 50.0 | 30.3 -> 54.6 | 61.0 -> 58.2 | 83.8 -> 88.8 |
+| `Qwen2.5-14B-Instruct` (4-bit Van -> +FST) | 56.74 -> 55.32 | 52.69 -> 56.19 | 56.1 -> 54.8 | 24.2 -> 54.6 | 56.7 -> 55.3 | 95.8 -> 92.5 |
+| `Mistral-Nemo-12B` (4-bit Van -> +FST) | 60.28 -> 60.99 | 55.82 -> 56.18 | 42.0 -> 34.8 | 45.5 -> 54.6 | 60.3 -> 61.0 | 93.0 -> 98.0 |
+| **Ours: `Qwen2.5-7B` + FST-Morpho QLoRA** | **71.63 (101/141)** | **68.69** | **64.00** | 48.48 | **71.63** | **99.25** |
 
 **Article-Disjoint 5-Fold Gold CV ($N = 914$, zero article leakage):**
 - `Surface Overlap Only`: `32.93%` (`301/914`, `16.79%` Macro-F1)
@@ -145,7 +145,7 @@ python -m pytest tests/
 ```text
 kazakh-ai-text-detection/
 ├── api/                 # FastAPI backend endpoints & schemas
-├── data/                # Kazakh-FEVER, 50K retrieval, 5-fold CV, Stress-400, Kyrgyz-180 & Trust-400 suites
+├── data/                # Kazakh-FEVER, 50K retrieval, 5-fold CV, Stress-400 & Trust-400 suites
 ├── hf_space/            # Synchronized Hugging Face Spaces deployment bundle
 ├── kaz_mage/            # Long-document SentencePreservingChunker & Top-K risk aggregation
 ├── kaz_raid/            # Adversarial & code-switching stress perturbations
