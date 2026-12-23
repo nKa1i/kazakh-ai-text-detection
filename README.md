@@ -104,13 +104,15 @@ cd kazakh-ai-text-detection
 
 python -m venv venv
 source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-pip install -r hf_space/requirements.txt
+pip install -r requirements.txt
+# Or install as an editable package with API, UI, and test extras:
+# pip install -e ".[api,ui,dev]"
 
 # Launch the interactive 4-tab Gradio dashboard locally
 python ui/app.py
 
 # Or start containerized services via Docker Compose
-docker-compose up
+docker compose up --build
 ```
 
 ### End-to-End Fact Verification & 2D Trust Scoring
@@ -131,11 +133,14 @@ print(f"Trust Quadrant:    {result.quadrant_code} ({result.quadrant_verdict})")
 ### Running Benchmarks & Tests
 
 ```bash
+# Verify Hugging Face Spaces bundle parity
+python scripts/sync_hf_space.py --check
+
 # Run verification & 2D Trust Matrix benchmark script
 python scripts/run_verification_benchmark.py
 
-# Run automated regression test suite
-python -m pytest tests/
+# Run automated regression test suite (configured via pyproject.toml)
+python -m pytest
 ```
 
 ---
@@ -144,18 +149,21 @@ python -m pytest tests/
 
 ```text
 kazakh-ai-text-detection/
-├── api/                 # FastAPI backend endpoints & schemas
+├── api/                 # FastAPI backend endpoints, schemas & lazy legacy model wrapper
 ├── data/                # Kazakh-FEVER, 50K retrieval, 5-fold CV, Stress-400 & Trust-400 suites
-├── hf_space/            # Synchronized Hugging Face Spaces deployment bundle
+├── hf_space/            # Synchronized Hugging Face Spaces bundle (managed by scripts/sync_hf_space.py)
 ├── kaz_mage/            # Long-document SentencePreservingChunker & Top-K risk aggregation
 ├── kaz_raid/            # Adversarial & code-switching stress perturbations
 ├── models/              # Dual-stream detector, Morpho-NLI verifier, ONNX export & weights config
-├── scripts/             # Reproducible training, evaluation & HF deployment scripts
-├── src/                 # Core Auto-FST v2 normalizers, feature extractors & training utilities
-├── tests/               # Automated unit and integration test suite
+├── scripts/             # Reproducible training, evaluation, HF sync & deployment scripts
+├── src/                 # Core Auto-FST v2 normalizers, feature extractors, bench & training utilities
+├── tests/               # Automated unit, integration, API, UI & hygiene test suite
 ├── ui/                  # Gradio 4-tab bilingual explainability dashboard
 ├── verification/        # Hybrid retriever, 16-D affix extractor, NLI & 2D Trust Matrix engine
 ├── fst_analyzer.py      # Shared 83-rule Kazakh FST analyzer
+├── pyproject.toml       # Package metadata, optional extras & pytest configuration
+├── requirements.txt     # Full reproducible development & evaluation requirements
+├── ARCHITECTURE.md      # Module ownership, data-to-table registry & navigation guide
 ├── docker-compose.yml   # Local API/UI container orchestration
 ├── README.md            # Project documentation
 └── LICENSE              # MIT License

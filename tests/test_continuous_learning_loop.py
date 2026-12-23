@@ -475,6 +475,8 @@ class TestTask5ContinuousLearningCLIRunner(unittest.TestCase):
 
     def test_end_to_end_pipeline_on_real_staged_batches(self):
         real_staged_dir = os.path.join(PROJECT_ROOT, "data", "threads_staged")
+        if not os.path.isdir(real_staged_dir):
+            self.skipTest("Local-only gitignored data/threads_staged is not present")
         real_benchmark_path = os.path.join(PROJECT_ROOT, "data", "kazai_bench_v2_cross_domain.json")
 
         summary = run_continuous_learning_pipeline(

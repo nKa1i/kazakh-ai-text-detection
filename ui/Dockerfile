@@ -2,15 +2,21 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY ui/requirements.txt ./ui/requirements.txt
+RUN pip install --no-cache-dir -r ui/requirements.txt
 
-RUN pip install --no-cache-dir -r requirements.txt
+COPY fst_analyzer.py ./
+COPY ui ./ui
+COPY api ./api
+COPY src ./src
+COPY models ./models
+COPY kaz_mage ./kaz_mage
+COPY verification ./verification
+COPY data ./data
 
-COPY . .
+ENV PYTHONPATH=/app
+ENV GRADIO_SERVER_NAME="0.0.0.0"
 
 EXPOSE 7860
 
-# Gradio needs this environment variable to bind to 0.0.0.0
-ENV GRADIO_SERVER_NAME="0.0.0.0"
-
-CMD ["python", "app.py"]
+CMD ["python", "ui/app.py"]

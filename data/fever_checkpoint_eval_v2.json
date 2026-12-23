@@ -1,8 +1,8 @@
 {
   "generated_at_utc": "2026-11-13T15:37:25.771580+00:00",
-  "checkpoint_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\output\\best_ours_morpho_verifier.pt",
-  "test_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\data\\kazakh_fever_test.jsonl",
-  "corpus_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\data\\kazakh_knowledge_corpus.jsonl",
+  "checkpoint_path": "output/best_ours_morpho_verifier.pt",
+  "test_path": "data/kazakh_fever_test.jsonl",
+  "corpus_path": "data/kazakh_knowledge_corpus.jsonl",
   "backbone_name": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
   "n_test": 141,
   "corpus_size": 152,
@@ -16,7 +16,7 @@
   },
   "checkpoint_verification": {
     "strict_load_ok": true,
-    "checkpoint_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\output\\best_ours_morpho_verifier.pt",
+    "checkpoint_path": "output/best_ours_morpho_verifier.pt",
     "num_checkpoint_keys": 216,
     "num_loaded_keys": 216,
     "stripped_buffers": [],

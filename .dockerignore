@@ -1,0 +1,16 @@
+.git
+.gitignore
+.agents
+.pytest_cache
+__pycache__
+*.pyc
+*.pyo
+GEMINI.md
+papers/
+thesis/
+hf_space/
+tests/
+*.log
+*.pdf
+*.docx
+*.pptx

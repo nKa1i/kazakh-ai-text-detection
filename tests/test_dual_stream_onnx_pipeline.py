@@ -257,8 +257,8 @@ def test_stratified_train_val_split_preserves_genre_and_class_balance():
     assert sum(1 for r in val_sub if int(r["label"]) == 0) == sum(1 for r in val_sub if int(r["label"]) == 1)
 
 
-def test_generate_dual_stream_kaggle_kernel_creates_valid_t4_files():
-    paths = generate_dual_stream_kaggle_kernel(REPO_ROOT)
+def test_generate_dual_stream_kaggle_kernel_creates_valid_t4_files(tmp_path):
+    paths = generate_dual_stream_kaggle_kernel(REPO_ROOT, output_dir=str(tmp_path))
     assert os.path.isfile(paths["kernel_py"])
     assert os.path.isfile(paths["metadata_json"])
 

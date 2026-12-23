@@ -783,14 +783,22 @@ def train_dual_stream_detector(
     }
 
 
-def generate_dual_stream_kaggle_kernel(root_dir: str) -> Dict[str, str]:
+def generate_dual_stream_kaggle_kernel(
+    root_dir: str,
+    output_dir: Optional[str] = None,
+    kernel_slug: Optional[str] = None,
+) -> Dict[str, str]:
     """
     Generates self-contained Kaggle Dual Tesla T4 5-stage KazRoBERTa ablation kernel
-    and metadata JSON file targeting dauletanekesh/kazakh-gpu-runner-nb.
-    Embeds compressed kazai_bench_v2_train.csv, kazai_bench_v2_test.csv, and
-    kazai_bench_v2_cross_domain.json.
+    and metadata JSON file. Uses ``KAGGLE_KERNEL_SLUG`` env var when ``kernel_slug``
+    is omitted. Embeds compressed kazai_bench_v2_train.csv, kazai_bench_v2_test.csv,
+    and kazai_bench_v2_cross_domain.json.
     """
-    target_dir = os.path.join(root_dir, "kaggle_runner", "kernels", "dual_stream_trainer")
+    target_dir = (
+        output_dir
+        if output_dir is not None
+        else os.path.join(root_dir, "kaggle_runner", "kernels", "dual_stream_trainer")
+    )
     os.makedirs(target_dir, exist_ok=True)
 
     # 1. Read and compress datasets
@@ -806,8 +814,13 @@ def generate_dual_stream_kaggle_kernel(root_dir: str) -> Dict[str, str]:
         cross_b64 = base64.b64encode(zlib.compress(f.read(), level=9)).decode("ascii")
 
     # 2. Build metadata JSON
+    resolved_slug = (
+        kernel_slug
+        or os.environ.get("KAGGLE_KERNEL_SLUG")
+        or "anonymous/kazakh-gpu-runner-nb"
+    )
     meta_payload = {
-        "id": "dauletanekesh/kazakh-gpu-runner-nb",
+        "id": resolved_slug,
         "title": "kazakh-gpu-runner-nb",
         "code_file": "kernel.py",
         "language": "python",

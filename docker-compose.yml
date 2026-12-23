@@ -1,20 +1,17 @@
-version: '3.8'
-
 services:
   api:
     build:
-      context: ./api
+      context: .
+      dockerfile: api/Dockerfile
     ports:
       - "8000:8000"
-    volumes:
-      - ./data/pure_native_KazRoBERTa:/model_pure:ro
-      - ./data/fst_native_KazRoBERTa:/model_fst:ro
     networks:
       - app-network
 
   ui:
     build:
-      context: ./ui
+      context: .
+      dockerfile: ui/Dockerfile
     ports:
       - "7860:7860"
     depends_on:

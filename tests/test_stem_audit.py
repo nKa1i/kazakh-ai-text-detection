@@ -69,6 +69,8 @@ class TestStemAuditVerdicts(unittest.TestCase):
             self.assertIsNone(EMOJI_RE.search(note))
 
     def test_v1_export_has_zero_pending_exact_counts_snippets_and_relative_paths(self):
+        if not os.path.isdir(os.path.join(PROJECT_ROOT, "data", "threads_staged")):
+            self.skipTest("Local-only gitignored data/threads_staged is not present")
         with tempfile.TemporaryDirectory() as tmpdir:
             json_out = os.path.join(tmpdir, "audit.json")
             md_out = os.path.join(tmpdir, "audit.md")
@@ -140,6 +142,8 @@ class TestStemAuditVerdicts(unittest.TestCase):
     def test_absolute_repo_paths_serialize_as_repo_relative(self):
         abs_lex = os.path.join(PROJECT_ROOT, "data", "discovered_lexicon.json")
         abs_staged = os.path.join(PROJECT_ROOT, "data", "threads_staged")
+        if not os.path.isdir(abs_staged):
+            self.skipTest("Local-only gitignored data/threads_staged is not present")
         with tempfile.TemporaryDirectory() as tmpdir:
             payload = export_stem_audit(
                 lexicon_path=abs_lex,

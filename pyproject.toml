@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kazakh-ai-text-detection"
+version = "2.0.0"
+description = "Kazakh-FEVER fact verification, 83-rule Auto-FST v2 morphological analysis, and dual-stream AI text detection."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "scikit-learn>=1.3.0",
+    "onnxruntime>=1.16.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.100.0",
+    "uvicorn>=0.23.0",
+    "pydantic>=2.0.0",
+    "httpx>=0.24.0",
+]
+ui = [
+    "gradio>=5.0.0",
+    "requests>=2.31.0",
+]
+ml = [
+    "torch>=2.0.0",
+    "transformers>=4.30.0",
+    "sentencepiece>=0.1.99",
+    "pandas>=2.0.0",
+]
+dev = [
+    "pytest>=7.0.0",
+    "httpx>=0.24.0",
+]
+
+[tool.setuptools]
+py-modules = ["fst_analyzer"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "api*",
+    "kaz_mage*",
+    "kaz_raid*",
+    "models*",
+    "src*",
+    "ui*",
+    "verification*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+norecursedirs = [
+    ".git",
+    ".agents",
+    ".pytest_cache",
+    "__pycache__",
+    "hf_space",
+    "papers",
+    "thesis",
+    "data",
+]

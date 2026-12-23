@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from kaz_mage.document import DocumentChunk
 from kaz_mage.aggregator import DocumentAggregator
 

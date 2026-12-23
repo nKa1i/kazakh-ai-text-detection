@@ -1,8 +1,8 @@
 {
   "generated_at_utc": "2026-11-13T15:38:07.267715+00:00",
-  "checkpoint_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\output\\kaz_roberta_morpho_verifier.pt",
-  "test_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\data\\kazakh_fever_test.jsonl",
-  "corpus_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\data\\kazakh_knowledge_corpus.jsonl",
+  "checkpoint_path": "output/kaz_roberta_morpho_verifier.pt",
+  "test_path": "data/kazakh_fever_test.jsonl",
+  "corpus_path": "data/kazakh_knowledge_corpus.jsonl",
   "backbone_name": "kz-transformers/kaz-roberta-conversational",
   "n_test": 141,
   "corpus_size": 152,
@@ -16,7 +16,7 @@
   },
   "checkpoint_verification": {
     "strict_load_ok": true,
-    "checkpoint_path": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\output\\kaz_roberta_morpho_verifier.pt",
+    "checkpoint_path": "output/kaz_roberta_morpho_verifier.pt",
     "num_checkpoint_keys": 121,
     "num_loaded_keys": 121,
     "stripped_buffers": [],

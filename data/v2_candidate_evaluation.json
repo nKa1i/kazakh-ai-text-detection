@@ -1420,5 +1420,5 @@
     "mae_prob_pt_vs_int8": 0.0022215785435037104,
     "fst_overlay_shift": 0.09215313196182251
   },
-  "scratch_dir": "C:\\Users\\Roza\\Desktop\\projects\\kazakh-ai-text-detection\\data\\scratch_v2_candidate"
+  "scratch_dir": "data/scratch_v2_candidate"
 }

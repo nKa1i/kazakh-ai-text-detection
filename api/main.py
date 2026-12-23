@@ -16,9 +16,9 @@ if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
 try:
-    try:
+    if __package__:
         from api import model
-    except ImportError:
+    else:
         import model
 except Exception as e:
     print(f"Model initialization skipped/failed: {e}")
@@ -130,7 +130,12 @@ def health_check():
 def predict_endpoint(request: PredictRequest):
     if not request.text.strip():
         raise HTTPException(status_code=422, detail="Text cannot be empty")
-    return model.predict(request.text, request.mode)
+    if model is None:
+        raise HTTPException(status_code=503, detail="Model unavailable")
+    try:
+        return model.predict(request.text, request.mode)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.post("/explain", response_model=ExplainResponse)
@@ -139,9 +144,12 @@ def explain_endpoint(request: PredictRequest):
         raise HTTPException(status_code=422, detail="Text cannot be empty")
     if model is None:
         raise HTTPException(status_code=503, detail="Model unavailable")
-    result = model.predict(request.text, request.mode)
-    result["html"] = model.explain(request.text, request.mode)
-    return result
+    try:
+        result = model.predict(request.text, request.mode)
+        result["html"] = model.explain(request.text, request.mode)
+        return result
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.post("/v1/verify")
