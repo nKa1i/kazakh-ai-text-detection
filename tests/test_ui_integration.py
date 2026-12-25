@@ -333,10 +333,9 @@ class TestUiIntegration(unittest.TestCase):
             self.assertIn("56.03%", md)
             self.assertIn("KazAI-Bench v2", md)
 
-            # Institutional Attribution
+            # Double-blind UI cleanliness
             self.assertNotIn("Project Credits", md)
             self.assertNotIn("Жоба Авторлары", md)
-            self.assertNotIn("Da Lei", md)
 
     def test_language_switch(self):
         """Verifies switching language updates all pills, labels, methodology, and placeholders across 5 tabs."""

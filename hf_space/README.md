@@ -86,10 +86,7 @@ The web interface is deployed using Gradio 6 and provides an academic 3-tab layo
 
 ---
 
-## 5. Research Team & Attribution
+## 5. Double-Blind Review Attribution
 
-- **Student Author**: Da Lei (大雷)
-- **Academic Advisor**: Prof. Guo (郭老师)
-- **Research Assistant**: Wang Na (王娜)
-- **Affiliation**: Kazakh AI Detection & NLP Research Group
-- **Repository**: [https://github.com/nKa1i/kazakh-ai-text-detection](https://github.com/nKa1i/kazakh-ai-text-detection)
+- **Authors & Advisors**: Anonymized for double-blind ACL Rolling Review.
+- **Repository**: Provided via anonymized submission package.

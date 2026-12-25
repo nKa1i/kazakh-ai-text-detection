@@ -3,8 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch: 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-orange.svg)](https://pytorch.org/)
-[![Live Demo: Hugging Face Spaces](https://img.shields.io/badge/Hugging%20Face-Live%20Spaces%20Demo-blueviolet.svg)](https://huggingface.co/spaces/nKa1i/kazakh-ai-text-detector)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-nKa1i%2Fkazakh--ai--text--detection-lightgrey.svg)](https://github.com/nKa1i/kazakh-ai-text-detection)
+[![Review: Double-Blind](https://img.shields.io/badge/Review-Double--Blind%20Anonymous-lightgrey.svg)](#)
 
 An open-source framework and benchmark suite for dual-axis document auditing in low-resource agglutinative languages. The system unifies **83-rule Kazakh FST / Auto-FST v2 morphological analysis**, **dual-stream AI text detection (`KazAI-Bench v2`, `2.11 MiB` INT8 ONNX)**, and **web-scale evidence-grounded fact verification (`Kazakh-FEVER`)** into an operational **2D Cartesian Trust Matrix** $(T_{\text{fact}}, T_{\text{gen}})$.
 
@@ -21,7 +20,7 @@ An open-source framework and benchmark suite for dual-axis document auditing in 
 4. **Dual-Stream Morpho-Gated AI Detector (`models/`, `src/`):** Fuses `KazRoBERTa` contextual embeddings, 83-rule FST segmentation signals, and 21-D stylometric features via a dynamic sigmoid gate (`KazAI-Bench v2` teacher: `94.25%` Acc / `0.9823` AUC; distilled `2.11 MiB` INT8 ONNX student: `85.25%` Acc / `0.9254` in-domain / `0.8970` OOD AUC at `12.78 ms` CPU latency).
 5. **Interactive Gradio Dashboard & FastAPI Service (`ui/`, `api/`, `hf_space/`):** Bilingual (Kazakh / English) forensic dashboard with sentence-level heatmaps, FST decomposition tables, per-claim 16-D diagnostic drawers, and a live 2D Trust Matrix HUD.
 
-- **Live Hugging Face Spaces Demo:** [https://huggingface.co/spaces/nKa1i/kazakh-ai-text-detector](https://huggingface.co/spaces/nKa1i/kazakh-ai-text-detector)
+- **Interactive Demo:** Anonymized Gradio app bundled under `hf_space/` (external Spaces URL withheld for double-blind review).
 
 ---
 
@@ -99,7 +98,7 @@ Recorded in [`data/p3_2d_trust_400_results.json`](data/p3_2d_trust_400_results.j
 ### Installation & Launching Services
 
 ```bash
-git clone https://github.com/nKa1i/kazakh-ai-text-detection.git
+git clone <anonymous-repository-url> kazakh-ai-text-detection
 cd kazakh-ai-text-detection
 
 python -m venv venv

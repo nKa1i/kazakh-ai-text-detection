@@ -168,10 +168,9 @@ class TestHfSpaceMetadata(unittest.TestCase):
         self.assertIn("Q1", content)
         self.assertIn("Q4", content)
 
-        # Research team attribution
-        self.assertIn("Da Lei", content)
-        self.assertIn("Guo", content)
-        self.assertIn("Wang Na", content)
+        # Double-blind anonymization check
+        self.assertIn("Anonymized", content)
+        self.assertNotIn("github.com/", content)
 
     def test_requirements_txt(self):
         req_path = os.path.join(HF_SPACE_DIR, "requirements.txt")

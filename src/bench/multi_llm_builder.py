@@ -365,7 +365,7 @@ if __name__ == "__main__":
 '''
 
     meta_content = {
-        "id": "nka1i/kazai-bench-v2-multi-llm-generator",
+        "id": "anonymous/kazai-bench-v2-multi-llm-generator",
         "title": "KazAI-Bench v2 Multi-LLM Generator",
         "code_file": "kernel.py",
         "language": "python",

@@ -38,7 +38,7 @@ def _replace_url(match: re.Match) -> str:
 def anonymize_social_text(text: str) -> str:
     """
     Anonymizes social media text by masking personal information:
-    - User handles (e.g. '@username', '@daulet_kz') are replaced with '@user_anon'.
+    - User handles (e.g. '@username', '@example_user_kz') are replaced with '@user_anon'.
     - URLs (e.g. 'http://...', 'https://...', 't.me/...') are replaced with '[URL]'.
     - Phone numbers (Kazakh/Russian formats e.g. '+7701...', '8707...', '+7(701)...') are replaced with '[PHONE]'.
     - Cleans up excessive whitespace.

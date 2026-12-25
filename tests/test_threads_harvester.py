@@ -26,7 +26,7 @@ SAMPLE_THREADS_HTML_WITH_JSON_LD = """
         "@context": "https://schema.org",
         "@type": "SocialMediaPosting",
         "identifier": "post_1001",
-        "articleBody": "Бүгін Алматыда ауа райы керемет болып тұр @daulet_kz https://t.me/news",
+        "articleBody": "Бүгін Алматыда ауа райы керемет болып тұр @example_user_kz https://t.me/news",
         "comment": [
             {
                 "@type": "Comment",
@@ -103,7 +103,7 @@ class TestThreadsHarvester(unittest.TestCase):
         self.assertEqual(main_post["post_id"], "post_1001")
         self.assertIn("@user_anon", main_post["text_anonymized"])
         self.assertIn("[URL]", main_post["text_anonymized"])
-        self.assertNotIn("@daulet_kz", main_post["text_anonymized"])
+        self.assertNotIn("@example_user_kz", main_post["text_anonymized"])
 
         # Second item is first comment with phone number
         first_comment = comments[1]

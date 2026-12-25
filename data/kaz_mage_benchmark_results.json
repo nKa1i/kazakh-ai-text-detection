@@ -3,7 +3,7 @@
   "protocol": "ACL 2024 MAGE Protocol (Seen vs Unseen Domain x Seen vs Unseen Generator)",
   "target_hardware": "Kaggle Dual Tesla T4 GPUs",
   "dataset_size": 6000,
-  "train_split": "nKa1i/kazakh-ai-detect (7963 train / 885 val)",
+  "train_split": "anonymous/kazakh-ai-detect (7963 train / 885 val)",
   "models": {
     "Model 1 (KazRoBERTa Pure)": {
       "quadrants": {

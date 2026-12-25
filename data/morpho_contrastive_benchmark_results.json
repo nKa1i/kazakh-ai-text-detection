@@ -1,7 +1,7 @@
 {
   "experiment": "5-Stage Ablation Matrix: Morphology-Aware Supervised Contrastive Detector",
   "target_hardware": "Kaggle GPU NVIDIA Tesla T4",
-  "train_split": "nKa1i/kazakh-ai-detect (7,963 train / 885 validation)",
+  "train_split": "anonymous/kazakh-ai-detect (7,963 train / 885 validation)",
   "test_split": "KazSAnDRA (1,000 Human) vs Qwen-2.5-7B-Instruct (1,000 AI) (2,000 paired total)",
   "models": {
     "Model 1 (KazRoBERTa Pure)": {

@@ -22,14 +22,14 @@ class TestBuildSocialMediaBenchmark(unittest.TestCase):
     def test_anonymize_social_text(self):
         """Asserts @username, URLs, and phone numbers are correctly masked and whitespace cleaned."""
         raw_text = (
-            "Сәлем @daulet_kz және @almaty_user! Мына сілтемені көр: "
+            "Сәлем @example_user_kz және @almaty_user! Мына сілтемені көр: "
             "https://t.me/kaz_news немесе http://test.kz/item?id=42. "
             "Сұрақтар болса +77011234567 немесе 8 (707) 123-45-67 нөміріне хабарласыңыз.   "
             "Рақмет!   \n\n\n  Күтеміз.   "
         )
         anonymized = anonymize_social_text(raw_text)
 
-        self.assertNotIn("@daulet_kz", anonymized)
+        self.assertNotIn("@example_user_kz", anonymized)
         self.assertNotIn("@almaty_user", anonymized)
         self.assertIn("@user_anon", anonymized)
 
@@ -161,7 +161,7 @@ class TestBuildSocialMediaBenchmark(unittest.TestCase):
         """Asserts records containing unmasked handles, URLs, or phone numbers fail."""
         rec_leaked_handle = {
             "id": "soc_0011",
-            "text": "Сәлем @daulet_kz мына жазбаны қарап шықшы, пікірің өте маңызды болып тұр.",
+            "text": "Сәлем @example_user_kz мына жазбаны қарап шықшы, пікірің өте маңызды болып тұр.",
             "label": "human",
             "platform": "telegram",
         }
